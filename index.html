@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261225-2255">
+<meta name="app-version" content="20261225-2325">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
@@ -1502,6 +1502,8 @@
   .ref-quote { margin: 0 0 12px; padding: 12px 14px; border-left: 2px solid var(--accent); background: var(--ground-2); font-size: 15px; line-height: 1.8; font-weight: 500; color: var(--text); word-break: keep-all; white-space: pre-line; }
   .ref-src { display: flex; gap: 8px; font-size: 11.5px; line-height: 1.6; color: var(--faint); word-break: keep-all; }
   .ref-src span { flex: 0 0 auto; font-weight: 700; letter-spacing: .06em; color: var(--faint); }
+  .ref-easy { margin: 0 0 12px; padding: 11px 13px; border-radius: 8px; background: var(--fill); font-size: 13.5px; line-height: 1.7; color: var(--text); word-break: keep-all; }
+  .ref-easy span { display: block; margin-bottom: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; color: var(--quiet); }
   .ref-nav { display: flex; gap: 6px; margin-top: 16px; }
   .ref-nav-btn { flex: 1 1 0; height: 42px; border-radius: 8px; border: 1px solid var(--line-strong); background: transparent; font-size: 12.5px; font-weight: 600; color: var(--quiet); }
   .ref-nav-btn:active { background: var(--fill); }
@@ -2692,7 +2694,7 @@
           panel: 0, no: 1, x: 82.9, y: 92.0, side: 'left', tag: '에덴 · 네 강의 발원', chip: '에덴',
           title: '에덴 · 네 강의 발원', scripture: '창세기 2:10~14',
           now: '메소포타미아 (티그리스·유프라테스강 유역, 이라크)', nowNote: '하류·상류 어디로 보는지 학설이 갈립니다',
-          sum: '창세기 2장은 에덴동산에서 한 강이 나와 네 줄기로 갈라진다고 기록합니다. 비손과 기혼은 위치가 확정되지 않았고, 힛데겔과 유프라테스는 오늘의 티그리스강과 유프라테스강으로 읽힙니다. 그래서 지도에서는 에덴 후보지를 메소포타미아 유역으로 표시했습니다.[[1]]',
+          sum: '창세기 2장은 에덴동산에서 한 강이 나와 네 줄기로 갈라진다고 기록합니다. 비손과 기혼은 위치가 확정되지 않았고, 힛데겔과 유프라테스는 오늘의 티그리스강과 유프라테스강으로 읽힙니다. 그래서 지도에서는 에덴 후보지를 메소포타미아 유역으로 표시했습니다.[[13]]',
           photo: 'assets/geo/r01-eden.webp', photoAlt: '이라크 남부 메소포타미아 습지 — 갈대와 물소, 배가 있는 강 풍경',
           photoCap: '이라크 남부 메소포타미아 습지 · 사진 Taisir Mahdi (CC BY-SA 4.0)'
         },
@@ -2700,7 +2702,7 @@
           panel: 0, no: 2, x: 27.6, y: 9.8, side: 'right', tag: '아라랏산 · 방주가 머문 곳', chip: '아라랏산',
           title: '아라랏산 · 방주가 머문 곳', scripture: '창세기 8:4',
           now: '튀르키예 동부 아그리산 (해발 5,137m)', nowNote: '',
-          sum: '물이 줄어들자 방주는 일곱째 달 십칠일에 아라랏산에 머물렀습니다.[[2]] 오늘날 전통적으로 지목되는 곳은 튀르키예 동부의 아그리산입니다.[[3]]',
+          sum: '물이 줄어들자 방주는 일곱째 달 십칠일에 아라랏산에 머물렀습니다.[[39]] 오늘날 전통적으로 지목되는 곳은 튀르키예 동부의 아그리산입니다.[[41]]',
           photo: 'assets/geo/r01-ararat.webp', photoAlt: '눈 덮인 튀르키예 아그리산(아라랏산) 전경',
           photoCap: '튀르키예 아그리산(아라랏산) · 사진 Mdegirmenci38 (CC BY-SA 4.0)'
         },
@@ -2708,7 +2710,7 @@
           panel: 0, no: 3, x: 37.2, y: 78.7, side: 'right', tag: '시날 평지 · 바벨탑', chip: '시날 평지',
           title: '시날 평지 · 바벨탑', scripture: '창세기 11:2~9',
           now: '이라크 바빌(Babil)주 고대 바빌론 일대', nowNote: '',
-          sum: '홍수 이후 사람들은 동방으로 옮겨 가다가 시날 평지를 만나 머물렀고, 거기서 벽돌과 역청으로 성읍과 탑을 쌓았습니다.[[4]] 이 무대는 고대 바빌론이 자리했던 충적평야와 겹칩니다. 본문은 그 이름을 "바벨"이라 부르며, 언어가 혼잡해진 사건을 기록합니다.[[5]]',
+          sum: '홍수 이후 사람들은 동방으로 옮겨 가다가 시날 평지를 만나 머물렀고, 거기서 벽돌과 역청으로 성읍과 탑을 쌓았습니다.[[49]] 이 무대는 고대 바빌론이 자리했던 충적평야와 겹칩니다. 본문은 그 이름을 "바벨"이라 부르며, 언어가 혼잡해진 사건을 기록합니다.[[47]]',
           photo: 'assets/geo/r01-babel.webp', photoAlt: '이라크 바빌론 고대 도시 유적 — 진흙 벽돌 유적과 야자수',
           photoCap: '이라크 바빌론 유적 (유네스코 세계유산) · 사진 Osama Shukir Muhammed Amin (CC BY-SA 4.0)'
         }
@@ -4852,6 +4854,7 @@
     h += '<div class="ref-toprow"><span class="ref-no num">' + esc(supNum(r.n)) + '</span><span class="ref-kind ref-kind-' + esc(r.kind || 'source') + '">' + esc(refKindLabel(r.kind)) + '</span><span class="ref-label">' + esc(r.label || '') + '</span></div>';
     if (r.title) h += '<div class="ref-title">' + esc(r.title) + '</div>';
     if (r.text) h += '<blockquote class="ref-quote">' + esc(r.text) + '</blockquote>';
+    if (r.easy) h += '<div class="ref-easy"><span>쉬운 말 풀이</span>' + esc(r.easy) + '</div>';
     if (r.src) h += '<div class="ref-src"><span>출처</span>' + esc(r.src) + '</div>';
     h += '<div class="ref-nav">' +
       '<button type="button" class="ref-nav-btn" data-ref-nav="-1">‹ 이전</button>' +
