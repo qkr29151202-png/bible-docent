@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261225-2100">
+<meta name="app-version" content="20261225-2230">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
@@ -1470,6 +1470,12 @@
   .fn { display: inline; margin: 0 1px; padding: 0 2px; border: 0; background: none; font-family: var(--font-num); font-size: .62em; font-weight: 700; line-height: 1; color: var(--accent); vertical-align: super; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .fn:hover, .fn:active { color: var(--accent-2); text-decoration: underline; text-underline-offset: 2px; }
   html[data-theme="light"] .fn { color: #A5700D; }
+  /* 인라인 용어 — 점선 밑줄, 탭하면 뜻풀이 바텀시트 */
+  .gl { display: inline; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; line-height: inherit; cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--accent); -webkit-tap-highlight-color: transparent; }
+  .gl:active { color: var(--accent); }
+  html[data-theme="light"] .gl { text-decoration-color: #A5700D; }
+  html[data-theme="light"] .gl:active { color: #A5700D; }
+  .mm-card-sum .gl { text-decoration-color: var(--accent); }
   .ref-all-inline { display: flex; align-items: center; gap: 8px; width: 100%; margin: 16px 0 4px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--ground-2); text-align: left; font-size: 13px; font-weight: 600; color: var(--text); }
   .ref-all-inline b { font-family: var(--font-num); font-size: 11px; letter-spacing: .08em; color: var(--accent); }
   .ref-all-inline > span:not(.chev) { flex: 1 1 auto; font-size: 11.5px; font-weight: 500; color: var(--faint); }
@@ -1862,7 +1868,7 @@
   var VER_COOLDOWN_MS = 30000;
   var MAX_FAILS = 5;
   var LOCK_SECONDS = 30;
-  var TOTAL_RECIPES = 1;
+  var TOTAL_RECIPES = 10;
 
   var state = {
     authed: false,
@@ -1891,7 +1897,7 @@
     toastTimer: null,
     zoom: { scale: 1, tx: 0, ty: 0, drag: null, pinch: null, lastTap: 0 },
     hl: { pending: null, editing: null, color: 'yellow', barHoldUntil: 0, selTimer: null },
-    ref: { open: false, view: 'list', n: 0 },
+    ref: { open: false, view: 'list', n: 0, term: '' },
     bookmarkTimer: null,
     bookmarkDirty: false,
     quiz: { open: false, mode: '', items: [], answered: {}, graded: false, passed: false, busy: false, lastSig: '' },
@@ -1958,7 +1964,12 @@
     return out;
   }
   function plainFromRaw(raw) {
-    return String(raw == null ? '' : raw).replace(/\[\[(\d+)\]\]/g, function (m, nn) { return supNum(Number(nn)); });
+    return String(raw == null ? '' : raw)
+      .replace(/\{\{([^{}]+)\}\}/g, function (m, t) { return t; })
+      .replace(/\[\[(\d+)\]\]/g, function (m, nn) { return supNum(Number(nn)); });
+  }
+  function glButtonHtml(term) {
+    return '<button type="button" class="gl" data-gloss="' + esc(term) + '" aria-label="용어 뜻 보기: ' + esc(term) + '">' + esc(term) + '</button>';
   }
   function fnButtonHtml(nn) {
     return '<button type="button" class="fn" data-ref="' + nn + '" aria-label="각주 ' + nn + ' 보기">' + supNum(nn) + '</button>';
@@ -1982,8 +1993,23 @@
       return st;
     }
     while (raw.length) {
-      var i = raw.indexOf('[[');
+      var i1 = raw.indexOf('[['), i2 = raw.indexOf('{{');
+      var i = i1 < 0 ? i2 : (i2 < 0 ? i1 : Math.min(i1, i2));
       if (i < 0) { out += styled(raw); break; }
+      if (i === i2 && (i1 < 0 || i2 < i1)) {
+        var ge = raw.indexOf('}}', i + 2);
+        var gterm = ge > i + 2 ? raw.slice(i + 2, ge) : '';
+        if (ge < 0 || !gterm || /[\[\]{}]/.test(gterm)) {
+          out += styled(raw.slice(0, i + 1));
+          raw = raw.slice(i + 1);
+          continue;
+        }
+        if (i > 0) out += styled(raw.slice(0, i));
+        out += glButtonHtml(gterm);
+        pos += gterm.length;
+        raw = raw.slice(ge + 2);
+        continue;
+      }
       var close = raw.indexOf(']]', i + 2);
       var numStr = close > i + 2 ? raw.slice(i + 2, close) : '';
       if (close < 0 || !/^\d+$/.test(numStr)) {
@@ -2673,8 +2699,8 @@
         {
           panel: 0, no: 2, x: 27.6, y: 9.8, side: 'right', tag: '아라랏산 · 방주가 머문 곳', chip: '아라랏산',
           title: '아라랏산 · 방주가 머문 곳', scripture: '창세기 8:4',
-          now: '튀르키예 동부 아그리산 (해발 5,137m)', nowNote: '본문의 "아라랏산"을 넓은 지역명으로 보는 견해도 있습니다',
-          sum: '물이 줄어들자 방주는 일곱째 달 십칠일에 아라랏산에 머물렀습니다.[[2]] 오늘날 전통적으로 지목되는 곳은 튀르키예 동부의 아그리산이지만, 성경의 표현은 아르메니아 고원 일대를 가리킨다는 해석도 함께 제기됩니다.[[3]]',
+          now: '튀르키예 동부 아그리산 (해발 5,137m)', nowNote: '',
+          sum: '물이 줄어들자 방주는 일곱째 달 십칠일에 아라랏산에 머물렀습니다.[[2]] 오늘날 전통적으로 지목되는 곳은 튀르키예 동부의 아그리산입니다.[[3]]',
           photo: 'assets/geo/r01-ararat.webp', photoAlt: '눈 덮인 튀르키예 아그리산(아라랏산) 전경',
           photoCap: '튀르키예 아그리산(아라랏산) · 사진 Mdegirmenci38 (CC BY-SA 4.0)'
         },
@@ -2686,6 +2712,339 @@
           photo: 'assets/geo/r01-babel.webp', photoAlt: '이라크 바빌론 고대 도시 유적 — 진흙 벽돌 유적과 야자수',
           photoCap: '이라크 바빌론 유적 (유네스코 세계유산) · 사진 Osama Shukir Muhammed Amin (CC BY-SA 4.0)'
         }
+      ]
+    },
+    r02: {
+      title: '02 · 족장 시대 사건 지도',
+      sub: '창세기 12~50장 · 순서별 사건',
+      compact: true,
+      panels: [
+        {
+          img: 'assets/geo/r02-map.webp?v=20261225-1505',
+          alt: '고대 근동 지형도 — 갈대아 우르에서 하란, 가나안, 애굽 나일 삼각주까지',
+          aspect: '1200 / 598',
+          viewBox: '0 0 1200 598',
+          routes: [{ d: 'M 1129.1 505.1 C 1118.4 499.9, 1085.2 494.0, 1064.7 474.2 C 1044.1 454.3, 1025.6 410.3, 1006.1 386.0 C 986.6 361.6, 967.9 346.5, 947.7 327.8 C 927.6 309.2, 908.0 288.1, 885.2 274.2 C 862.4 260.3, 831.2 251.2, 811.1 244.5 C 791.0 237.7, 784.5 245.2, 764.5 233.5 C 744.5 221.8, 712.2 192.8, 691.2 174.2 C 670.3 155.7, 647.2 143.1, 638.8 122.3 C 630.4 101.4, 647.2 59.2, 640.7 49.2 C 634.3 39.1, 620.3 53.3, 600.1 61.9 C 579.9 70.6, 537.7 80.3, 519.5 101.1 C 501.3 121.8, 501.4 150.6, 491.0 186.4 C 480.6 222.2, 469.8 282.1, 457.2 315.7 C 444.5 349.2, 427.1 370.5, 415.2 387.5 C 403.3 404.4, 391.3 406.7, 385.6 417.5 C 380.0 428.3, 383.6 443.3, 381.2 452.3 C 378.7 461.3, 376.5 464.8, 371.1 471.7 C 365.7 478.5, 360.7 487.5, 348.9 493.4 C 337.2 499.3, 319.1 504.2, 300.7 507.2 C 282.2 510.3, 256.6 512.5, 238.2 511.9 C 219.8 511.2, 207.1 501.7, 190.3 503.2 C 173.4 504.8, 145.9 518.2, 137.0 521.2' }],
+          geos: [
+            { x: 20.1, y: 40.6, text: '지중해' },
+            { x: 66.5, y: 39.0, rot: 30, text: '유프라테스강' },
+            { x: 80.8, y: 39.0, rot: 58, text: '티그리스강' },
+            { x: 62.5, y: 24.0, text: '메소포타미아', region: true },
+            { x: 7.4, y: 78.1, text: '나일 삼각주' }
+          ],
+          zoombox: { x: 26.2, y: 63.5, w: 11.3, h: 23.7, label: '가나안 확대' },
+          credit: '지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정'
+        },
+        {
+          caption: '가나안 확대 — 세겜 · 모리아산 · 헤브론 · 그랄·브엘세바 · 벧엘 · 얍복 나루',
+          img: 'assets/geo/r02-canaan.webp?v=20261225-1505',
+          alt: '가나안 확대 지형도 — 지중해 연안, 요단강과 사해, 사마리아~네게브',
+          aspect: '1200 / 1254',
+          viewBox: '0 0 1200 1254',
+          routes: [
+            { gray: true, d: 'M 994.3 38.5 C 982.3 70.1, 948.0 170.8, 922.0 228.0 C 896.0 285.2, 869.6 354.2, 838.5 381.6 C 807.4 408.9, 769.3 399.6, 735.5 392.1 C 701.6 384.6, 656.9 330.2, 635.5 336.5 C 614.2 342.8, 614.6 396.8, 607.2 430.0 C 599.8 463.3, 598.3 505.5, 591.0 536.0 C 583.8 566.5, 575.1 582.8, 563.8 613.2 C 552.5 643.5, 532.8 684.5, 523.3 718.2 C 513.7 752.0, 509.4 799.4, 506.6 815.7' },
+            { d: 'M 730.6 29.4 C 722.6 56.4, 698.4 140.0, 682.6 191.1 C 666.7 242.3, 647.5 287.2, 635.5 336.5 C 623.6 385.8, 617.7 435.7, 611.1 487.0 C 604.5 538.3, 604.6 604.3, 595.9 644.3 C 587.3 684.2, 574.3 698.2, 559.4 726.7 C 544.5 755.3, 532.2 784.7, 506.6 815.7 C 481.1 846.6, 438.6 880.5, 405.9 912.5 C 373.2 944.6, 340.1 979.7, 310.4 1008.0 C 280.7 1036.4, 258.4 1056.8, 227.7 1082.7 C 197.0 1108.5, 143.1 1149.9, 126.2 1163.4' }
+          ],
+          geos: [
+            { x: 20.1, y: 17.8, text: '지중해' },
+            { x: 66.9, y: 21.3, rot: 96, text: '요단강' },
+            { x: 62.7, y: 60.8, text: '사해' },
+            { x: 40.3, y: 15.8, text: '가나안', region: true },
+            { x: 33.4, y: 95.4, text: '→ 애굽' }
+          ],
+          legend: '오렌지 점선 — 아브라함·이삭의 길 (우르→하란→세겜→모리아산→헤브론→브엘세바→애굽) · 회색 점선 — 야곱의 귀향 (하란→얍복→세겜→벧엘→헤브론)',
+          credit: '지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정'
+        }
+      ],
+      pins: [
+        {
+          panel: 0, no: 1, x: 94.1, y: 84.5, side: 'left', tag: '갈대아 우르 · 부르심', chip: '우르',
+          title: '갈대아 우르 · 보여줄 땅으로', scripture: '창세기 12:1~3',
+          now: '이라크 남부 디카르주 우르 유적', nowNote: '유프라테스강 하류 · 울리(C. T. Woolley) 발굴',
+          sum: '하나님께서 문명이 발달한 도시 갈대아 우르의 아브람에게 ‘보여줄 땅’으로 가라 하셨다. 아브람은 말씀에 순종해 고향을 떠나 약속의 땅 가나안으로 향했다.',
+          photo: 'assets/geo/r02-ur.webp', photoAlt: '이라크 우르의 고대 지구라트 유적 — 계단식 진흙 벽돌 신전',
+          photoCap: '이라크 우르 지구라트 유적 · 사진 Hardnfast (CC BY 3.0)'
+        },
+        {
+          panel: 0, no: 2, x: 53.4, y: 8.2, side: 'right', tag: '하란 · 야곱의 20년', chip: '하란',
+          title: '하란 · 야곱이 보낸 20년', scripture: '창세기 12장 · 24장 · 29~31장',
+          now: '튀르키예 샨리우르파주 하란', nowNote: '벌집 모양 흙집으로 남은 옛 고을',
+          sum: '우르에서 하란까지 직선거리 약 1,000km, 하란에서 가나안까지 약 800km. 하란에서 엘리에셀은 리브가를 데려오고, 야곱은 라반의 집에서 20년을 보낸 뒤 가나안으로 돌아갔다.',
+          photo: 'assets/geo/r02-haran.webp', photoAlt: '튀르키예 하란의 벌집 모양 흙집 마을',
+          photoCap: '튀르키예 하란의 벌집 흙집 · 사진 Dosseman (CC BY-SA 4.0)'
+        },
+        {
+          panel: 0, no: 9, x: 11.4, y: 87.2, side: 'right', tag: '애굽 · 입애굽과 출애굽 예고', chip: '애굽',
+          title: '애굽 · 입애굽과 출애굽 예고', scripture: '창세기 15:13~14',
+          now: '이집트 나일 삼각주 동부 (고센) 일대', nowNote: '훗날 요셉의 초청으로 야곱 가족이 내려간 땅',
+          sum: '하나님께서 아브람에게 “네 자손이 이방에서 객이 되어 사백 년 동안 네 자손을 괴롭히리니… 그 후에 네 자손이 큰 재물을 이끌고 나오리라”(창 15:13~14)고 입애굽과 출애굽을 미리 예고하셨다.',
+          photo: 'assets/geo/r02-egypt.webp', photoAlt: '이집트 나일 삼각주 — 푸른 농지와 나일강 사이의 도시 항공 사진',
+          photoCap: '이집트 나일 삼각주(데수크) · 사진 Bernard Dupont (CC BY-SA 2.0)'
+        },
+        {
+          panel: 1, no: 3, x: 53.0, y: 26.8, side: 'left', tag: '세겜 · 가나안 도착', chip: '세겜',
+          title: '세겜 · 이 땅을 네 자손에게', scripture: '창세기 12:6~7',
+          now: '요르단강 서안 나블루스 텔 발라타', nowNote: '고대 세겜 터',
+          sum: '아브람이 가나안에 도착한 곳에서 하나님께서 “내가 이 땅을 네 자손에게 주리라”(창 12:7) 하셨다. ‘가나안’은 훗날 예루살렘 성전으로 이어지는 하나님의 공간 경영이 시작된 땅이다.',
+          photo: 'assets/geo/r02-shechem.webp', photoAlt: '요르단강 서안 나블루스의 텔 발라타(고대 세겜) 전경',
+          photoCap: '요르단강 서안 텔 발라타(고대 세겜) · 사진 Avi1111 (CC BY-SA 4.0)'
+        },
+        {
+          panel: 1, no: 4, x: 49.7, y: 51.4, side: 'right', tag: '모리아산 · 이삭 번제', chip: '모리아산',
+          title: '모리아산 · 여호와 이레', scripture: '창세기 22:1~14',
+          now: '예루살렘 성전산 (모리아산)', nowNote: '다윗의 타작마당 · 솔로몬 성전이 세워진 곳',
+          sum: '아브라함은 사랑하는 아들 이삭을 데리고 사흘 길을 가 모리아산에서 번제로 드리려 했다. 순종한 아브라함과 이삭에게 하나님이 친히 제물을 준비하셨으니 ‘여호와 이레’다.',
+          photo: 'assets/geo/r02-moriah.webp', photoAlt: '예루살렘 성전산 남쪽 헤롯 시대 성벽과 고고학 공원',
+          photoCap: '예루살렘 성전산(모리아산) 남쪽 성벽 · 사진 Mujaddara (CC BY-SA 3.0)'
+        },
+        {
+          panel: 1, no: 5, x: 42.2, y: 65.0, side: 'left', tag: '헤브론 · 막벨라굴', chip: '헤브론',
+          title: '헤브론 · 막벨라굴에 묻힌 조상들', scripture: '창세기 23장 · 25장',
+          now: '팔레스타인 헤브론 구시가지', nowNote: '막벨라굴 위에 세워진 옛 성소 건물',
+          sum: '사라가 세상을 떠나자 아브라함은 헤브론의 막벨라굴을 사서 사라를 장사 지냈다. 이후 아브라함과 이삭도 이곳에 묻혀, 막벨라굴은 아브라함 가문의 장지가 된다.',
+          photo: 'assets/geo/r02-hebron.webp', photoAlt: '헤브론의 옛 성소 건물(막벨라굴) 외관 — 성벽과 미나렛',
+          photoCap: '헤브론 막벨라굴 성소 건물 · 사진 فاطمة معاوية عامر (CC BY-SA 4.0)'
+        },
+        {
+          panel: 1, no: 6, x: 25.9, y: 80.4, side: 'right', tag: '그랄·브엘세바 · 이삭', chip: '브엘세바',
+          title: '그랄·브엘세바 · 순종과 양보의 이삭', scripture: '창세기 26장',
+          now: '이스라엘 남부 브엘세바 텔', nowNote: '그랄은 가자 남동쪽 일대 · 텔 베에르셰바 고대 도시',
+          sum: '이삭은 흉년 중에도 애굽으로 내려가지 말라는 말씀대로 그랄에 머물러 100배의 결실을 거두었다. 우물을 메우는 시기에도 다투지 않고 양보하자, 그랄 백성이 화친을 청해 왔다.',
+          photo: 'assets/geo/r02-beersheba.webp', photoAlt: '이스라엘 텔 베에르셰바 고대 도시 유적 전경',
+          photoCap: '이스라엘 텔 베에르셰바 유적 · 사진 Mboesch (CC BY-SA 4.0)'
+        },
+        {
+          panel: 1, no: 7, x: 49.3, y: 42.7, side: 'left', tag: '벧엘 · 돌베개와 십일조', chip: '벧엘',
+          title: '벧엘 · 돌베개와 십일조', scripture: '창세기 28:10~22',
+          now: '요르단강 서안 베텐 (Beitin)', nowNote: '예루살렘 북쪽 약 17km · 본래 이름 루스',
+          sum: '빈손으로 하란에 가던 야곱이 돌베개를 베고 잔 자리에 하나님께서 ‘자손과 땅’의 약속과 임마누엘의 복을 주셨다. 야곱은 그 돌을 기둥으로 세워 벧엘이라 부르고 십일조를 서원했다.',
+          photo: 'assets/geo/r02-bethel.webp', photoAlt: '요르단강 서안 베텐(고대 벧엘)의 옛 탑 유적',
+          photoCap: '요르단강 서안 베텐(고대 벧엘) 옛 탑 유적 · 사진 Bukvoed (CC BY 4.0)'
+        },
+        {
+          panel: 1, no: 8, x: 69.9, y: 30.4, side: 'right', tag: '얍복 나루 · 이스라엘', chip: '얍복',
+          title: '얍복 나루 · 야곱, 이스라엘로', scripture: '창세기 32:22~32',
+          now: '요르단 나흐르 아즈자르카 (얍복강)', nowNote: '요단강 동쪽으로 흘러드는 강',
+          sum: '20년 만에 고향으로 돌아온 야곱은 얍복 나루에서 ‘이스라엘’이라는 새 이름을 받았다. 하나님의 은혜로 에서와 극적으로 화해했고, 이 이름은 훗날 이스라엘 나라의 이름이 된다.',
+          photo: 'assets/geo/r02-yabbok.webp', photoAlt: '요르단 얍복강(나흐르 아즈자르카)의 맑은 물과 초록 풀밭',
+          photoCap: '요르단 얍복강(나흐르 아즈자르카) · 사진 Verity Cridland (CC BY 2.0)'
+        }
+      ]
+    },
+    r03: {
+      title: '03 · 출애굽과 시내산 사건 지도',
+      sub: '출애굽기·레위기 · 순서별 사건',
+      panels: [
+        {
+          img: 'assets/geo/r03-map.webp',
+          alt: '이집트 동부•시나이반도•남부 가나안 지형도 — 나일 삼각주에서 시내산, 사해까지',
+          aspect: '1100 / 849',
+          viewBox: '0 0 1100 849',
+          routes: [{ d: 'M 347.8 220.3 C 354.4 227.7, 372.8 246.9, 387.3 264.6 C 401.8 282.3, 419.8 308.9, 434.8 326.6 C 449.8 344.3, 461.7 350.2, 477.5 370.8 C 493.3 391.5, 511.8 426.9, 529.7 450.5 C 547.6 474.1, 564.0 494.8, 585.1 512.5 C 606.2 530.2, 638.5 538.7, 656.3 556.8 C 674.1 574.8, 685.9 610.0, 691.9 620.7' }],
+          geos: [{ x: 33.1, y: 1.6, text: '지중해' }, { x: 11.5, y: 27.0, region: true, text: '나일 삼각주' }, { x: 56.1, y: 54.1, region: true, text: '시나이 반도' }, { x: 59.7, y: 90.6, text: '홍해' }, { x: 74.0, y: 70.8, rot: 55, text: '아카바만' }, { x: 86.6, y: 10.9, text: '사해' }, { x: 87.7, y: 2.0, rot: 86, text: '요단강' }, { x: 76.2, y: 9.3, region: true, text: '가나안' }],
+          credit: '지도 · Eric Gaba (Sting) · NordNordWest / Wikimedia Commons (CC BY-SA 3.0) · 저채도 보정'
+        }
+      ],
+      pins: [
+        { panel: 0, no: 1, x: 31.6, y: 26.0, side: 'left', tag: '고센 · 라암셋, 출발점', chip: '고센(라암셋)', title: '고센 · 라암셋, 출애굽의 출발점', scripture: '출애굽기 1:8~14 · 12:37', now: '이집트 나일 삼각주 동부 (고센 지방)', nowNote: '라암셋은 삼각주 동부의 궁성 도시', sum: '요셉 이후 애굽에 자리 잡은 이스라엘 자손은 새 왕이 일어난 뒤 노역에 묶입니다. 본문은 그들이 라암셋을 건축하였다고 기록하고, 출애굽의 출발지도 라암셋입니다. 바로가 보낸 뒤 백성은 바로 그 땅에서 나와 숙곳을 향해 걸었습니다.', photo: 'assets/geo/r03-goshen.webp', photoAlt: '이집트 나일 삼각주 — 푸른 농지와 나일강 사이의 도시 항공 사진', photoCap: '이집트 나일 삼각주(데수크) · 사진 Bernard Dupont (CC BY-SA 2.0)' },
+        { panel: 0, no: 2, x: 43.4, y: 43.7, side: 'right', tag: '홍해 건넘 · 바알스본 앞 바다', chip: '홍해', title: '홍해 · 마른 길이 열린 바다', scripture: '출애굽기 14:1~31', now: '수에즈만 북단 일대 (홍해 서쪽 갈래)', nowNote: '건넌 지점은 후보지가 여러 곳입니다', sum: '바로의 군대가 뒤쫓자 이스라엘은 바알스본 앞 바다에서 막혔습니다. 모세가 지팡이를 바다 위로 내밀자 밤새 강한 바람이 불어 바다 가운데 마른 길이 열렸고, 백성은 좌우의 물 사이로 걸어 건넜습니다. 뒤따라 들어온 애굽 군대는 그 길에서 무너졌습니다.', photo: 'assets/geo/r03-redsea.webp', photoAlt: '홍해 연안 샤름엘셰이크의 항구와 푸른 바다', photoCap: '홍해 연안 샤름엘셰이크 · 사진 Tanya Dedyukhina (CC BY 3.0)' },
+        { panel: 0, no: 3, x: 62.9, y: 73.1, side: 'left', tag: '시내산 · 십계명과 언약', chip: '시내산', title: '시내산 · 십계명과 언약의 피', scripture: '출애굽기 19:1~24:18', now: '이집트 시나이반도 남부 제벨 무사 (해발 2,285m)', nowNote: '시내산의 정확한 봉우리는 남부 산악 지대로 봅니다', sum: '출애굽한 지 석째 달 초하루, 이스라엘은 시내 광야에 이르러 산 아래 진을 쳤습니다. 하나님이 산 위에서 십계명을 주시고, 백성은 “여호와의 말씀대로 우리가 다 행하겠나이다” 하며 언약의 피를 뿌려 받았습니다. 이 산 아래에서 성막의 설계와 제사법도 함께 주어집니다.', photo: 'assets/geo/r03-sinai.webp', photoAlt: '시내산(제벨 무사) 능선의 바위 산악 지형', photoCap: '시내산(제벨 무사) · 사진 Gerd Eichmann (CC BY-SA 4.0)' }
+      ]
+    },
+    r04: {
+      title: '04 · 광야 40년과 모세의 고별 사건 지도',
+      sub: '민수기·신명기 · 순서별 사건',
+      panels: [
+        {
+          img: 'assets/geo/r04-map.webp',
+          alt: '시나이반도 남부•에돔•모압 지형도 — 시내산에서 아카바만, 가데스, 호르산, 느보산까지',
+          aspect: '1000 / 1177',
+          viewBox: '0 0 1000 1177',
+          routes: [{ d: 'M 320.5 1074.3 C 337.6 1045.7, 385.5 948.9, 423.2 902.4 C 460.9 855.9, 519.1 818.1, 546.5 795.1 C 573.9 772.2, 571.6 792.6, 587.6 764.5 C 603.5 736.4, 644.6 672.6, 642.4 626.6 C 640.1 580.6, 606.7 521.9, 573.9 488.7 C 541.0 455.5, 442.8 429.9, 445.1 427.4 C 447.4 424.8, 542.4 456.5, 587.6 473.3 C 632.8 490.2, 684.4 538.7, 716.3 528.5 C 748.3 518.3, 773.4 451.9, 779.3 412.1 C 785.2 372.2, 754.2 327.8, 751.9 289.5 C 749.6 251.2, 757.9 216.4, 765.6 182.2 C 773.4 148.0, 793.0 100.5, 798.5 84.1' }],
+          geos: [{ x: 39.6, y: 71.5, region: true, text: '시나이 반도' }, { x: 46.4, y: 91.0, rot: 58, text: '아카바만' }, { x: 68.3, y: 98.8, text: '홍해' }, { x: 74.4, y: 16.3, text: '사해' }, { x: 75.5, y: 3.8, rot: 88, text: '요단강' }, { x: 75.2, y: 51.9, region: true, text: '에돔' }, { x: 91.6, y: 12.9, region: true, text: '모압' }],
+          credit: '지도 · Eric Gaba (Sting) · NordNordWest / Wikimedia Commons (CC BY-SA 3.0) · 저채도 보정'
+        }
+      ],
+      pins: [
+        { panel: 0, no: 1, x: 32.0, y: 91.3, side: 'left', tag: '시내산 · 광야 행군의 출발', chip: '시내산', title: '시내산 · 구름이 떠오르자 출발', scripture: '민수기 10:11~13', now: '이집트 시나이반도 남부 제벨 무사', nowNote: '', sum: '성막을 세운 지 이년 이월 이십 일, 구름이 증거의 장막 위에서 떠오릅니다. 이스라엘은 시내산을 떠나 광야 길에 올랐고, 구름이 머무는 곳마다 진을 치고 구름이 떠오르면 다시 행군했습니다.', photo: 'assets/geo/r03-sinai.webp', photoAlt: '시내산(제벨 무사) 능선의 바위 산악 지형', photoCap: '시내산(제벨 무사) · 사진 Gerd Eichmann (CC BY-SA 4.0)' },
+        { panel: 0, no: 2, x: 58.8, y: 65.0, side: 'right', tag: '에시온게벨 · 아카바만', chip: '아카바만', title: '에시온게벨 · 홍해 갈래 끝의 진영', scripture: '민수기 33:35~36', now: '이스라엘 남단 에일랏·요르단 아카바 일대', nowNote: '에시온게벨의 정확한 위치는 아카바만 북단으로 봅니다', sum: '광야 행군의 남단에는 에시온게벨이 있습니다. 본문의 진영 목록은 시내산에서 출발한 이스라엘이 홍해 동쪽 갈래 끝, 아카바만 북단에 이르러 진을 친 뒤 다시 북쪽으로 향했다고 전합니다.', photo: 'assets/geo/r04-aqaba.webp', photoAlt: '아카바만 연안의 맑은 바다와 바위 해안', photoCap: '아카바만 연안 · 사진 AhmedMosaad (CC BY-SA 4.0)' },
+        { panel: 0, no: 3, x: 44.5, y: 36.3, side: 'left', tag: '가데스 바네아 · 정탐꾼 12명', chip: '가데스', title: '가데스 바네아 · 열두 정탐꾼과 사십 년', scripture: '민수기 13~14장', now: '이스라엘 남부 네게브 북동쪽 (아인 엘-쿠데이라트 일대)', nowNote: '가데스의 정확한 위치는 후보지가 여럿입니다', sum: '바란 광야의 가데스 바네아에서 지파마다 한 사람씩 열둘을 정탐꾼으로 보냈습니다. 갈렙과 여호수아는 “올라가서 그 땅을 취하자” 하였으나 백성은 두려워하며 돌아가자고 했습니다. 그 불신 앞에서 이스라엘은 사십 년 광야 생활을 맞게 됩니다.', photo: 'assets/geo/r04-kadesh.webp', photoAlt: '네게브 사막의 건조한 구릉 지형', photoCap: '네게브 사막의 구릉(나할 하바림) · 사진 Hagai Agmon-Snir حچاي اچمون-سنير חגי אגמון-שניר (CC BY-SA 4.0)' },
+        { panel: 0, no: 4, x: 71.6, y: 44.9, side: 'right', tag: '호르산 · 아론의 죽음', chip: '호르산', title: '호르산 · 아론이 세상을 떠나다', scripture: '민수기 20:22~29', now: '요르단 페트라 남서쪽 제벨 하룬', nowNote: '전승은 제벨 하룬을 호르산으로 지목합니다', sum: '가데스에서 물이 없어 백성이 다투던 자리에서 모세는 반석을 두 번 치고 물이 솟았습니다. 그 뒤 호르산에 이르러 아론은 대제사장의 옷을 아들 엘르아살에게 입히고 거기서 세상을 떠났습니다. 온 회중이 그의 죽음을 삼십 일 동안 애곡했습니다.', photo: 'assets/geo/r04-hor.webp', photoAlt: '호르산(제벨 하룬) 정상의 아론 성소 — 흰 돔 건물과 돌계단', photoCap: '호르산(제벨 하룬) 정상의 아론 성소 · 사진 Joneikifi (CC BY-SA 3.0)' },
+        { panel: 0, no: 5, x: 76.6, y: 15.5, side: 'left', tag: '아르논 강 · 모압 국경', chip: '아르논', title: '아르논 · 에돔을 돌아 모압에 이르다', scripture: '민수기 21:13~18', now: '요르단 와디 무집(아르논 골짜기)', nowNote: '', sum: '에돔이 지나가기를 허락하지 않자 이스라엘은 호르산에서 홍해 길로 돌아 우회했습니다. 아모리 왕 시혼과 바산 왕 옥을 지나 아르논 강을 건너니, 이 강이 모압과의 경계가 됩니다. 백성은 그 자리에서 우물 노래를 불렀습니다.', photo: 'assets/geo/r04-arnon.webp', photoAlt: '요르단 와디 무집(아르논 골짜기)의 거대한 협곡', photoCap: '요르단 와디 무집(아르논) · 사진 YousefTOmar (CC BY-SA 3.0)' },
+        { panel: 0, no: 6, x: 79.8, y: 7.1, side: 'right', tag: '느보산 · 모세가 본 가나안', chip: '느보산', title: '느보산 · 모세의 고별과 죽음', scripture: '신명기 34:1~8', now: '요르단 마답바 주 시야가 산(제벨 니바)', nowNote: '', sum: '모압 평지에서 신명기의 설교를 마친 모세는 느보산 꼭대기에 올라, 기르엘못에서 단까지 온 땅을 바라보았습니다. 그는 모압 땅에서 백이십 세의 나이로 세상을 떠나고, 여호수아가 그 뒤를 이어 이스라엘을 인도하게 됩니다.', photo: 'assets/geo/r04-nebo.webp', photoAlt: '느보산에서 나무 사이로 바라본 요단 계곡 방향', photoCap: '느보산 · 사진 Berthold Werner (CC BY 3.0)' }
+      ]
+    },
+    r05: {
+      title: '05 · 가나안 정복과 사사 시대 사건 지도',
+      sub: '여호수아·사사기·룻기 · 순서별 사건',
+      panels: [
+        {
+          img: 'assets/geo/r05-map.webp',
+          alt: '가나안 지형도 — 지중해 연안, 요단강과 사해, 갈릴리에서 베들레헴까지',
+          aspect: '1000 / 1465',
+          viewBox: '0 0 1000 1465',
+          routes: [{ d: 'M 618.4 931.0 C 608.3 925.4, 581.2 895.6, 557.5 897.0 C 533.9 898.5, 496.7 951.0, 476.5 939.6 C 456.2 928.3, 425.7 867.1, 436.0 828.9 C 446.3 790.6, 520.9 713.9, 538.2 710.3 C 555.4 706.7, 537.1 821.9, 539.3 807.5 C 541.6 793.1, 546.1 676.5, 551.7 623.9 C 557.2 571.2, 557.5 540.5, 572.8 491.3 C 588.0 442.2, 619.9 376.7, 643.0 328.9 C 666.1 281.1, 700.1 225.1, 711.5 204.4' }],
+          geos: [{ x: 16.6, y: 15.5, text: '지중해' }, { x: 76.6, y: 21.9, text: '갈릴리 바다' }, { x: 70.1, y: 45.1, rot: 92, text: '요단강' }, { x: 62.6, y: 74.4, text: '사해' }, { x: 36.5, y: 85.4, region: true, text: '가나안' }],
+          credit: '지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정'
+        }
+      ],
+      pins: [
+        { panel: 0, no: 1, x: 61.8, y: 63.6, side: 'left', tag: '여리고 · 길갈, 요단을 건너다', chip: '여리고', title: '여리고 · 요단을 건너 첫 성을 얻다', scripture: '여호수아 3~6장', now: '요르단강 서안 여리고 텔 에스-술탄', nowNote: '고대 여리고 터는 오늘 여리고 시 북쪽에 있습니다', sum: '법궤를 멘 제사장의 발이 요단 물에 잠기자 위에서 흘러내리던 물이 멈추고, 백성은 마른 땅으로 건넜습니다. 길갈에 열두 돌을 세운 뒤 이스라엘은 여리고 앞에서 엿새 동안 하루 한 바퀴씩 돌고, 이렛날 일곱 바퀴를 돌며 성을 외쳤습니다. 성벽은 무너지고 여리고는 함락됩니다.', photo: 'assets/geo/r05-jericho.webp', photoAlt: '여리고 텔 에스-술탄 고대 유적의 항공 전경 — 발굴 지역과 농지', photoCap: '여리고 텔 에스-술탄 · 사진 Fullo88 at Italian Wikipedia (PD)' },
+        { panel: 0, no: 2, x: 47.6, y: 64.1, side: 'right', tag: '기브온 · 남부 연합', chip: '기브온', title: '기브온 · 화친한 성읍, 해가 멈춘 날', scripture: '여호수아 9~10장', now: '요르단강 서안 엘-지브 (전승)', nowNote: '', sum: '여리고와 아이를 이긴 소문이 퍼지자 기브온 사람들은 낡은 옷과 찢어진 신을 신고 와서 화친을 청했습니다. 그 뒤 예루살렘 왕 아도니세덱이 이끄는 다섯 왕의 연합군이 기브온을 치자, 여호수아는 밤새 진군하여 그들을 쳤고 “해가 미드론 위에 머물며 달이 아얄론 골짜기에 머물기까지” 싸웠습니다.', photo: 'assets/geo/r05-gibeon.webp', photoAlt: '기브온(텔 엘-지브)에서 바라본 구릉과 마을', photoCap: '텔 엘-지브(고대 기브온) · 사진 Natritmeyer (CC BY-SA 4.0)' },
+        { panel: 0, no: 3, x: 53.8, y: 48.5, side: 'left', tag: '세겜 · 르호봇 언약', chip: '세겜', title: '세겜 · 세겜의 언약 갱신', scripture: '여호수아 24:1~28', now: '요르단강 서안 나블루스 텔 발라타', nowNote: '고대 세겜 터', sum: '여호수아는 이스라엘 모든 지파를 세겜으로 불러 아브라함과 야곱 때로 거슬러 올라가는 언약의 역사를 다시 들려주었습니다. 백성이 “우리는 여호와를 섬기겠나이다” 하자 여호수아는 그 날 큰 돌을 세워 증거로 삼았습니다.', photo: 'assets/geo/r02-shechem.webp', photoAlt: '요르단강 서안 나블루스의 텔 발라타(고대 세겜) 전경', photoCap: '텔 발라타(고대 세겜) · 사진 Avi1111 (CC BY-SA 4.0)' },
+        { panel: 0, no: 4, x: 71.1, y: 14.0, side: 'right', tag: '하솔 · 북부 연합의 중심', chip: '하솔', title: '하솔 · 북부 연합군을 꺾다', scripture: '여호수아 11:1~15', now: '이스라엘 북부 텔 하솔 (갈릴리 호수 북쪽)', nowNote: '', sum: '가나안 북부의 큰 성 하솔의 왕 야빈이 여러 왕을 모아 메론 물가에 진을 쳤습니다. 여호수아가 갑자기 그들에게 임하자 연합군은 무너졌고, 이스라엘은 하솔을 불살랐습니다. 이로써 가나안 전역을 두고 벌인 큰 전쟁이 그칩니다.', photo: 'assets/geo/r05-hazor.webp', photoAlt: '텔 하솔의 기둥의 집 유적 — 석조 기둥들이 줄지어 선 발굴터', photoCap: '텔 하솔 · 사진 The Neolithic ram (CC BY-SA 2.0)' },
+        { panel: 0, no: 5, x: 53.9, y: 55.1, side: 'left', tag: '실로 · 성막이 머문 곳', chip: '실로', title: '실로 · 회막을 세우고 땅을 나누다', scripture: '여호수아 18:1', now: '요르단강 서안 실로 (텔 실로)', nowNote: '', sum: '온 땅을 정복한 뒤 이스라엘 회중은 실로에 모여 회막을 세웠습니다. 남은 지파들을 위해 여호수아는 땅을 나누어 제비를 뽑았고, 실로는 이후 이스라엘이 예배하는 중심이 됩니다.', photo: 'assets/geo/r05-shiloh.webp', photoAlt: '실로 고대 유적 발굴 현장 — 돌담과 언덕', photoCap: '실로 고대 유적 · 사진 Deror Avi (CC BY-SA 4.0)' },
+        { panel: 0, no: 6, x: 57.3, y: 33.5, side: 'right', tag: '이스르엘 · 드보라와 바락', chip: '이스르엘', title: '이스르엘 평원 · 시스라를 꺾은 드보라와 바락', scripture: '사사기 4~5장', now: '이스라엘 이스르엘 평원 남쪽 텔 이스르엘', nowNote: '', sum: '여선지자 드보라는 바락을 불러 다볼산으로 올라가라 하고, 하비라 근처 기손강 가에서 하사신 시스라의 철병거 구백 대와 맞섰습니다. 시스라는 무너져 도망하다 야엘의 손에 죽고, 그 뒤 드보라와 바락은 노래로 이 날을 기념했습니다.', photo: 'assets/geo/r05-jezreel.webp', photoAlt: '이스르엘 평원의 넓은 밭과 구릉 — 항공 풍경', photoCap: '이스르엘 평원 · 사진 Tal Oz טל עוז (CC BY 2.5)' },
+        { panel: 0, no: 7, x: 36.2, y: 67.0, side: 'left', tag: '소라 · 삼손의 고향', chip: '소라', title: '소라 · 삼손의 고향과 사사기의 끝', scripture: '사사기 13~16장', now: '이스라엘 유다 구릉지대 소라·에스다올 지역', nowNote: '', sum: '단 지파에 속한 소라 출신의 삼손은 나실인으로 태어났습니다. 그는 블레셋을 치는 용사로 쓰임 받았으나 들릴라에게 힘의 비밀이 드러나 눈이 뽑히고, 마지막에는 블레셋 신전의 기둥을 무너뜨리며 자신도 함께 무너졌습니다.', photo: 'assets/geo/r05-zorah.webp', photoAlt: '소라 유적에서 나온 모자이크 바닥 — 기하학 문양', photoCap: '소라 유적 모자이크 · 사진 Davidbena (CC BY-SA 4.0)' },
+        { panel: 0, no: 8, x: 48.2, y: 70.4, side: 'right', tag: '베들레헴 · 룻과 보아스', chip: '베들레헴', title: '베들레헴 · 룻과 보아스의 기업 무르기', scripture: '룻기 1~4장', now: '요르단강 서안 베들레헴', nowNote: '', sum: '사사 시대, 모압 여인 룻은 시어머니 나오미를 따라 베들레헴에 와서 보아스의 밭에서 이삭을 주웠습니다. 기업 무르는 자로 나선 보아스가 룻을 아내로 맞아 아들을 얻었고, 그 계보가 다윗에게 닿습니다.', photo: 'assets/geo/r05-bethlehem.webp', photoAlt: '베들레헴 예수탄생교회 외관과 종탑', photoCap: '베들레헴 예수탄생교회 · 사진 Neil Ward (CC BY 2.0)' }
+      ]
+    },
+    r06: {
+      title: '06 · 통일왕국: 사울과 다윗 사건 지도',
+      sub: '사무엘상하·역대상·시편 · 순서별 사건',
+      panels: [
+        {
+          img: 'assets/geo/r06-map.webp',
+          alt: '가나안 남부 지형도 — 실로, 길보아, 예루살렘, 엘라, 헤브론, 엔게디',
+          aspect: '1000 / 1374',
+          viewBox: '0 0 1000 1374',
+          routes: [{ d: 'M 557.0 205.9 C 542.9 260.4, 491.5 459.0, 472.4 533.1 C 453.4 607.3, 449.8 616.2, 442.7 650.8 C 435.6 685.4, 451.7 719.5, 429.7 740.9 C 407.8 762.3, 342.6 769.7, 311.0 779.3 C 279.5 788.9, 241.1 783.9, 240.5 798.7 C 239.9 813.5, 291.5 848.1, 307.5 868.3 C 323.4 888.5, 308.7 900.3, 336.5 919.9 C 364.3 939.6, 437.6 974.9, 474.3 986.2 C 511.1 997.5, 543.1 987.5, 556.9 987.7' }],
+          geos: [{ x: 9.6, y: 24.7, text: '지중해' }, { x: 60.6, y: 62.9, text: '사해' }, { x: 65.6, y: 37.1, rot: 92, text: '요단강' }, { x: 28.5, y: 68.5, region: true, text: '유다 산지' }],
+          credit: '지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정'
+        }
+      ],
+      pins: [
+        { panel: 0, no: 1, x: 55.7, y: 15.0, side: 'right', tag: '길보아산 · 사울의 최후', chip: '길보아', title: '길보아산 · 사울과 요나단의 최후', scripture: '사무엘상 31:1~13', now: '이스라엘 북부 길보아 산맥', nowNote: '', sum: '블레셋 군대가 이스라엘과 길보아산에서 싸웠습니다. 요나단과 사울의 아들들이 전사하고 사울도 상처를 입어 스스로 목숨을 끊었습니다. 이 소식을 들은 다윗은 옷을 찢고 온 백성과 함께 사울과 요나단을 위해 애곡했습니다.', photo: 'assets/geo/r06-gilboa.webp', photoAlt: '길보아산 능선과 계곡 — 멀리 평원이 보이는 풍경', photoCap: '길보아산 · 사진 Beivushtang at en.wikipedia (CC BY-SA 3.0)' },
+        { panel: 0, no: 2, x: 47.2, y: 38.8, side: 'left', tag: '실로 · 사무엘의 어린 시절', chip: '실로', title: '실로 · 한나의 기도와 사무엘의 부르심', scripture: '사무엘상 1~3장', now: '요르단강 서안 실로', nowNote: '', sum: '한나가 눈물로 아들을 구하여 낳은 사무엘을, 젖을 뗀 뒤 실로의 여호와의 집에 맡겼습니다. 밤중에 여호와께서 사무엘을 부르시자, 그는 엘리에게 이르러 배웠듯이 “말씀하옵소서 종이 듣겠나이다” 하고 대답했습니다.', photo: 'assets/geo/r05-shiloh.webp', photoAlt: '실로 고대 유적 발굴 현장 — 돌담과 언덕', photoCap: '실로 고대 유적 · 사진 Deror Avi (CC BY-SA 4.0)' },
+        { panel: 0, no: 3, x: 43.0, y: 53.9, side: 'right', tag: '예루살렘 · 법궤와 다윗 언약', chip: '예루살렘', title: '예루살렘 · 법궤를 모시고 다윗 언약을 받다', scripture: '사무엘하 5~7장', now: '이스라엘 예루살렘 다윗 성', nowNote: '', sum: '다윗이 여부스 족속의 성 예루살렘을 취하여 “다윗 성”이라 하고 왕도로 삼았습니다. 그는 언약궤를 수레에 실어 예루살렘으로 모셔 왔고, 하나님은 나단 선지자를 통해 “네 집과 네 나라와 네 왕위가 영원히 견고하리라”는 다윗 언약을 주셨습니다.', photo: 'assets/geo/r06-jerusalem.webp', photoAlt: '예루살렘 다윗성 고고학 유적 — 계단과 석축', photoCap: '예루살렘 다윗성 유적 · 사진 Omerm (CC BY-SA 4.0)' },
+        { panel: 0, no: 4, x: 24.1, y: 58.1, side: 'left', tag: '엘라 골짜기 · 다윗과 골리앗', chip: '엘라', title: '엘라 골짜기 · 다윗과 골리앗의 맞대결', scripture: '사무엘상 17장', now: '이스라엘 유다 구릉지대 엘라 계곡', nowNote: '', sum: '블레셋 장수 골리앗이 사십 일 동안 이스라엘의 진을 모욕할 때, 베들레헴의 목동 다윗이 물매와 돌 다섯을 가지고 골짜기로 내려갔습니다. “너는 칼과 창으로 내게 오거니와 나는 만군의 여호와의 이름으로 네게 가노라” 한 다윗이 그를 쓰러뜨렸습니다.', photo: 'assets/geo/r06-elah.webp', photoAlt: '아제가 언덕에서 바라본 엘라 골짜기 — 넓은 밭과 구릉', photoCap: '엘라 골짜기(아제가 언덕에서) · 사진 Wilson44691 (CC0)' },
+        { panel: 0, no: 5, x: 33.6, y: 67.0, side: 'right', tag: '헤브론 · 다윗의 첫 왕도', chip: '헤브론', title: '헤브론 · 다윗이 처음 왕으로 기름부음 받은 곳', scripture: '사무엘하 2:1~4', now: '요르단강 서안 헤브론', nowNote: '', sum: '사울이 죽은 뒤 다윗은 하나님께 물어 헤브론으로 올라갔고, 거기서 유다 사람들이 그를 기름 부어 왕으로 삼았습니다. 그는 헤브론에서 칠 년 여섯 달 동안 유다 집을 다스리다가 온 이스라엘의 왕이 되어 예루살렘으로 옮겨 갑니다.', photo: 'assets/geo/r02-hebron.webp', photoAlt: '헤브론의 옛 성소 건물(막벨라굴) 외관 — 성벽과 미나렛', photoCap: '헤브론 막벨라굴 성소 · 사진 فاطمة معاوية عامر (CC BY-SA 4.0)' },
+        { panel: 0, no: 6, x: 55.7, y: 71.9, side: 'left', tag: '엔게디 · 광야의 도피', chip: '엔게디', title: '엔게디 · 광야 동굴에서 사울을 살려 주다', scripture: '사무엘상 24:1~22', now: '이스라엘 사해 서쪽 엔게디', nowNote: '', sum: '사울이 블레셋을 쫓은 뒤 돌아와 엔게디 광야의 동굴에서 다윗 일행을 사로잡으려 했습니다. 다윗은 사울의 겉옷 자락을 베어 보였으나 “여호와께서 금하신다”며 그를 해하지 않았고, 사울은 그 자리에서 다윗을 향해 울었습니다.', photo: 'assets/geo/r06-engedi.webp', photoAlt: '엔게디 오아시스 전경 — 사막 절벽 사이 푸른 정원과 마을', photoCap: '엔게디 오아시스 · 사진 דוידי ורדי (CC BY 2.5)' }
+      ]
+    },
+    r07: {
+      title: '07 · 솔로몬과 지혜의 시대 사건 지도',
+      sub: '열왕기상 1~11·역대하 1~9·잠언·전도서·아가 · 순서별 사건',
+      panels: [
+        {
+          img: 'assets/geo/r07-map.webp',
+          alt: '가나안 중북부 지형도 — 예루살렘에서 두로, 하솔, 므깃도, 게셀까지',
+          aspect: '1000 / 1450',
+          viewBox: '0 0 1000 1450',
+          routes: [{ d: 'M 482.9 1117.6 C 465.9 1112.3, 414.3 1096.3, 380.7 1086.0 C 347.1 1075.7, 284.3 1097.3, 281.4 1055.7 C 278.4 1014.0, 331.1 913.5, 363.0 836.1 C 394.9 758.7, 437.8 657.7, 472.7 591.3 C 507.6 524.9, 535.0 484.4, 572.6 437.7 C 610.2 391.0, 692.4 352.4, 698.5 311.1 C 704.6 269.8, 642.2 218.4, 609.3 189.9 C 576.5 161.4, 519.3 148.3, 501.3 139.9' }],
+          geos: [{ x: 11.7, y: 25.3, text: '지중해' }, { x: 72.2, y: 29.7, text: '갈릴리 바다' }, { x: 68.6, y: 56.2, rot: 92, text: '요단강' }, { x: 62.7, y: 85.5, text: '사해' }],
+          credit: '지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정'
+        }
+      ],
+      pins: [
+        { panel: 0, no: 1, x: 48.3, y: 77.1, side: 'left', tag: '예루살렘 성전 · 봉헌 기도', chip: '예루살렘 성전', title: '예루살렘 성전 · 오르난의 타작마당 위에', scripture: '열왕기상 6~8장', now: '예루살렘 성전산(모리아산)', nowNote: '', sum: '솔로몬은 다윗이 사 둔 여부스 사람 오르난의 타작마당, 곧 모리아산에 성전을 지었습니다. 언약궤를 지성소에 모신 뒤 그는 봉헌 기도에서 “하늘과 하늘들의 하늘이라도 주를 용납지 못하겠거든 하물며 내가 건축한 이 전이오리이까” 하고 고백했습니다.', photo: 'assets/geo/r07-temple-mount.webp', photoAlt: '예루살렘 성전산 항공 사진 — 황금 돔과 넓은 성역', photoCap: '예루살렘 성전산(모리아산) · 사진 Godot13 (CC BY-SA 4.0)' },
+        { panel: 0, no: 2, x: 28.1, y: 72.8, side: 'right', tag: '게셀 · 국경 요새 도시', chip: '게셀', title: '게셀 · 바로가 준 성읍, 솔로몬이 재건하다', scripture: '열왕기상 9:15~17', now: '이스라엘 텔 게셀', nowNote: '', sum: '열왕기상은 솔로몬이 미로와 예루살렘 성벽, 그리고 하솔과 므깃도와 게셀 성을 건축했다고 기록합니다. 게셀은 애굽 바로가 딸을 솔로몬에게 줄 때 함께 준 성읍으로, 솔로몬이 다시 세워 이스라엘의 서쪽 국경을 지키는 요새로 삼았습니다.', photo: 'assets/geo/r07-gezer.webp', photoAlt: '텔 게셀 고대 유적의 돌 성벽과 발굴터', photoCap: '텔 게셀 · 사진 זאב שטיין (CC BY 2.5)' },
+        { panel: 0, no: 3, x: 47.3, y: 40.8, side: 'left', tag: '므깃도 · 병거성과 아하와', chip: '므깃도', title: '므깃도 · 병거의 성, 그리고 훗날 요시야의 자리', scripture: '열왕기상 9:15', now: '이스라엘 북부 므깃도 (예스르엘 계곡), 텔 므깃도', nowNote: '', sum: '예스르엘 계곡을 내려다보는 이 성은 고대 근동의 군사 요충지였습니다. 솔로몬이 하솔·게셀과 함께 성을 쌓았고, 훗날 요시야 왕이 바로 느고와 싸우다 이곳에서 죽은 장소로도 남습니다.', photo: 'assets/geo/r07-megiddo.webp', photoAlt: '텔 므깃도 고대 도시 유적 항공 전경 — 넓은 발굴 지역', photoCap: '텔 므깃도 · 사진 AVRAMGR (CC BY-SA 4.0)' },
+        { panel: 0, no: 4, x: 69.9, y: 21.5, side: 'right', tag: '하솔 · 북부의 성읍', chip: '하솔', title: '하솔 · 솔로몬이 다시 세운 북쪽 성읍', scripture: '열왕기상 9:15', now: '이스라엘 북부 텔 하솔 (갈릴리 호수 북쪽)', nowNote: '', sum: '갈릴리 북쪽으로 올라가는 길목의 하솔은 가나안 정복 때 여호수아가 불사른 고대의 큰 성입니다. 솔로몬은 이곳을 다시 성읍으로 세워 북쪽의 방비를 굳혔고, 발굴에서는 성문과 성벽이 드러났습니다.', photo: 'assets/geo/r05-hazor.webp', photoAlt: '텔 하솔의 기둥의 집 유적 — 석조 기둥들이 줄지어 선 발굴터', photoCap: '텔 하솔 · 사진 The Neolithic ram (CC BY-SA 2.0)' },
+        { panel: 0, no: 5, x: 50.1, y: 9.7, side: 'left', tag: '두로 · 레바논의 백향목', chip: '두로', title: '두로 · 성전에 백향목을 보낸 항구', scripture: '열왕기상 5:1~12', now: '레바논 남부 해안 도시 두로(티레)', nowNote: '', sum: '솔로몬이 성전을 지으려 하자 두로 왕 히람은 사신을 보내고 레바논의 백향목과 잣나무를 바다로 떼 지어 예루살렘까지 실어 보냈습니다. 두로는 이 배와 실무역으로 솔로몬 왕국의 재정과 건축을 받쳤습니다.', photo: 'assets/geo/r07-tyre.webp', photoAlt: '두로 앞바다 수중에 잠긴 고대 항구 유적', photoCap: '두로 수중 항구 유적 · 사진 RomanDeckert (CC BY-SA 4.0)' }
+      ]
+    },
+    r08: {
+      title: '08 · 분열왕국과 선지자들 사건 지도',
+      sub: '열왕기상 12~왕하 17·선지서 · 순서별 사건',
+      compact: false,
+      panels: [
+        {
+          caption: '광역 — 가나안에서 앗수르 니느웨까지',
+          img: 'assets/geo/r08-wide.webp',
+          alt: '고대 근동 광역 지형도 — 가나안, 아람, 앗수르(니느웨)까지',
+          aspect: '1200 / 903',
+          viewBox: '0 0 1200 903',
+          routes: [{ d: 'M 1028.0 124.4 C 1007.1 150.0, 957.5 237.8, 902.3 278.2 C 847.1 318.6, 765.7 338.0, 696.7 367.0 C 627.6 395.9, 564.0 424.7, 487.9 452.0 C 411.7 479.3, 295.1 501.4, 239.6 530.8 C 184.2 560.1, 177.8 600.0, 155.2 628.0 C 132.6 656.1, 112.4 687.5, 103.8 699.3' }],
+          geos: [{ x: 5.5, y: 55.1, text: '지중해' }, { x: 59.8, y: 26.6, rot: 55, text: '유프라테스강' }, { x: 87.6, y: 30.2, rot: 68, text: '티그리스강' }, { x: 32.8, y: 53.1, region: true, text: '아람' }, { x: 74.9, y: 18.4, region: true, text: '앗수르' }, { x: 10.6, y: 83.5, region: true, text: '가나안' }],
+          credit: '지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정'
+        },
+        {
+          caption: '확대 — 북왕국 이스라엘 (단 · 갈멜산 · 이스르엘 · 사마리아 · 벧엘)',
+          img: 'assets/geo/r08-zoom.webp',
+          alt: '북왕국 이스라엘 확대 지형도 — 단, 갈멜산, 이스르엘, 사마리아, 세겜, 벧엘',
+          aspect: '1000 / 1167',
+          viewBox: '0 0 1000 1167',
+          routes: [{ d: 'M 418.7 785.1 C 425.5 760.3, 444.6 667.3, 459.3 635.9 C 474.1 604.5, 500.6 642.1, 507.2 596.6 C 513.7 551.2, 481.9 424.4, 498.6 363.3 C 515.3 302.2, 572.2 269.0, 607.2 230.3 C 642.2 191.5, 691.5 147.6, 708.4 131.0' }, { gray: true, d: 'M 469.8 833.0 C 462.6 865.1, 434.0 993.3, 426.9 1025.3' }],
+          geos: [{ x: 10.9, y: 26.8, text: '지중해' }, { x: 62.8, y: 66.8, rot: 92, text: '요단강' }, { x: 73.9, y: 36.6, text: '갈릴리 바다' }, { x: 58.6, y: 97.2, text: '사해' }],
+          credit: '지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정'
+        }
+      ],
+      pins: [
+        { panel: 0, no: 1, x: 85.7, y: 13.8, side: 'left', tag: '니느웨 · 앗수르의 수도', chip: '니느웨', title: '니느웨 · 앗수르가 북이스라엘을 삼키다', scripture: '왕하 17:1~6 · 요나 1~4장', now: '이라크 모술 건너편 고대 니느웨 유적', nowNote: '', sum: '티그리스강 동쪽의 니느웨는 앗수르 제국의 수도였습니다. 앗수르 왕 살만에셀 후계자들이 사마리아를 삼 년 동안 에워싸고 함락한 뒤, 이스라엘 백성을 앗수르로 옮겼습니다. 열왕기는 이를 “여호와께서 이스라엘을 그 목전에서 내치셨음이라”고 기록합니다.', photo: 'assets/geo/r08-nineveh.webp', photoAlt: '니느웨 마슈키 성문 유적 — 거대한 석상과 성벽', photoCap: '니느웨 마슈키 성문 · 사진 Omar Siddeeq Yousif (CC BY-SA 4.0)' },
+        { panel: 0, no: 2, x: 20.0, y: 58.8, side: 'right', tag: '다메섹 · 아람의 수도', chip: '다메섹', title: '다메섹 · 아람과 맞선 전쟁의 무대', scripture: '왕상 15:18~20 · 20:1~34', now: '시리아 다마스쿠스', nowNote: '', sum: '다메섹의 아람은 다윗 때부터 이스라엘의 이웃이었습니다. 아합 때 아람 왕 벤하닷은 군대를 몰고 사마리아를 에워쌌다가 이스라엘에 패했고, 훗날 아람은 앗수르에 멸망합니다. 아모스는 다메섹에 대한 심판의 말씀을 전하기도 했습니다.', photo: 'assets/geo/r08-damascus.webp', photoAlt: '다메섹 우마이야 모스크의 뜰과 미나렛 — 고대 도시 위에 선 건축', photoCap: '다메섹 우마이야 모스크 · 사진 Bernard Gagnon (CC BY-SA 3.0)' },
+        { panel: 1, no: 3, x: 41.9, y: 67.3, side: 'left', tag: '사마리아 · 오므리의 새 수도', chip: '사마리아', title: '사마리아 · 오므리가 세운 북왕국의 수도', scripture: '열왕기상 16:24', now: '요르단강 서안 세바스티아', nowNote: '', sum: '오므리 왕은 드디어 산에서 사마리아를 사들여 그 위에 성을 세우고 “그 산을 소유한 세멜의 이름을 따라 사마리아”라 하였습니다. 이후 사마리아는 북왕국 이스라엘의 수도가 되어 아합과 이세벨의 시대를 이어 갑니다.', photo: 'assets/geo/r08-samaria.webp', photoAlt: '사마리아(세바스티아) 고대 유적 — 언덕 위에 남은 돌과 마을', photoCap: '사마리아(세바스티아) · 사진 יעקב (CC BY-SA 4.0)' },
+        { panel: 1, no: 4, x: 47.0, y: 71.4, side: 'right', tag: '세겜 · 나라가 갈라진 자리', chip: '세겜', title: '세겜 · 르호보암에게 등을 돌린 자리', scripture: '열왕기상 12:1~19', now: '요르단강 서안 나블루스 텔 발라타', nowNote: '', sum: '솔로몬이 죽은 뒤 르호보암은 왕위를 받으러 세겜에 갔고, 북쪽 지파들은 “우리는 다윗과 무슨 상관이 있으리요” 하며 그에게 돌아섰습니다. 온 이스라엘은 여로보암을 왕으로 삼았고, 한 나라는 이렇게 둘로 갈라졌습니다.', photo: 'assets/geo/r02-shechem.webp', photoAlt: '요르단강 서안 나블루스의 텔 발라타(고대 세겜) 전경', photoCap: '텔 발라타(고대 세겜) · 사진 Avi1111 (CC BY-SA 4.0)' },
+        { panel: 1, no: 5, x: 42.7, y: 87.9, side: 'left', tag: '벧엘 · 여로보암의 금송아지', chip: '벧엘', title: '벧엘 · “이것이 너희를 인도하여 낸 네 신이라”', scripture: '열왕기상 12:26~33', now: '요르단강 서안 베텐 (전승)', nowNote: '', sum: '여로보암은 백성이 예루살렘으로 올라가는 것을 막으려고 벧엘과 단에 금송아지를 세우고 “이것이 너희를 애굽 땅에서 인도하여 올린 너희 신이라” 하였습니다. 그는 또 절기를 고치고 제사장을 세워, 북왕국이 걸어간 길의 첫 발을 떼었습니다.', photo: 'assets/geo/r02-bethel.webp', photoAlt: '요르단강 서안 베텐(고대 벧엘) 옛 탑 유적', photoCap: '베텐(고대 벧엘) 옛 탑 · 사진 Bukvoed (CC BY 4.0)' },
+        { panel: 1, no: 6, x: 70.8, y: 11.2, side: 'right', tag: '단 · 북쪽 끝의 금송아지', chip: '단', title: '단 · 나라의 북쪽 끝에 세운 우상', scripture: '열왕기상 12:29~30', now: '이스라엘 북부 텔 단', nowNote: '', sum: '여로보암은 금송아지 하나를 단에 두었습니다. 단은 이스라엘 땅의 북쪽 끝이었기에, 그는 “너무 멀다”며 백성의 길을 이곳과 벧엘로 돌렸습니다. 이 일이 이스라엘로 범죄하게 하였습니다.', photo: 'assets/geo/r08-dan.webp', photoAlt: '텔 단 가나안 성문 유적 — 진흙 벽돌 문과 돌 계단', photoCap: '텔 단 가나안 성문 · 사진 Hanay (CC BY-SA 3.0)' },
+        { panel: 1, no: 7, x: 35.0, y: 40.6, side: 'left', tag: '갈멜산 · 엘리야와 바알 선지자', chip: '갈멜산', title: '갈멜산 · 엘리야, 하늘에서 불이 내리다', scripture: '열왕기상 18:20~40', now: '이스라엘 북부 갈멜 산맥', nowNote: '', sum: '가뭄이 삼 년을 이어가자 엘리야는 갈멜산에서 온 이스라엘과 바알 선지자 사백오십 명을 모았습니다. “너희는 두 의견 사이에 진동하느냐” 하는 엘리야의 물음 끝에, 여호와의 불이 내려 제단을 사르고 백성은 엎드려 “여호와 그는 하나님이시로다” 하였습니다.', photo: 'assets/geo/r08-carmel.webp', photoAlt: '갈멜산 능선과 계곡 — 푸른 언덕이 이어지는 풍경', photoCap: '갈멜산 · 사진 Chadner (PD)' },
+        { panel: 1, no: 8, x: 50.7, y: 51.1, side: 'right', tag: '이스르엘 · 나봇의 포도원', chip: '이스르엘', title: '이스르엘 · 나봇의 포도원과 엘리야의 선고', scripture: '열왕기상 21장', now: '이스라엘 이스르엘 평원 남쪽', nowNote: '', sum: '사마리아 옆 이스르엘에 왕궁이 있던 아합은 이웃 나봇의 포도원을 탐냈습니다. 이세벨의 계략으로 나봇이 돌에 맞아 죽자 엘리야가 그 자리에 나타나 “개들이 나봇의 피를 핥은 곳에서 네 피도 핥으리라”고 선고합니다. 아합은 옷을 찢고 베옷을 입어 잠시 자기를 낮추었습니다.', photo: 'assets/geo/r05-jezreel.webp', photoAlt: '이스르엘 평원의 넓은 밭과 구릉 — 항공 풍경', photoCap: '이스르엘 평원 · 사진 Tal Oz טל עוז (CC BY 2.5)' }
+      ]
+    },
+    r09: {
+      title: '09 · 유다의 멸망과 바벨론 포로 사건 지도',
+      sub: '열왕기하 18~25·예레미야·에스겔·다니엘·에스더 · 순서별 사건',
+      panels: [
+        {
+          caption: '광역 — 갈그미스 · 바벨론 (수산 방향 →)',
+          img: 'assets/geo/r09-wide.webp',
+          alt: '고대 근동 광역 지형도 — 갈그미스에서 바벨론, 페르시아 수산 방향까지',
+          aspect: '1200 / 682',
+          viewBox: '0 0 1200 682',
+          routes: [{ d: 'M 331.4 51.2 C 351.6 82.1, 422.1 182.1, 452.2 236.5 C 482.3 290.9, 483.4 342.6, 512.0 377.6 C 540.5 412.5, 586.2 430.3, 623.4 446.3 C 660.5 462.2, 693.3 468.6, 735.0 473.0 C 776.7 477.4, 850.4 472.7, 873.5 472.6' }, { gray: true, d: 'M 873.5 472.6 C 853.0 466.7, 799.8 459.8, 750.6 437.0 C 701.5 414.2, 640.8 372.8, 578.6 336.0 C 516.4 299.3, 436.4 218.1, 377.7 216.3 C 319.0 214.6, 259.0 297.6, 226.4 325.5 C 193.8 353.5, 201.3 352.6, 182.0 384.1 C 162.8 415.6, 126.6 485.7, 110.7 514.3 C 94.7 543.0, 90.4 549.2, 86.3 556.1' }],
+          geos: [{ x: 4.9, y: 48.4, text: '지중해' }, { x: 45.3, y: 40.5, rot: 55, text: '유프라테스강' }, { x: 68.3, y: 42.1, rot: 68, text: '티그리스강' }, { x: 6.0, y: 90.0, region: true, text: '가나안' }, { x: 78.7, y: 78.2, region: true, text: '바벨론' }, { x: 94.2, y: 56.8, text: '수산 →' }],
+          credit: '지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정'
+        },
+        {
+          caption: '확대 — 유다와 사마리아 (예루살렘 · 라기스 · 므깃도)',
+          img: 'assets/geo/r02-canaan.webp',
+          alt: '유다 확대 지형도 — 예루살렘, 라기스, 므깃도',
+          aspect: '1200 / 1254',
+          viewBox: '0 0 1200 1254',
+          routes: [{ gray: true, d: 'M 595.9 644.3 C 582.4 641.1, 549.5 605.8, 514.8 625.5 C 480.1 645.2, 396.5 798.4, 387.8 762.5 C 379.2 726.6, 430.2 524.9, 463.0 410.1 C 495.8 295.3, 564.6 129.7, 584.9 73.7' }],
+          geos: [{ x: 13.7, y: 26.0, text: '지중해' }, { x: 66.9, y: 21.3, rot: 96, text: '요단강' }, { x: 62.7, y: 60.8, text: '사해' }],
+          credit: '지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정'
+        }
+      ],
+      pins: [
+        { panel: 0, no: 1, x: 27.6, y: 7.5, side: 'left', tag: '갈그미스 · 바로 느고를 꺾은 자리', chip: '갈그미스', title: '갈그미스 · 바벨론이 애굽을 꺾고 유다를 삼키다', scripture: '왕하 23:29~30 · 렘 46:2', now: '시리아·터키 국경 유프라테스강 서쪽 갈그미스 유적', nowNote: '', sum: '요시야 왕이 애굽 바로 느고와 므깃도에서 싸우다 죽은 뒤, 느고는 갈그미스에서 바벨론 군대와 맞섰다가 크게 패했습니다. 이 날로부터 유다는 바벨론의 세력 아래로 들어갑니다.', photo: 'assets/geo/r09-carchemish.webp', photoAlt: '유프라테스강과 갈그미스 유적 언덕 (1910년 촬영) — 강 건너편이 멀리 보이는 흑백 사진', photoCap: '유프라테스강과 갈그미스 유적 언덕(1910년) · 사진 David George Hogarth (PD)' },
+        { panel: 1, no: 2, x: 48.7, y: 5.9, side: 'left', tag: '므깃도 · 요시야의 개혁과 죽음', chip: '므깃도', title: '므깃도 · 요시야, 두루마리를 깨닫고 개혁하다', scripture: '왕하 22~23장 · 대하 34~35장', now: '이스라엘 북부 므깃도', nowNote: '', sum: '성전 수리 중에 대제사장 힐기야가 율법책을 발견하자, 요시야는 책을 읽고 옷을 찢었습니다. 그는 온 유다에서 우상과 산당을 없애고 율법대로 유월절을 지켰습니다. 그 개혁의 끝에서 요시야는 애굽 바로 느고를 막으려 므깃도에 올라갔다가 그곳에서 죽습니다.', photo: 'assets/geo/r07-megiddo.webp', photoAlt: '텔 므깃도 고대 도시 유적 항공 전경 — 넓은 발굴 지역', photoCap: '텔 므깃도 · 사진 AVRAMGR (CC BY-SA 4.0)' },
+        { panel: 1, no: 3, x: 32.3, y: 60.8, side: 'left', tag: '라기스 · 유다의 성읍', chip: '라기스', title: '라기스 · 바벨론 군대가 유다 성읍을 밟다', scripture: '왕하 24:1~4 · 렘 34:7', now: '이스라엘 남부 텔 라기스', nowNote: '', sum: '바벨론 군대가 예루살렘을 에울 때, 유다에는 애굽으로 향하는 라기스와 아세가 두 성만 남아 있었습니다. 라기스의 발굴터에서는 바벨론 공성 전투를 그린 부조가 나왔고, 성 밖에 쌓인 겹겹의 토성과 공성 흔적이 남아 있습니다.', photo: 'assets/geo/r09-lachish.webp', photoAlt: '대영박물관 라기스 부조 — 성벽 앞 포로들의 행렬을 새긴 석판', photoCap: '라기스 부조(대영박물관) · 사진 User:oncenawhile (CC BY-SA 3.0)' },
+        { panel: 1, no: 4, x: 49.7, y: 51.4, side: 'right', tag: '예루살렘 · 성전이 불타다', chip: '예루살렘', title: '예루살렘 · 삼 년 두 번의 침공 끝에 성전이 불타다', scripture: '왕하 24~25장 · 렘 39장', now: '이스라엘 예루살렘 (옛 성전산)', nowNote: '', sum: '바벨론 왕 느부갓네살은 세 차례 예루살렘을 쳤습니다. 시드기야 구년에 성이 함락되자 성전과 왕궁과 큰 집들이 불에 타고, 성벽이 무너졌습니다. 언약궤가 있던 성전은 이렇게 무너졌고, 유다는 바벨론 포로가 됩니다.', photo: 'assets/geo/r07-temple-mount.webp', photoAlt: '예루살렘 성전산 항공 사진 — 황금 돔과 넓은 성역', photoCap: '예루살렘 성전산(모리아산) · 사진 Godot13 (CC BY-SA 4.0)' },
+        { panel: 0, no: 5, x: 72.8, y: 69.3, side: 'right', tag: '바벨론 · 포로의 땅', chip: '바벨론', title: '바벨론 · 포로지에서 다시 소망을 말하다', scripture: '왕하 25:8~12 · 시 137:1', now: '이라크 힐라 주 고대 바벨론 유적', nowNote: '', sum: '유다 백성은 바벨론으로 옮겨져 포로가 되었습니다. 그곳에서 에스겔은 환상 가운데 여호와의 영광을 보았고, 다니엘은 메네 메네 데겔 우바르신을 풀었으며, 시편 기자는 “우리가 이방에서 여호와의 노래를 어떻게 부를까” 노래했습니다. 칠십 년이 차면 돌아오리라는 말씀이 포로지에서 전해집니다.', photo: 'assets/geo/r09-babylon.webp', photoAlt: '베를린 페르가몬박물관의 바벨론 이슈타르 문 — 푸른 유약 벽돌과 동물 부조', photoCap: '바벨론 이슈타르 문 · 사진 LBM1948 (CC BY-SA 4.0)' }
+      ]
+    },
+    r10: {
+      title: '10 · 포로 귀환과 재건 사건 지도',
+      sub: '에스라·느헤미야·학개·스가랴·말라기 · 순서별 사건',
+      panels: [
+        {
+          caption: '광역 — 바벨론에서 예루살렘으로 (수산 궁 방향 →)',
+          img: 'assets/geo/r10-wide.webp',
+          alt: '고대 근동 광역 지형도 — 바벨론에서 예루살렘까지, 페르시아 수산 방향',
+          aspect: '1200 / 682',
+          viewBox: '0 0 1200 682',
+          routes: [{ d: 'M 873.5 472.6 C 853.0 466.7, 797.1 464.9, 750.6 437.0 C 704.2 409.1, 656.9 342.1, 594.7 305.4 C 532.5 268.6, 433.4 221.3, 377.7 216.3 C 322.1 211.4, 293.5 247.7, 260.9 275.7 C 228.3 303.6, 205.4 351.0, 182.0 384.1 C 158.7 417.2, 136.6 445.6, 120.6 474.2 C 104.7 502.9, 92.0 542.5, 86.3 556.1' }],
+          geos: [{ x: 4.9, y: 48.4, text: '지중해' }, { x: 45.3, y: 40.5, rot: 55, text: '유프라테스강' }, { x: 68.3, y: 42.1, rot: 68, text: '티그리스강' }, { x: 6.0, y: 90.0, region: true, text: '가나안' }, { x: 78.7, y: 78.2, region: true, text: '바벨론' }, { x: 94.2, y: 56.8, text: '수산 궁 →' }],
+          credit: '지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정'
+        },
+        {
+          caption: '확대 — 유다 (예루살렘 · 미스바 · 예리코)',
+          img: 'assets/geo/r02-canaan.webp',
+          alt: '유다 확대 지형도 — 예루살렘, 미스바, 벧엘, 예리코',
+          aspect: '1200 / 1254',
+          viewBox: '0 0 1200 1254',
+          routes: [{ d: 'M 559.4 570.3 C 564.7 564.6, 587.9 538.3, 591.0 536.0 C 594.1 533.8, 577.3 538.8, 578.1 556.9 C 578.9 574.9, 581.1 636.6, 595.9 644.3 C 610.8 651.9, 645.6 613.0, 667.2 602.9 C 688.8 592.8, 715.8 586.9, 725.5 583.7' }],
+          geos: [{ x: 13.7, y: 26.0, text: '지중해' }, { x: 66.9, y: 21.3, rot: 96, text: '요단강' }, { x: 62.7, y: 60.8, text: '사해' }, { x: 37.3, y: 63.8, region: true, text: '유다' }],
+          credit: '지도 · Sémhur / Wikimedia Commons (CC BY-SA 4.0) · 지형은 보기 좋게 저채도 보정'
+        }
+      ],
+      pins: [
+        { panel: 0, no: 1, x: 72.8, y: 69.3, side: 'left', tag: '바벨론 · 고레스 칙령', chip: '바벨론', title: '바벨론 · 고레스의 칙령이 포로의 땅에 내리다', scripture: '에스라 1:1~4', now: '이라크 힐라 주 고대 바벨론 유적', nowNote: '', sum: '바사 왕 고레스 원년에 그가 온 제국에 조서를 내려 “유다에 있는 그의 성전을 건축하라” 하고, 성전 기구를 돌려보내며 귀환을 허락했습니다. 에스라는 이 칙령을 두어 번 인용하며, 이로써 포로 생활이 끝났다고 기록합니다.', photo: 'assets/geo/r10-cyrus.webp', photoAlt: '대영박물관 고레스 실린더 — 바벨론 유리를 쐐기문자로 새긴 점토 원통', photoCap: '고레스 실린더(대영박물관) · 사진 Prioryman (CC BY-SA 3.0)' },
+        { panel: 0, no: 2, x: 7.2, y: 81.5, side: 'right', tag: '예루살렘 · 1차 귀환의 도착지', chip: '예루살렘', title: '예루살렘 · 스룹바벨을 따라 돌아온 사람들', scripture: '에스라 1:5~11 · 2:1~70', now: '이스라엘 예루살렘', nowNote: '', sum: '고레스가 일으킨 심령이 있어 유다와 베냐민 지파와 제사장과 레위인들이 스룹바벨을 우두머리로 삼아 바빌론에서 돌아왔습니다. 성전 기구 오천 사백 점이 함께 돌아왔고, 돌아온 회중은 가문별로 등록되었습니다.', photo: 'assets/geo/r07-temple-mount.webp', photoAlt: '예루살렘 성전산 항공 사진 — 황금 돔과 넓은 성역', photoCap: '예루살렘 성전산(모리아산) · 사진 Godot13 (CC BY-SA 4.0)' },
+        { panel: 1, no: 3, x: 46.6, y: 45.5, side: 'left', tag: '미스바 · 성벽 재건의 기점', chip: '미스바', title: '미스바 · 성벽 재건의 회의가 열린 곳', scripture: '느헤미야 2:17~18 · 3장', now: '요르단강 서안 텔 엔-나스베 (미스바 후보지)', nowNote: '미스바의 위치는 텔 엔-나스베로 보는 견해가 널리 쓰입니다', sum: '느헤미야는 예루살렘 성벽이 무너지고 성문이 불탄 것을 보고 마음이 아파 금식하며 기도한 뒤, 미스바에 이르러 “우리가 일어나 건축하자” 하고 사람들을 추슬렀습니다. 성벽 재건 현장의 토지 명단에도 미스바 사람들이 이름을 올립니다.', photo: 'assets/geo/r10-mizpah.webp', photoAlt: '텔 엔-나스베(미스바 후보지) 고대 유적의 항공 전경', photoCap: '텔 엔-나스베(미스바 후보지) · 사진 דניאל צבי (CC BY-SA 4.0)' },
+        { panel: 1, no: 4, x: 60.5, y: 46.5, side: 'left', tag: '예리코 · 귀환 공동체의 고을', chip: '예리코', title: '예리코 · 폐허에서 다시 사람이 사는 성읍으로', scripture: '에스라 2:34 · 느 3:2', now: '요르단강 서안 여리고', nowNote: '', sum: '귀환자 명단에서 예리코 사람은 삼백사십오 명으로 등록됩니다. 느헤미야의 성벽 명단에도 예리코 사람들이 이름을 올리고, 성문을 고치는 일에 힘을 보탰습니다.', photo: 'assets/geo/r05-jericho.webp', photoAlt: '여리고 텔 에스-술탄 고대 유적의 항공 전경 — 발굴 지역과 농지', photoCap: '여리고 텔 에스-술탄 · 사진 Fullo88 at Italian Wikipedia (PD)' },
+        { panel: 1, no: 5, x: 49.7, y: 51.4, side: 'right', tag: '예루살렘 성벽 · 오십이 일', chip: '성벽', title: '예루살렘 성벽 · 오십이 일 만에 준공되다', scripture: '느헤미야 6:15~16 · 8장', now: '이스라엘 예루살렘 구시가지 성벽', nowNote: '', sum: '느헤미야는 사십이 일이나 되게 밤낮을 가리지 않고 성벽을 세워 오십이 일 만에 준공했습니다. 성벽 위에서 에스라가 율법책을 읽고 백성이 “아멘 아멘”으로 응답했으며, 초막절을 지키고 언약 문서에 서명했습니다.', photo: 'assets/geo/r06-jerusalem.webp', photoAlt: '예루살렘 다윗성 고고학 유적 — 계단과 석축', photoCap: '예루살렘 다윗성 유적 · 사진 Omerm (CC BY-SA 4.0)' }
       ]
     }
   };
@@ -3264,6 +3623,138 @@
         { label: '노아의 방주와 홍수', date: '창 6~9장' },
         { label: '바벨탑과 언어의 흩어짐', date: '창 11:1~9' },
         { label: '데라의 가족과 아브람', date: '창 11:27~32' }
+      ]
+    },
+    r02: {
+      heading: '시간 흐름 · 창세기 12~50장',
+      eras: [{ label: '족장 시대', tag: '02', dir: 'both', width: 100 }],
+      periods: ['아브라함', '이삭', '야곱', '요셉'],
+      events: [
+        { label: '아브람의 부르심과 가나안 입성', date: '창 12장' },
+        { label: '아브라함 언약과 할례', date: '창 15·17장' },
+        { label: '모리아산의 이삭, 사라의 죽음', date: '창 22~23장' },
+        { label: '이삭과 리브가, 야곱과 에서', date: '창 24~25장' },
+        { label: '야곱의 하란 20년과 얍복 나루', date: '창 28~33장' },
+        { label: '요셉이 애굽 총리가 되다', date: '창 41장' },
+        { label: '야곱 가족의 입애굽', date: '창 46장' },
+        { label: '야곱·요셉의 죽음과 맹세', date: '창 49~50장' }
+      ]
+    },
+    r03: {
+      heading: '시간 흐름 · 출애굽기·레위기',
+      eras: [{ label: '출애굽과 시내산', tag: '03', dir: 'both', width: 100 }],
+      periods: ['압제', '열 재앙', '출애굽', '시내산', '성막'],
+      events: [
+        { label: '애굽의 압제와 모세의 출생', date: '출 1~2장' },
+        { label: '떨기나무와 열 재앙', date: '출 3~11장' },
+        { label: '유월절과 장자 심판', date: '출 12장' },
+        { label: '홍해를 건너다', date: '출 14~15장' },
+        { label: '시내산 언약과 십계명', date: '출 19~24장' },
+        { label: '금송아지와 성막 설계', date: '출 25~34장' },
+        { label: '성막 완성과 제사법', date: '출 35~40장 · 레 1~27장' }
+      ]
+    },
+    r04: {
+      heading: '시간 흐름 · 민수기·신명기',
+      eras: [{ label: '광야 40년', tag: '04', dir: 'both', width: 100 }],
+      periods: ['시내산 출발', '정탐', '광야 38년', '모압 평지', '고별'],
+      events: [
+        { label: '시내산을 떠나 광야로', date: '민 10장' },
+        { label: '열두 정탐꾼과 가데스 바네아', date: '민 13~14장' },
+        { label: '고라의 반역과 놋뱀', date: '민 16~21장' },
+        { label: '호르산에서 아론의 죽음', date: '민 20장' },
+        { label: '모압 평지의 인구조사', date: '민 26장' },
+        { label: '신명기의 언약 갱신', date: '신 1~30장' },
+        { label: '느보산에서 모세의 고별', date: '신 32~34장' }
+      ]
+    },
+    r05: {
+      heading: '시간 흐름 · 여호수아·사사기·룻기',
+      eras: [{ label: '가나안 정복과 사사', tag: '05', dir: 'both', width: 100 }],
+      periods: ['정복', '분배', '사사', '왕정 전야'],
+      events: [
+        { label: '요단강을 건너 길갈에 열두 돌', date: '수 3~4장' },
+        { label: '여리고와 아이를 함락', date: '수 5~8장' },
+        { label: '남부·북부 연합을 꺾다', date: '수 9~11장' },
+        { label: '지파별 땅 분배와 실로의 회막', date: '수 13~21장' },
+        { label: '세겜 언약 갱신', date: '수 24장' },
+        { label: '사사기의 순환 — 드보라·기드온·입다·삼손', date: '삿 1~16장' },
+        { label: '베들레헴의 룻과 보아스', date: '룻 1~4장' }
+      ]
+    },
+    r06: {
+      heading: '시간 흐름 · 사무엘상하·역대상·시편',
+      eras: [{ label: '통일왕국', tag: '06', dir: 'both', width: 100 }],
+      periods: ['사무엘', '사울', '다윗 등극', '다윗 왕국'],
+      events: [
+        { label: '사무엘의 출생과 부르심', date: '삼상 1~3장' },
+        { label: '미스바의 개혁과 왕정 요구', date: '삼상 7~8장' },
+        { label: '사울의 기름부음과 통치', date: '삼상 9~15장' },
+        { label: '다윗과 골리앗, 사울의 질투', date: '삼상 16~26장' },
+        { label: '사울의 최후 — 길보아산', date: '삼상 31장' },
+        { label: '헤브론의 왕, 예루살렘 점령', date: '삼하 1~6장' },
+        { label: '다윗 언약과 왕국의 확장', date: '삼하 7~10장' },
+        { label: '압살롬의 반역과 다윗의 회개', date: '삼하 15~19장 · 시 51편' }
+      ]
+    },
+    r07: {
+      heading: '시간 흐름 · 열왕기상 1~11·역대하 1~9·잠언·전도서·아가',
+      eras: [{ label: '솔로몬 시대', tag: '07', dir: 'both', width: 100 }],
+      periods: ['등극', '성전', '번영', '분열의 씨앗'],
+      events: [
+        { label: '솔로몬의 등극과 아도니야의 반란', date: '왕상 1~2장' },
+        { label: '기브온의 일천 번제와 지혜', date: '왕상 3장' },
+        { label: '성전 건축과 봉헌', date: '왕상 5~8장' },
+        { label: '두로 히람과 해상 무역', date: '왕상 9~10장' },
+        { label: '스바 여왕의 방문', date: '왕상 10장' },
+        { label: '배도와 여로보암의 등장', date: '왕상 11장' },
+        { label: '솔로몬의 죽음 — 분열의 씨앗', date: '왕상 11:41~43' }
+      ]
+    },
+    r08: {
+      heading: '시간 흐름 · 분열왕국 (BC 931~722)',
+      eras: [{ label: '분열왕국', tag: '08', dir: 'both', width: 100 }],
+      periods: ['분열', '오므리 왕조', '엘리야', '선지자', '앗수르 멸망'],
+      events: [
+        { label: '솔로몬 사후 남북 분열', date: 'BC 931 · 왕상 12장' },
+        { label: '여로보암의 금송아지 (벧엘·단)', date: '왕상 12:26~33' },
+        { label: '오므리, 사마리아를 수도로', date: '왕상 16:24' },
+        { label: '아합·이세벨, 엘리야와 갈멜산', date: '왕상 17~19장' },
+        { label: '나봇의 포도원, 아합의 죽음', date: '왕상 21~22장' },
+        { label: '아모스·호세아의 심판 선고', date: '암 1~9장 · 호 1~14장' },
+        { label: '이사야·미가의 예언', date: '사 1~39장 · 미 1~7장' },
+        { label: '앗수르의 침공과 사마리아 함락', date: 'BC 722 · 왕하 17장' }
+      ]
+    },
+    r09: {
+      heading: '시간 흐름 · 유다의 멸망과 바벨론 포로 (BC 701~538)',
+      eras: [{ label: '유다의 멸망과 포로', tag: '09', dir: 'both', width: 100 }],
+      periods: ['개혁', '쇠퇴', '세 차례 침공', '포로'],
+      events: [
+        { label: '히스기야의 개혁과 산헤립 침공 (BC 701)', date: '왕하 18~19장' },
+        { label: '므낫세의 배도 — 회개와 회복', date: '대하 33장' },
+        { label: '요시야의 율법 발견과 개혁 (BC 622)', date: '왕하 22~23장' },
+        { label: '므깃도에서 요시야 전사 (BC 609)', date: '왕하 23:29' },
+        { label: '갈그미스 전투, 바벨론 1차 침공 (BC 605)', date: '왕하 24:1' },
+        { label: '여호야긴과 백성의 2차 포로 (BC 597)', date: '왕하 24:10~16' },
+        { label: '예루살렘과 성전의 파괴 (BC 586)', date: '왕하 25장' },
+        { label: '포로지에서 — 에스겔·다니엘·에스더', date: '겔 1장 · 단 1장 · 에 2장' }
+      ]
+    },
+    r10: {
+      heading: '시간 흐름 · 포로 귀환과 재건 (BC 538~400경)',
+      eras: [{ label: '귀환과 재건', tag: '10', dir: 'both', width: 100 }],
+      periods: ['1차 귀환', '성전', '에스라', '느헤미야', '말라기'],
+      events: [
+        { label: '고레스 칙령 (BC 538)', date: '스 1:1~4' },
+        { label: '스룹바벨과 1차 귀환', date: '스 1:5~2:70' },
+        { label: '성전 기초를 놓다, 공사가 멈추다', date: '스 3~4장' },
+        { label: '학개·스가랴의 격려', date: '학 1~2장 · 슥 1~8장' },
+        { label: '성전 완공 (BC 516)', date: '스 6:15' },
+        { label: '에스라와 2차 귀환 (BC 458)', date: '스 7~10장' },
+        { label: '느헤미야와 성벽 재건 (BC 445)', date: '느 1~6장' },
+        { label: '율법 봉독·초막절·언약 갱신', date: '느 8~10장' },
+        { label: '말라기의 마지막 말씀', date: '말 1~4장' }
       ]
     }
   };
@@ -4384,12 +4875,46 @@
     h += '</ol>';
     return h;
   }
+  function glossaryList() {
+    var it = state.current;
+    return (it && Array.isArray(it.glossary)) ? it.glossary : [];
+  }
+  function findGloss(term) {
+    var arr = glossaryList();
+    for (var i = 0; i < arr.length; i++) if (arr[i].term === term) return arr[i];
+    return null;
+  }
+  function glossDetailHtml(g, term) {
+    if (!g) {
+      return '<div class="ref-detail"><div class="ref-toprow"><span class="ref-kind ref-kind-source">용어</span><span class="ref-label">' + esc(term || '') + '</span></div>' +
+        '<blockquote class="ref-quote">이 용어의 뜻풀이가 아직 등록되지 않았어요.</blockquote>' +
+        '<div class="ref-nav"><button type="button" class="ref-nav-btn" data-gloss-close>닫기</button></div></div>';
+    }
+    var h = '<div class="ref-detail">';
+    h += '<div class="ref-toprow"><span class="ref-kind ref-kind-source">용어 뜻</span><span class="ref-label">' + esc(g.reading || '성경 · 고대 근동 용어') + '</span></div>';
+    h += '<div class="ref-title">' + esc(g.term || term) + '</div>';
+    if (g.text) h += '<blockquote class="ref-quote">' + fmt(g.text) + '</blockquote>';
+    if (g.ref) h += '<div class="ref-src"><span>본문</span>' + esc(g.ref) + '</div>';
+    h += '<div class="ref-nav"><button type="button" class="ref-nav-btn" data-gloss-close>닫기</button></div>';
+    h += '</div>';
+    return h;
+  }
+  function openGloss(term) {
+    term = String(term || '');
+    if (!term || !state.current) return;
+    hideHlUi();
+    state.ref.open = true;
+    state.ref.view = 'gloss';
+    state.ref.term = term;
+    $('ref-modal').hidden = false;
+    renderRefModal();
+  }
   function renderRefModal() {
     var rm = state.ref;
     var body = $('ref-body');
     $('ref-list-back').hidden = rm.view !== 'detail';
-    $('ref-kicker').textContent = rm.view === 'detail' ? ('REF. ' + supNum(rm.n)) : 'REF. 전체 보기';
-    body.innerHTML = rm.view === 'detail' ? refDetailHtml(findRef(rm.n)) : refListHtml();
+    $('ref-kicker').textContent = rm.view === 'detail' ? ('REF. ' + supNum(rm.n)) : (rm.view === 'gloss' ? '용어 뜻' : 'REF. 전체 보기');
+    body.innerHTML = rm.view === 'detail' ? refDetailHtml(findRef(rm.n)) : (rm.view === 'gloss' ? glossDetailHtml(findGloss(rm.term), rm.term) : refListHtml());
     body.scrollTop = 0;
   }
   function openRef(nn) {
@@ -4753,6 +5278,8 @@
     $('mm-card').addEventListener('click', function (e) {
       var fn = e.target.closest ? e.target.closest('.fn[data-ref]') : null;
       if (fn) { e.stopPropagation(); openRef(Number(fn.getAttribute('data-ref'))); return; }
+      var gb = e.target.closest ? e.target.closest('.gl[data-gloss]') : null;
+      if (gb) { e.stopPropagation(); openGloss(gb.getAttribute('data-gloss')); return; }
       var ph = e.target.closest ? e.target.closest('[data-mm-photo]') : null;
       if (!ph) return;
       var em = currentEventMap();
@@ -4764,6 +5291,8 @@
     $('v-content').addEventListener('click', function (e) {
       var fn = e.target.closest ? e.target.closest('.fn[data-ref]') : null;
       if (fn) { e.preventDefault(); openRef(Number(fn.getAttribute('data-ref'))); return; }
+      var gb = e.target.closest ? e.target.closest('.gl[data-gloss]') : null;
+      if (gb) { e.preventDefault(); openGloss(gb.getAttribute('data-gloss')); return; }
       var ra = e.target.closest ? e.target.closest('[data-ref-all]') : null;
       if (ra) { openRefList(); return; }
       var mark = e.target.closest ? e.target.closest('mark.hl[data-hl-id]') : null;
@@ -4786,6 +5315,8 @@
     $('ref-close').addEventListener('click', closeRefModal);
     $('ref-list-back').addEventListener('click', function () { state.ref.view = 'list'; renderRefModal(); });
     $('ref-body').addEventListener('click', function (e) {
+      var gcb = e.target.closest ? e.target.closest('[data-gloss-close]') : null;
+      if (gcb) { closeRefModal(); return; }
       var ri = e.target.closest ? e.target.closest('[data-ref-item]') : null;
       if (ri) { openRef(Number(ri.getAttribute('data-ref-item'))); return; }
       var nav = e.target.closest ? e.target.closest('[data-ref-nav]') : null;

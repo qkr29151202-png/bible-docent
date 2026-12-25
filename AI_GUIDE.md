@@ -6,7 +6,8 @@
 ## 0. 절대 규칙
 1. **콘텐츠는 `bible_docent_*` 컬렉션에만.** 공개 저장소에는 앱 껍데기(`index.html`, 아이콘, `manifest.json`, `scripts/`, `assets/geo/` 공용 지도·사진)만 둔다. 도슨트 본문 JSON은 저장소에 커밋하지 않는다.
 2. **저작권 있는 자료 금지.** 《성경통독 레시피》 등 기존 책의 용어·문장·스캔·도식·브랜드(`통성경`, `통박사`, `통포인트`, `십자가 복음 레시피` 등)를 쓰지 않는다. 성경 인용은 **개역한글(1961)** 원문만(저작재산권 소멸).
-3. **문체**: 박물관 전시 해설 + 역사 다큐멘터리 내레이션. 강의·설교조("~합시다"), 사견·영적 비약·알레고리 해석 금지. 본문이 기록한 사건·인물·언약 + 고대 근동 지리·역사 배경만. 해석이 갈리는 대목(창조의 날 길이, 족보 연대, 홍수 범위 등)은 한쪽을 단정하지 말고 주요 관점을 나열한다.
+3. **문체**: 박물관 전시 해설 + 역사 다큐멘터리 내레이션. 강의·설교조("~합시다"), 사견·영적 비약·알레고리 해석 금지. 본문이 기록한 사건·인물·언약 + 고대 근동 지리·역사 배경만. **학자 간 이견·논쟁은 본문 흐름에 넣지 말고** 각주 `Ref.`(kind `view`)와 `더 읽기 · 용어와 배경`에만 둔다. 본문은 읽기 쉬운 현대 한국어로 쓰고, 생소한 한자어·성경 용어는 `{{용어}}` 마커로 점선 밑줄을 입혀 탭하면 뜻풀이(`item.glossary`)가 열리게 한다.
+   - **퀴즈 기준**: 장·절 번호 암기 문제("~은 몇 장 몇 절인가")와 지엽적 숫자·치수 단순 암기 문제 금지. 100% 본문 사건·흐름·역사 맥락·핵심 내용 이해 문제로만 낸다.
 4. **Ref. 출처 공신력**: ① 개역한글(1961) 장·절 원문 ② 복음주의 표준 주석·어휘집(IVP 성경배경주석(구약) — Walton·Matthews·Chavalas, Wenham WBC, Mathews NAC, Waltke, BDB, HALOT) ③ 박물관 공식 소장 기록. **위키백과·나무위키·블로그·카페·유튜브 등 비공인 웹은 절대 금지.** 불확실한 페이지 번호·저자명은 지어내지 않는다.
 5. 배포 후 `index.html` 의 `<meta name="app-version" content="YYYYMMDD-HHMM">` 을 올린다. 자동 최신화가 이 값을 비교해 `?v=<ver>` 로 리로드한다.
 6. `gh-pages` 브랜치가 실제 Pages 소스다. `main` 과 `gh-pages` 를 함께 푸시한다.
@@ -63,8 +64,9 @@
                trees[{id, afterParagraph, kicker?, title?, lead?, root{label,text?,children[]}, caption?}],
                notes[] } ],               // notes: {term, sub?, text} 또는 {term, kind:'list', items[]} → "더 읽기 · 용어와 배경"
   cross:{ label:'한눈에 정리', kicker?, showCard:false, title, summaryLine, crossSummary[{label,head,text}] }, // 요약 모드 5번째 카드
-  quiz:[ { q, options[4], answer:0..3, explain } ],   // 7~8문제
+  quiz:[ { q, options[4], answer:0..3, explain } ],   // 8문제 (내용 이해만)
   refs:[ { n, kind:'verse'|'history'|'view'|'source', label, title, text, src } ],
+  glossary:[ { term, reading, text, ref } ],   // 인라인 용어 — 본문 {{term}} 마커와 짝
   images[] }
 ```
 - 문서 전체 1MB 미만(`docent_quick.py push` 가 검사). r01 은 약 97KB.
@@ -73,7 +75,11 @@
 - **`sections[].flows`**: 네이티브 세로 스텝 카드(`nativeFlowHtml`). r01 은 `천지 창조 — 첫째 날부터 일곱째 날까지` 7스텝(`fl_creation`, afterParagraph 5).
 - **`sections[].tables`**: 네이티브 1px HTML 표(`nativeTableHtml`). r01 은 여섯 날의 짝 구조(`t_creation_pairs`), 두 족보(`t_two_lines`), 홍수 연보(`t_flood_dates`), 셈의 족보(`t_shem_line`).
 - **`sections[].notes`**: `<details>` 카드. 제목은 "더 읽기 · 용어와 배경". (구 `margin` 책 여백 메모는 이 앱에서 쓰지 않는다.)
-- **타임라인**: `TIMELINE_PRESETS`(현재 r01 만). eras·periods·events 를 `index.html` 에 정적으로 둔다. r02 를 추가하면 프리셋을 함께 추가하거나 `days` 폴백을 쓴다.
+- **인라인 용어(glossary)**: 본문 문자열에 `{{용어}}` 를 넣으면 `richFromRaw()` 가 `<button class="gl" data-gloss="용어">` 로 바꾼다(점선 밑줄). `plainFromRaw()` 는 `{{용어}}` → `용어` 로 길이를 유지하므로 형광펜 오프셋과 호환된다. 탭하면 `openGloss(term)` → `#ref-modal` 바텀시트 `view:'gloss'` 로 `item.glossary` 의 `{term, reading, text, ref}` 를 보여 준다. 모든 `{{용어}}` 는 glossary 에 등록되어 있어야 한다.
+- **타임라인**: `TIMELINE_PRESETS.r01` ~ `r10` 이 `index.html` 에 정적으로 있다. **지도**: `EVENT_MAPS.r01` ~ `r10`(r02·r08·r09·r10 은 2패널).
+
+## 2-1. 구약 10편 구성 (2026-12-25 완료)
+`r01 원역사` · `r02 족장 시대` · `r03 출애굽과 시내산` · `r04 광야 40년과 모세의 고별` · `r05 가나안 정복과 사사 시대` · `r06 통일왕국: 사울과 다윗` · `r07 솔로몬과 지혜의 시대` · `r08 분열왕국과 선지자들` · `r09 유다의 멸망과 바벨론 포로` · `r10 포로 귀환과 재건`. `bible_docent_meta/catalog` 은 코스 1개(`구약 전체`, badge `구약 · 역사순`)에 r01~r10 을 순서대로 담는다. 콘텐츠 빌더는 `.work-docent/build_rNN.py` · 공용 라이브러리 `.work-docent/docent_lib.py`(개역한글 `rhv/*.json` 절 단위 인용 검증 포함).
 
 ## 3. 각주 Ref. 시스템 (핵심)
 ### 데이터
