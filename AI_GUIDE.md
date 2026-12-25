@@ -131,14 +131,18 @@
 - **자동 최신화**: `checkForUpdate()` (30s 쿨다운, sessionStorage 가드, `?v=<serverVer>` replace).
 - **앱 버전**: `<meta name="app-version">` · `APP_VERSION`.
 
-## 6. 오디오(추후 재연결) — 이번 단계에서 제외한 것
-도협님 방침: 이번에는 오디오 UI·재생·문장 싱크를 제외하지만, 나중에 다시 붙이기 쉽게 원 구조를 크게 부수지 않고 비활성화해 두었다. **CSS 는 그대로 남아 있다**(`.player-tray`, `.ab-seek`, `.tts-sent`, `.seg-reading-active`, `.viewer.audio-open` 등).
-다시 붙이려면 (bible-recipe 최신 커밋 참고):
-1. HTML: `.v-bottom-wrap` 안에 `#player-tray`(play/seek/time/rates/stop) 마크업을 되살리고 `.vb-left` 에 `#tts-btn` 추가.
-2. JS 상수: `AUDIO_TRACKS`(summaryKey/fullKey/chapters/segs), `AUDIO_COLL = 'bible_docent_audio/'`, `audioBlobUrls/audioLoads`, `SEG_SELECTOR`, `TTs` 헬퍼(문장 분할 `splitSentenceRanges`, `wrapBlockSentences`, `assignSegBlocks`, `updateSegHighlight`, `jumpToSeg`, `refStep` 아님) — **오디오는 `bible_docent_audio` 컬렉션에만**(`bible_recipe_audio` 와 섞지 말 것. base64 650KB 청크 + `{key}_meta`).
-3. 훅이 있던 자리: `lockNow()`·`closeViewer()`·`setMode()` 에서 `stopTtsAndClose()`, `openRecipe()` 에서 `restoreAudioPosition()`, `renderViewer()` 끝에서 `assignSegBlocks()`·`refreshSegHighlightAfterRender()`·`updateTtsBtnState()`, `goStep()` 에서 `seekAudioToStep()`(수동 이동 시), `currentBookmarkSnapshot()`/`applyBookmark()` 의 `audioSec`·`audioDur` 필드와 localStorage `bible_docent_audio_pos_v1_<uid>`, `init()` 의 `pagehide`/`visibilitychange` 저장.
-4. `applyHighlights()`: 오디오 문장 싱크를 되살리면 문단 안에 `.tts-sent` span 이 생기므로, `data-raw` 없이 `.tts-sent` 자식만 있는 앵커를 문장 span 단위로 재구성하던 분기(bible-recipe `hlSliceHtml`, `applyHighlights` 의 children 분기)를 함께 복원해야 한다. 현재 코드는 `data-raw` 가 없는 요소에 자식이 있으면 하이라이트를 건너뛴다.
-5. 도슨트 낭독 스크립트는 카드 순서(요약 5장: 한눈 핵심·2분 줄거리·핵심 포인트·도식 한눈에·한눈에 정리 / 전체 5장: 메타 카드·도슨트 1~4) 기준 `chapters` 초 배열 규격을 따른다. 카드가 없는 낭독(도식)은 다음 낭독 카드 시각을 쓴다.
+## 6. 오디오북 — 성우 낭독·문장 형광펜 싱크·이어듣기 (2026-12-26 이식)
+통성경(bible-recipe)과 같은 오디오 플레이어를 r01~r17 전편에 붙였다. 성우는 `ko-kr-storyteller-9` (calm), 편마다 핵심 요약(`rNN-summary.mp3`)·전체 본문(`rNN-full.mp3`) 두 트랙.
+- **음원 위치**: 도슨트는 자체 콘텐츠(퍼블릭 도메인·사사 없음)이므로 `assets/audio/r01~r17-{summary,full}.mp3` 정적 파일로 저장소에 커밋한다(`.gitignore` 에 `!assets/audio/*.mp3`). Firestore 에는 넣지 않는다(대역 아끼고 무료 사용자 다수 대응).
+- **낭독 대본·정렬**: `/workspace/.work-docent/audio/` 의 `docent_audio.py`(카드별 읽기 블록·문장 분할 미러, `{{용어}}`→용어·`[[n]]` 제거, TTS 기호 정리) → `build_scripts.py`(요약 1파트, 전체 2파트 + 오프닝 인트로) → `gen_audio.py`(speech CLI) → `align_docent.py`(VAD+문자수 DP 문장 타이밍, 파트는 파형 상호상관으로 합본 오프셋) → `push_segs.py`(Firestore `audioSegs` PATCH) → `patch_audio.py`(index.html 이식 패치). 작업 매니페스트 `work/rNN/blocks.json`, 정렬 결과 `work/rNN/sync.json`.
+- **Firestore**: `bible_docent_items/rNN.audioSegs = { summary: [[초,...] ×5장], full: [[초,...] ×5장] }` — 카드 안 `.tts-sent` 문장 수와 1:1, 도식 카드(`diagrams`, 요약 4장)는 `[]`. 하이라이트 초는 초 단위 float(소수 1자리).
+- **index.html**: `AUDIO_TRACKS[rid] = { summaryKey, fullKey, chapters: { summary:[5개 카드 시작 초], full:[...] } }`(정적) · `state.tts` · `state.seg` · 플레이어 트레이 `#player-tray`(재생/일시정지·시크·시간·배속 1.0/1.25/1.5x·닫기) · 하단 바 `#tts-btn`.
+  - `SEG_SELECTOR`(카드 종류별 읽기 블록): cover `.cover-title, .cover-oneliner, .ba-card.from, .ba-card.to, .cover-keyverse` / story `.story-item` / points `.point-card` / crossSummary `.sec-head .sec-title, .keyline, .csum-body` / overview `.meta-row, .ov-quote, .ba-card.from, .ba-card.to, .tong-quote .tq-label, .tong-quote .para` / section `.sec-head .sec-title, .keyline, p.para`. **diagrams 카드는 낭독·문장 span 없음.**
+  - `wrapBlockSentences`: leaf(요소)마다 **DOM 텍스트 노드만** 문장 span `.tts-sent[data-seg=N]` 로 감싼다(볼드/용어 버튼 `.gl` 안 글자는 포함, 각주 위첨자 `.fn` 글자는 clean text 에서 제외). 각 leaf 에 `data-segmap`(로컬 오프셋→seg) 저장.
+  - `applyHighlights`: `data-raw` 문단은 `richFromRaw(raw, ranges)` 로 다시 그린 뒤 `rewrapLeafByMap(el)` 로 문장 span 을 다시 입힌다(mark.hl 이 문장 span 을 감싸거나 공존). 문장 span 만 자식인 앵커는 `hlSliceHtml` 로 mark 삽입.
+  - 재생·싱크: `startTtsForCurrent` → `startAudioTts`(정적 URL 을 바로 `Audio.src` 로) → `timeupdate` 마다 `updateSegHighlight`(현재 문장만 `.seg-reading-active`)·`followChapter`(챕터 경계에서 `isAutoFollowing` 로 카드 자동 넘김)·2초마다 위치 저장. 수동 카드 이동은 `seekAudioToStep`(챕터 시작 시크). 문장 탭 → `jumpToSeg`. 배속 `applyTtsRate`.
+  - 이어듣기: `bookmarks[id].audioSec/audioDur` + `localStorage 'bible_docent_audio_pos_v1_<uid>'` → `openRecipe` 끝 `restoreAudioPosition()`(트레이·시크바·문장 하이라이트 복원, ▶ 누르면 저장 초부터). `pagehide`/`visibilitychange(hidden)` 에서 `saveAudioPosOnHide`.
+  - 문장 탭 점프는 `#v-content` 클릭 위임에서 `.fn/.gl/[data-ref-all]/mark.hl/button` 클릭을 제외한 뒤 `.tts-sent[data-seg]` 로 처리한다.
 
 ## 7. 주의 (디자인·분리 원칙)
 - **기존 `bible-recipe` 와 데이터·문서 완전 분리**: `bible_recipe_*` 컬렉션·`localStorage` 키(`bible_recipe_*`)·저장소·도메인을 건드리지 않는다.
