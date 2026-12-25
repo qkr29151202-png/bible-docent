@@ -16,6 +16,7 @@
 - `index.html` — 단일 파일 앱(CSS·JS 인라인). Firestore REST만 사용.
 - `manifest.json`, `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png`
 - `assets/geo/r01-map.webp`(900×1818, Sémhur `Near East topographic map` 크롭·저채도 보정), `r01-eden.webp`(이라크 남부 메소포타미아 습지, Taisir Mahdi), `r01-ararat.webp`(튀르키예 아그리산, Mdegirmenci38), `r01-babel.webp`(바빌론 유적, Osama Shukir Muhammed Amin) — 모두 Wikimedia Commons CC BY-SA 4.0, 지도 팝업 캡션에 출처 표기.
+- `assets/art/*.webp` — 01~10편 명화·유물 이미지 30장(편당 3장: 대표 1 + 본문 2, 1500px long-edge webp q80, 총 ~15MB). 19세기 이전 명화·판화(PD-old)와 Wikimedia Commons CC BY-SA 4.0 박물관 사진만 사용. `it.images[]` 는 `{ id, data: 'assets/art/<id>.webp', alt, caption, note }`, `sections[].images[]` 는 `{ id, afterParagraph, caption }`. `renderDiagramsCard`(요약 4/5 `그림으로 다시 보기`)는 `it.images` 전부를 `img_timeline`·`cross.imageId` 만 빼고 보여 주고, 본문에서는 `afterParagraph` 뒤에 끼워집니다. 그림은 `data-art="1"` 로 표시되어 다크 모드 자동 반전(`img-scan`)에서 제외됩니다. 매니페스트·다운로드·변환·패치: `.work-docent/art_manifest.py` → `fetch_art.py` → `convert_art.py` → `patch_art_and_text.py`(재빌드 후 필수 실행).
 - `scripts/docent_quick.py` — `get / push / catalog / progress / users` CLI
 
 ## 2. Firestore 스키마 (fitness-log-bf1c3)
@@ -77,6 +78,8 @@
 - **`sections[].notes`**: `<details>` 카드. 제목은 "더 읽기 · 용어와 배경". (구 `margin` 책 여백 메모는 이 앱에서 쓰지 않는다.)
 - **인라인 용어(glossary)**: 본문 문자열에 `{{용어}}` 를 넣으면 `richFromRaw()` 가 `<button class="gl" data-gloss="용어">` 로 바꾼다(점선 밑줄). `plainFromRaw()` 는 `{{용어}}` → `용어` 로 길이를 유지하므로 형광펜 오프셋과 호환된다. 탭하면 `openGloss(term)` → `#ref-modal` 바텀시트 `view:'gloss'` 로 `item.glossary` 의 `{term, reading, text, ref}` 를 보여 준다. 모든 `{{용어}}` 는 glossary 에 등록되어 있어야 한다.
 - **타임라인**: `TIMELINE_PRESETS.r01` ~ `r10` 이 `index.html` 에 정적으로 있다. **지도**: `EVENT_MAPS.r01` ~ `r10`(r02·r08·r09·r10 은 2패널).
+- **명화·유물 이미지(`images`)**: `data` 는 Firestore 문서에 넣지 않고 공개 저장소 상대경로(`assets/art/rNN-*.webp`)만 둔다. 이미지 `note` 에 `출처: … · Public Domain` 또는 `사진: 작가, CC BY-SA 4.0, via Wikimedia Commons` 를 적는다. 새 그림을 넣을 때는 Wikimedia Commons 원본 가로 ≥1,000px(로그인 없이 `Special:FilePath/<파일명>?width=1920` 로 받음), PD-old 또는 CC BY-SA/CC0 만, 편 내용과 직접 관계된 사건·유물만. 캡션은 `작가, 《작품》, 연도. 소장처.` 형식.
+- **요약 문구 원칙**: `한눈에 정리`(cross)의 제목·`summaryLine`·`crossSummary` 는 실제 사건 흐름만 담백하게 적는다. `세 갈래`, `세 실`, `이음새`, `그림자`, `씨앗` 같은 임의의 문학적 비유·프레임 표현을 쓰지 않는다.
 
 ## 2-1. 구약 10편 구성 (2026-12-25 완료)
 `r01 원역사` · `r02 족장 시대` · `r03 출애굽과 시내산` · `r04 광야 40년과 모세의 고별` · `r05 가나안 정복과 사사 시대` · `r06 통일왕국: 사울과 다윗` · `r07 솔로몬과 지혜의 시대` · `r08 분열왕국과 선지자들` · `r09 유다의 멸망과 바벨론 포로` · `r10 포로 귀환과 재건`. `bible_docent_meta/catalog` 은 코스 1개(`구약 전체`, badge `구약 · 역사순`)에 r01~r10 을 순서대로 담는다. 콘텐츠 빌더는 `.work-docent/build_rNN.py` · 공용 라이브러리 `.work-docent/docent_lib.py`(개역한글 `rhv/*.json` 절 단위 인용 검증 포함).
