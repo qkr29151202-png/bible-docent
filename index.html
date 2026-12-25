@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-0800">
+<meta name="app-version" content="20261226-0829">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
@@ -1138,10 +1138,40 @@
   /* overview mini map — 이 시대의 무대 (01~03편 우선 적용) */
   .ov-mini-map { display: block; width: 100%; margin: 0 0 22px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--card); overflow: hidden; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
   .ov-mini-map:active .ovmm-frame img { transform: scale(1.015); }
-  .ovmm-frame { display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #F1EDE2; }
-  .ovmm-frame img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; -webkit-user-drag: none; user-select: none; }
+  .ovmm-frame { display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--mml-sea); }
+  .ovmm-frame img, .ovmm-frame svg { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; -webkit-user-drag: none; user-select: none; }
   .ovmm-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px 10px; border-top: 1px solid var(--line); font-size: 11px; font-weight: 600; letter-spacing: -.01em; color: var(--quiet); }
   .ovmm-cap .chev { font-size: 15px; line-height: 1; color: var(--faint); }
+
+  /* 모노톤 미니 지도 SVG (개요·전환 카드 공용) */
+  .mmv { display: block; width: 100%; height: 100%; }
+  .mmv .mmv-sea { fill: var(--mml-sea); }
+  .mmv .mmv-land { fill: var(--mml-land); fill-rule: evenodd; }
+  .mmv .mmv-lake { fill: var(--mml-lake); fill-rule: evenodd; }
+  .mmv .mmv-border { fill: none; stroke: var(--mml-border); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+  .mmv .mmv-river { fill: none; stroke: var(--mml-river); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+  .mmv .mmv-route-halo { fill: none; stroke: var(--mml-halo); stroke-width: 5; stroke-dasharray: .5 5.5; stroke-linecap: round; stroke-linejoin: round; opacity: .82; }
+  .mmv .mmv-route { fill: none; stroke: #E8551A; stroke-width: 2.4; stroke-dasharray: .5 5.5; stroke-linecap: round; stroke-linejoin: round; }
+  .mmv .mmv-minor { fill: var(--mml-minor); stroke: var(--mml-halo); stroke-width: 2; opacity: .85; }
+  .mmv .mmv-pin circle { fill: var(--pin); stroke: #FFFFFF; stroke-width: 3; }
+  .mmv .mmv-pin .mmv-pin-halo { fill: var(--pin); stroke: none; opacity: .17; }
+  .mmv .mmv-pino { fill: #FFFFFF; font-family: var(--font-num); font-size: 26px; font-weight: 800; text-anchor: middle; }
+  .mmv .mmv-flab { fill: var(--mml-label); font-family: var(--font-sans); font-size: 27px; font-weight: 700; letter-spacing: -.02em; paint-order: stroke; stroke: var(--mml-halo); stroke-width: 7px; stroke-linejoin: round; }
+  .mmv .mmv-geo { fill: var(--mml-label-dim); font-family: var(--font-sans); font-size: 25px; font-weight: 600; letter-spacing: .01em; paint-order: stroke; stroke: var(--mml-halo); stroke-width: 7px; stroke-linejoin: round; }
+  .mmv .mmv-geo.mmv-region { font-size: 29px; font-weight: 800; letter-spacing: .2em; opacity: .9; }
+
+  /* 본문 전환 미니 지도 카드 (인물·무대가 바뀌는 구간 시작에만) */
+  .tr-map { display: block; width: 100%; margin: 20px 0 24px; padding: 0; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--card); overflow: hidden; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+  .tr-map:active .trm-frame svg { transform: scale(1.015); }
+  .trm-head { display: flex; align-items: center; gap: 8px; padding: 9px 13px 8px; border-bottom: 1px solid var(--line); }
+  .trm-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; color: var(--pin); }
+  .trm-kicker::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--pin); }
+  .trm-frame { display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--mml-sea); }
+  .trm-frame svg { display: block; width: 100%; height: 100%; transition: transform .25s ease; }
+  .trm-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 13px 10px; border-top: 1px solid var(--line); }
+  .trm-title { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 700; letter-spacing: -.02em; color: var(--text); word-break: keep-all; }
+  .trm-more { flex: 0 0 auto; font-size: 10.5px; font-weight: 600; color: var(--faint); white-space: nowrap; }
+  .trm-more .chev { font-size: 14px; line-height: 1; }
 
   /* native 1px tables — 책 속 저화질 스캔 표·비교표 재구성 */
   .n-tbl-wrap { margin: 18px 0 22px; }
@@ -1440,7 +1470,7 @@
 
   /* ---- 인터랙티브 사건 지도 (01~03편 · Leaflet) ---- */
   .mm-live { position: absolute; inset: 0; z-index: 0; }
-  .mm-live-map { position: absolute; inset: 0; background: #E9E4D8; }
+  .mm-live-map { position: absolute; inset: 0; background: var(--mml-sea); }
   .mm-live-map.leaflet-container { font-family: var(--font-sans); }
   .mm-live .leaflet-control-zoom { margin: 10px 0 0 10px; border: 0; border-radius: 8px; overflow: hidden; box-shadow: 0 3px 12px rgba(0, 0, 0, .24); }
   .mm-live .leaflet-control-zoom a { width: 34px; height: 34px; line-height: 32px; font-size: 18px; color: var(--text); background: var(--card); border-bottom: 1px solid var(--line); }
@@ -1448,12 +1478,50 @@
   .mm-live .leaflet-control-zoom a:hover { background: var(--card-2); color: var(--text); }
   .mm-live .leaflet-control-zoom a.leaflet-disabled { color: var(--faint); }
   .mm-live-map .leaflet-bottom { bottom: var(--mm-ov, 0px); transition: bottom .2s ease; }
-  .mm-live-map .leaflet-control-attribution { font-size: 8.5px; line-height: 1.35; padding: 1px 5px; background: rgba(255, 255, 255, .74); color: #4A4640; border-radius: 4px 0 0 0; }
-  .mm-live-map .leaflet-control-attribution a { color: #4A4640; }
-  html:not([data-theme="light"]) .mm-live-map .leaflet-tile-pane { filter: saturate(.72) brightness(.88) contrast(1.02); }
-  .mm-flow { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 500; max-width: calc(100% - 108px); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card); color: var(--text); font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 14px rgba(0, 0, 0, .24); pointer-events: none; }
+  .mm-live-map .leaflet-control-attribution { font-size: 8.5px; line-height: 1.35; padding: 1px 5px; background: rgba(16, 18, 24, .55); color: rgba(232, 228, 218, .7); border-radius: 4px 0 0 0; }
+  .mm-live-map .leaflet-control-attribution a { color: rgba(232, 228, 218, .78); }
+  html[data-theme="light"] .mm-live-map .leaflet-control-attribution { background: rgba(246, 244, 239, .8); color: #6C675D; }
+  html[data-theme="light"] .mm-live-map .leaflet-control-attribution a { color: #6C675D; }
+  .mm-flow { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); z-index: 700; max-width: calc(100% - 108px); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card); color: var(--text); font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 14px rgba(0, 0, 0, .24); pointer-events: none; }
   .mm-flow:empty { display: none; }
   .mm-live-map .leaflet-marker-icon { background: transparent; border: 0; }
+
+  /* ---- 모노톤 베이스 지도 · 시대/현대 지명 토글 (01~03편) ---- */
+  :root {
+    --mml-sea: #121B29;
+    --mml-land: #272B33;
+    --mml-lake: #121B29;
+    --mml-border: #3C424D;
+    --mml-river: #2D4359;
+    --mml-halo: rgba(39, 43, 51, .92);
+    --mml-label: #E8E3D7;
+    --mml-label-dim: #9AA5B1;
+    --mml-minor: #6E7885;
+  }
+  html[data-theme="light"] {
+    --mml-sea: #DFE9F1;
+    --mml-land: #F6F4EF;
+    --mml-lake: #DFE9F1;
+    --mml-border: #D2CEC5;
+    --mml-river: #B5CADB;
+    --mml-halo: rgba(246, 244, 239, .92);
+    --mml-label: #343A42;
+    --mml-label-dim: #6B7987;
+    --mml-minor: #98A1AA;
+  }
+  .mm-live-map .mml-land { fill: var(--mml-land) !important; stroke: none !important; }
+  .mm-live-map .mml-lake { fill: var(--mml-lake) !important; stroke: none !important; }
+  .mm-live-map .mml-border { fill: none !important; stroke: var(--mml-border) !important; stroke-linecap: round; stroke-linejoin: round; }
+  .mm-live-map .mml-river { fill: none !important; stroke: var(--mml-river) !important; stroke-linecap: round; stroke-linejoin: round; }
+  .mm-mode { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 800; display: flex; gap: 2px; padding: 2px; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--card); box-shadow: 0 4px 14px rgba(0, 0, 0, .24); }
+  html[data-theme="light"] .mm-mode { box-shadow: 0 3px 12px rgba(17, 17, 17, .14); }
+  .mm-mode button { height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--quiet); font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+  .mm-mode button[aria-selected="true"] { background: var(--text); color: var(--ground); }
+  .mml-label-icon { background: transparent; border: 0; }
+  #mm-live-map .mml-lbl { position: absolute; left: 0; top: 0; display: block; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none; font-family: var(--font-sans); font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; color: var(--mml-label); text-shadow: 0 0 2px var(--mml-halo), 0 0 4px var(--mml-halo), 0 0 7px var(--mml-halo), 0 0 10px var(--mml-halo); }
+  #mm-live-map .mml-lbl.mml-region { font-size: 12px; font-weight: 800; letter-spacing: .22em; color: var(--mml-label-dim); }
+  #mm-live-map .mml-lbl.mml-sea { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--mml-label-dim); }
+  #mm-live-map .mml-lbl.mml-river { font-size: 10.5px; font-weight: 600; letter-spacing: .02em; color: var(--mml-label-dim); }
 
   /* 말풍선 사진 마커 */
   .mm-balloon-icon { width: 78px; height: 80px; }
@@ -1906,6 +1974,10 @@
     <div id="mm-events" class="mm-events" hidden>
       <div id="mm-live" class="mm-live" hidden>
         <div id="mm-live-map" class="mm-live-map"></div>
+        <div id="mm-mode" class="mm-mode" role="tablist" aria-label="지도 지명">
+          <button type="button" data-mm-mode="ancient" role="tab" aria-selected="true">시대 지명</button>
+          <button type="button" data-mm-mode="modern" role="tab" aria-selected="false">현대 지도</button>
+        </div>
         <div id="mm-flow" class="mm-flow"></div>
       </div>
       <div class="mm-scroll" id="mm-scroll">
@@ -2001,7 +2073,7 @@
     bookmarkTimer: null,
     bookmarkDirty: false,
     quiz: { open: false, mode: '', items: [], answered: {}, graded: false, passed: false, busy: false, lastSig: '' },
-    mapModal: { open: false, rid: '', mapId: '', sel: 0, builtSig: '' }
+    mapModal: { open: false, rid: '', mapId: '', sel: 0, builtSig: '', focusPin: -1 }
   };
 
   /* ============================================================
@@ -3393,40 +3465,120 @@
   });
 
   /* ============================================================
-     첫 페이지(overview) 미니 지도 — 01~03편만 우선 적용 (04~17편은 아직 없음)
-     해당 편 EVENT_MAPS 첫 패널의 지도 이미지를 16:9로 보여 주고, 탭하면 openMapModal()
-     pos = 16:9 크롭 시 object-position (지도 원본 비율에 맞춰 지명이 잘리지 않게 조정)
+     미니 지도 (01~03편) — Natural Earth 50m 크롭·경량 SVG 경로 + 핀·점선·지명
+     · overview: 첫 페이지 "이 시대의 무대" 카드 (탭 → 큰 지도)
+     · trans: 본문 인물·무대 전환 지점 카드 (탭 → 큰 지도, 해당 핀 포커스)
      ============================================================ */
-  var OVERVIEW_MINI_MAPS = {
-    r01: { img: 'assets/geo/r01-map.webp?v=20261225-2100', pos: '50% 95%', label: '01 · 원역사 사건 지도', alt: '고대 근동 지형도 — 메소포타미아(티그리스·유프라테스강)에서 아라랏산, 바빌론까지' },
-    r02: { img: 'assets/geo/r02-map.webp?v=20261225-1505', pos: '50% 50%', label: '02 · 족장 시대 사건 지도', alt: '고대 근동 지형도 — 갈대아 우르에서 하란, 가나안, 애굽 나일 삼각주까지' },
-    r03: { img: 'assets/geo/r03-map.webp', pos: '50% 50%', label: '03 · 출애굽과 시내산 사건 지도', alt: '이집트 동부•시나이반도•남부 가나안 지형도 — 나일 삼각주에서 시내산, 사해까지' }
-  };
-  function overviewMiniMapHtml(it) {
-    var m = it && OVERVIEW_MINI_MAPS[it.id];
+  var MINI_MAPS = {"bases":{"b_r01":{"land":"M69 263L46 280L45 284L51 296L36 297L23 309L7 313L5 319L2 318L-1 314L-9 314L-20 310L-21 307L-22 293L-15 287L-11 286L-5 287L-1 286L2 274L18 277L32 276L52 270L67 261L74 259ZM896 85L895 87L892 70L893 68L895 68L893 71ZM674 566L677 559L682 566ZM982 -29L982 566L769 566L765 562L761 548L757 548L738 557L733 552L716 543L714 539L718 537L722 539L724 537L723 534L719 532L714 532L715 535L710 538L709 541L710 552L706 556L699 557L696 560L689 561L672 556L668 558L669 566L-12 566L-15 560L-19 562L-18 566L-22 566L-22 496L-13 503L10 498L13 502L21 500L34 500L45 497L57 491L66 482L79 460L98 398L120 347L122 336L129 326L137 320L133 298L135 283L133 273L127 264L130 249L136 241L129 224L132 219L146 205L145 197L140 191L122 201L121 205L117 208L111 209L101 206L85 197L80 196L76 198L62 208L47 225L35 231L28 233L1 236L-4 239L-16 236L-22 231L-22 -29ZM735 -29L748 -18L757 -17L766 -13L771 -8L774 0L764 -3L754 -2L738 5L735 11L728 39L730 53L725 57L721 72L719 73L718 69L714 66L712 69L707 84L708 108L712 136L717 149L721 152L730 157L764 163L767 167L773 178L781 185L799 196L807 200L836 207L855 207L925 190L931 190L927 192L921 194L925 196L931 196L936 194L936 189L928 149L927 134L929 114L928 101L930 81L929 76L923 68L922 61L918 61L912 56L906 54L900 55L898 58L896 49L901 39L904 42L908 43L917 42L917 39L912 35L911 31L912 21L909 18L890 17L889 22L892 29L882 13L879 3L879 -7L885 -29L920 -29L925 -23L929 -22L944 -26L952 -24L950 -29Z","lakes":"M459 364L452 354L451 335L453 332L458 342L468 352L469 355L469 364L466 365ZM487 419L486 423L483 427L477 426L469 421L466 412L469 407L468 402L470 399L472 398L480 412ZM119 469L117 488L116 490L112 490L112 475L114 470L116 468L118 467ZM566 145L569 147L570 154L574 162L573 167L566 170L560 178L556 178L552 173L549 162L547 143L540 136L540 131L545 124L544 122L537 122L537 119L541 115L552 115L557 120L558 126L556 141L558 144ZM25 82L31 85L34 90L32 97L28 101L15 92L12 86L18 75L18 66L20 67L23 70ZM447 111L441 103L434 104L419 102L420 99L424 94L424 91L427 88L451 84L455 82L455 81L452 80L451 78L454 76L467 74L472 75L475 76L461 84L457 90L456 96L460 99L462 102L454 111ZM536 -14L536 -20L537 -20L547 -14L553 -12L563 -2L565 2L565 5L560 7L548 7L544 -6ZM652 523L647 524L629 520L617 521L616 517L612 515L612 514L614 512L619 511L628 516L638 519L647 517ZM116 498L115 501L112 501L110 496L113 495ZM121 414L119 417L117 413L118 408L121 409ZM474 386L473 391L469 392L467 392L465 389L461 386L461 384L465 379L469 384L472 384Z","rivers":"M251 249L237 244L230 237L229 235L234 225L234 222M260 84L262 81L259 69M112 490L115 472L118 467M120 408L119 417M251 249L267 246L280 248L298 253L307 258L310 264L315 270L326 279L326 280L331 283L336 295L338 297L342 304L356 318L357 325L359 326M227 195L229 200L236 207L238 210L238 215L234 222M299 107L316 110L316 113L323 120L321 122L322 124L325 125L326 129L326 136L334 139L358 141L366 144L387 144L395 146L397 155L396 159L398 161L402 162L413 168L417 173L420 182M557 491L560 495L586 502L602 512L620 509L640 509L644 507L646 508M359 326L367 328L368 326L371 325L381 326L396 322L403 325L409 333L416 334L417 331L420 332L418 337L420 338L420 343L426 349L428 356L433 355L436 356L435 362L437 367L442 372L449 376L452 374L460 378L462 378L476 382L482 386L486 392L493 394L497 400L503 411L503 429L509 451L512 456L513 467L516 473L526 482L538 484L549 490L557 491M260 84L251 87L246 90L242 97L242 99L253 105L264 107L270 111L274 111L276 113L276 117L277 119L280 120L281 121L281 124L269 136L267 144L263 146L262 150L257 151L246 158L237 160L235 162L225 162L223 165L220 170L220 179L226 186L227 195M379 6L374 15L358 19L332 19L322 22L321 24L325 30L325 34L322 40L320 41L289 34L286 36L259 43L248 48L245 54L251 60L258 65L259 69M572 429L576 432L578 441L580 443L580 459L583 461L585 467L587 483L590 488L597 496L599 501L597 509M112 490L111 495M119 417L118 434L119 442L117 456L118 467M131 371L124 380L121 389L120 408M646 508L651 516L656 520L660 529L662 532L672 535L676 537L679 542L684 544L687 549L688 556L693 560M420 182L426 189L426 193L428 195L435 198L438 201L437 201L443 203L443 205L439 208L438 211L441 215L449 218L455 223L459 230L463 244L461 254L461 256L459 260L459 270L473 295L471 298L482 325L486 339L490 344L502 347L510 351L511 354L510 363L506 374L510 387L511 387L516 396L522 401L531 406L537 408L540 413L546 414L549 420L553 423L572 429L582 422L587 422L589 424L611 432L613 438L612 447L617 451L622 459L631 464L631 468L635 474L641 483L644 492L644 507M120 389L121 403L118 431L118 469","borders":"M60 496L64 492L64 488L72 480L70 477M118 434L115 434L109 428L102 427L96 431L91 446L93 459L91 463L92 464L96 463L99 464L102 468L91 476L88 486L89 489L98 488L113 482M98 398L111 398L115 396L117 389L119 388L120 390M128 416L133 405L128 387L130 380M49 292L43 290L35 294L28 293L26 295L25 290L22 287L13 286L1 291L-5 289L-8 286M130 380L120 390M130 380L139 371L135 367L137 362L142 358L154 358L150 353L153 349L158 346L163 337L160 326L152 322L157 316L155 314L151 313L149 315L136 315M560 -29L553 -23L556 -15L562 -8L579 2L579 6L576 15L564 15L562 17L571 23L590 39L595 38L602 42L602 46L597 49L597 50L606 61L598 62L602 69L602 79M526 33L538 30L542 34L544 41L547 39L557 45L567 41L571 42L570 52L580 60L578 63L586 80M419 180L424 179L438 165L445 168L452 165L471 172L478 173L485 173L493 168L497 169L500 172L501 183L503 187L504 187L519 176L526 178M526 178L527 170L517 162L516 149L518 146L507 137L502 137L501 135L512 111L505 108L503 90L504 83L500 77L498 74L500 65L495 61L493 52L497 50L507 51L509 49L512 35L518 29L528 36M628 566L631 558L640 554L655 553L668 559M479 -29L479 -22L473 -12L479 6L477 9L492 15L505 14L517 23L527 34M133 246L144 250L146 244L153 241L154 232L159 229L166 228L161 216L164 202L167 197L179 199L185 205L201 206L235 191L246 194L260 203L286 204L315 196L346 180L357 180L371 182L382 181L406 174L412 169L417 173L419 180M113 482L111 495L113 500L99 537L99 551L95 566M118 434L119 442L117 456L118 467L115 472L113 482M120 419L119 421L118 434M58 490L83 566M526 178L531 197L537 203L539 215L541 219L545 219L547 221L552 240L561 242L571 251L588 251L593 253L592 255L582 259L580 262L579 270L586 278L587 285L587 289L577 294L566 306L565 318L558 318L556 327L560 338L554 351L557 353L569 370L575 370L575 376L580 377L581 380L587 390L584 398L586 405L597 406L606 411L630 430L638 430L641 433L648 447L662 466L655 486L655 507L670 507L670 534L676 537L679 542L684 544L687 549L688 556L693 560M982 136L973 146L968 158L966 160L944 167L931 167M419 180L419 183L394 208L378 213L372 220L370 237L375 251L375 261L369 280L368 308L358 326L356 329L345 331L260 383M128 416L133 417L140 427L147 429L154 435L174 438L260 383M120 419L128 416M277 448L283 442L281 437L272 439L270 430L273 429L260 383M170 566L203 559L211 541L225 533L180 481L269 455L277 448M481 566L407 503L336 460L331 458L277 448M559 -23L557 -19L559 -19L561 -22L559 -23M586 80L588 81L595 78L602 79M527 34L543 59L551 65L558 73L586 80M602 79L605 79L618 65L624 63L633 54L646 45L659 36L669 34L683 51L675 56L674 60L675 64L681 68L682 72L680 75L671 77L669 82L678 89L683 95L688 97L695 107L708 105"},"b_r02":{"land":"M235 154L207 175L205 181L213 195L193 196L183 207L178 211L159 216L156 223L152 223L150 219L148 217L138 218L125 212L118 197L117 189L122 191L131 184L136 182L143 184L149 182L151 176L152 168L172 171L188 170L213 162L232 152L240 150ZM987 544L982 532L987 521ZM987 -35L987 518L981 517L976 519L976 523L978 530L985 546L976 544L962 556L962 558L969 559L977 558L980 560L984 571L260 571L264 552L263 548L256 555L250 565L249 571L154 571L148 564L140 550L136 532L131 521L126 524L127 529L123 535L120 543L122 549L131 558L135 571L-27 571L-27 452L-13 441L-7 439L3 439L12 426L22 425L41 419L39 422L21 429L29 430L46 426L48 418L50 417L56 418L74 426L79 427L94 421L98 424L108 434L104 434L94 425L93 429L88 437L101 442L106 450L112 448L116 443L112 437L114 437L133 451L162 445L166 450L176 447L192 447L205 444L220 436L236 418L247 398L271 321L279 301L283 293L293 269L298 259L300 244L309 232L315 228L318 224L313 198L314 190L316 179L314 166L307 156L311 137L317 127L309 106L313 99L330 82L329 72L322 65L301 78L299 82L294 86L286 88L274 84L254 72L248 71L243 73L226 86L207 107L193 115L184 117L179 116L151 120L144 124L130 120L121 114L107 96L101 90L88 85L65 72L26 68L23 73L21 91L18 96L17 106L15 109L12 110L3 106L-5 110L-26 116L-27 116L-27 -35Z","lakes":"M718 279L709 266L707 244L708 240L710 239L716 251L729 264L730 268L730 279L726 280ZM751 347L751 352L747 357L740 356L730 350L727 345L727 339L727 335L729 332L729 326L731 323L733 321L743 339ZM297 409L295 433L293 435L288 435L287 433L287 424L288 416L290 410L293 407L295 407ZM850 7L854 10L854 19L860 29L859 35L849 39L842 49L838 48L833 43L829 28L826 6L818 -2L817 -10L821 -14L823 -18L822 -20L814 -21L814 -24L819 -29L833 -29L838 -23L840 -16L837 3L839 7ZM703 -35L712 -35L708 -33ZM956 476L954 477L950 477L928 472L913 473L911 468L907 466L907 464L909 462L915 461L926 467L939 470L946 468L950 468ZM293 444L292 449L288 449L286 442L289 441ZM299 341L296 345L294 339L296 334L298 333L299 334ZM736 306L734 312L730 314L727 313L725 310L720 306L720 304L724 298L729 304L734 304Z","rivers":"M460 136L449 133L443 130L434 122L433 119L440 108L439 104M288 435L292 413L295 407M298 333L296 345M460 136L479 133L496 135L518 141L530 148L533 155L539 162L553 174L553 176L559 179L562 183L565 193L568 196L573 205L586 217L590 222L591 230L593 232M431 70L432 76L442 85L444 89L444 94L439 104M54 510L50 499L51 493L57 487L59 480L58 464L59 460L68 448L73 444L77 443L82 438L91 422M539 -35L540 -32L547 -26L549 -23L547 -20L548 -18L552 -17L553 -12L553 -4L562 1L592 3L602 6L629 7L638 10L640 20L640 26L642 28L647 29L661 37L666 43L669 54M838 436L843 441L874 450L894 462L900 462L906 459L916 458L941 458L947 455L948 458M593 232L600 235L603 235L605 232L609 231L621 232L639 227L648 231L655 241L664 241L665 239L667 238L669 239L667 245L669 247L669 253L671 257L676 261L679 264L678 268L679 269L685 268L689 270L689 273L688 277L691 282L697 289L705 294L709 292L719 297L722 296L739 301L746 306L751 313L755 314L760 316L765 323L772 338L773 344L771 351L772 359L776 369L779 387L783 393L784 407L788 414L800 425L815 428L822 430L824 433L829 435L839 436M481 -35L488 -34L490 -32L490 -27L492 -24L496 -23L498 -21L497 -18L493 -13L483 -3L480 7L475 9L474 14L468 15L453 25L443 27L441 29L427 29L421 39L422 51L424 54L427 55L429 59L431 70M857 359L862 364L865 374L867 377L868 383L866 391L867 397L870 399L873 406L876 426L879 432L888 443L890 449L888 458M288 435L287 441M296 345L295 366L296 376L294 392L295 407M312 287L303 298L299 311L297 319L298 333M54 571L57 565L57 559L61 544L61 533L58 512M58 512L48 507L37 497L37 490L34 477L32 455L30 452L22 445L19 441L17 433L12 426M948 458L955 467L961 471L966 484L969 487L981 490L986 493L987 497M669 54L672 59L676 63L677 67L679 70L688 73L691 77L690 78L698 80L698 82L693 85L691 90L695 94L705 98L713 104L717 113L722 131L722 136L720 143L720 146L718 150L718 163L734 194L733 197L746 231L750 248L756 254L771 257L780 262L782 267L780 276L781 278L776 288L775 292L780 307L782 307L788 318L795 325L806 331L814 334L817 339L825 341L829 348L834 352L842 355L857 359L869 351L875 350L879 353L906 363L908 366L908 371L907 375L907 382L913 386L919 397L923 400L928 400L930 403L931 408L935 416L943 426L946 437L947 456M298 310L299 328L296 362L295 410","borders":"M223 442L229 437L229 433L239 422L236 418M295 366L291 365L285 359L275 357L268 362L262 381L264 397L262 402L264 403L268 402L272 403L276 408L267 413L262 417L258 430L260 433L270 432L287 425L289 425M271 321L287 322L292 319L294 310L296 309L298 311M308 344L313 330L308 307L311 299M210 190L208 190L203 188L192 193L184 192L181 194L180 187L176 183L166 183L151 188L143 186L139 183M311 299L298 311M311 299L321 288L316 283L319 277L325 272L340 271L335 268L335 266L339 260L345 257L352 246L347 232L338 228L343 220L341 217L336 216L334 219L318 219M668 51L673 50L691 33L700 36L708 33L732 42L740 43L749 43L759 37L764 38L769 41L769 55L772 60L774 60L791 47L798 47L800 49M800 49L800 44L802 39L790 29L790 20L788 13L790 10L777 -2L770 -2L770 -4L777 -21L779 -28L783 -33L782 -35M901 571L917 549L931 519L941 514L958 513L976 520M314 133L318 133L328 138L331 131L339 127L340 115L346 112L354 111L349 96L352 79L356 72L371 75L378 82L398 83L440 65L454 68L467 78L471 80L504 80L522 77L540 71L578 52L591 51L608 54L622 53L652 44L660 38L663 40L666 43L668 51M289 425L287 441L289 447L272 493L272 510L268 521L263 548M295 366L296 376L294 392L295 407L292 413L289 425M298 347L296 350L295 366M221 435L239 491L246 507L259 552M800 49L806 72L814 79L816 95L819 99L824 100L826 103L833 126L839 126L844 128L848 132L853 138L856 139L877 139L883 142L882 144L870 149L868 153L866 162L874 173L876 181L875 186L863 192L850 208L848 223L840 222L837 233L842 242L843 246L842 251L835 263L839 266L853 287L858 285L861 286L862 291L861 294L867 296L869 299L876 311L876 315L872 321L874 329L888 331L899 337L929 361L938 361L943 364L951 382L955 386L968 405L960 430L960 456L978 456L978 490L986 493L987 497M668 51L668 54L637 86L617 92L610 101L607 122L613 140L613 151L607 166L606 175L604 210L593 232L590 235L577 239L472 302M308 344L314 345L323 357L332 359L340 366L364 371L472 302M298 347L308 344M492 383L500 376L498 369L486 372L483 361L487 360L472 302M262 560L320 570L323 570L346 551L358 530L361 528L400 520L410 498L428 488L372 424L482 392L492 383M811 571L796 570L696 488L653 451L565 398L559 395L492 383"},"b_r03":{"land":"M1027 -78L1027 615L848 615L838 592L814 566L793 520L760 475L747 467L713 464L699 460L686 470L685 458L694 440L707 404L710 371L734 255L733 244L724 256L716 263L701 287L685 366L663 426L660 464L656 478L646 497L632 516L609 506L571 473L549 442L525 421L503 394L497 375L497 362L487 332L480 318L453 285L445 268L433 249L423 207L412 180L400 187L402 199L391 214L385 232L390 247L412 270L417 280L422 301L421 330L425 340L441 361L451 385L456 395L473 413L497 449L520 473L536 484L543 496L544 525L543 539L558 566L563 579L577 590L583 603L587 615L-67 615L-67 43L-53 48L-41 47L-25 42L-5 32L16 19L61 -14L77 -20L88 -19L100 -19L106 -28L112 -34L123 -50L147 -52L194 -67L188 -60L146 -44L164 -42L183 -47L204 -51L208 -58L211 -71L215 -73L230 -70L274 -50L285 -50L322 -63L332 -57L355 -32L347 -32L323 -54L320 -43L306 -24L324 -16L338 -13L350 7L364 3L374 -10L366 -24L370 -25L380 -19L408 6L417 11L428 10L451 3L457 4L487 -5L496 8L520 1L559 1L590 -7L627 -26L655 -54L671 -78Z","lakes":"M813 -78L809 -35L806 -30L793 -29L790 -33L790 -55L793 -78ZM806 -6L803 5L797 6L792 5L788 0L786 -6L787 -12L790 -15L796 -15Z","rivers":"M793 -29L798 -66L801 -78M225 152L214 126L218 111L232 97L237 80L234 58L234 42L236 32L245 18L260 1L272 -8L281 -9L293 -22L315 -61M793 -29L790 -15M244 615L200 577L186 555L189 538L187 495L186 482L178 467L170 455L169 446L172 434L179 420L182 406L182 392L185 377L190 360L203 337L223 308L233 286L232 271L235 254L241 236L242 209L238 176L238 163L235 157M235 157L232 154L211 146L200 138L195 129L184 121L184 103L175 73L173 55L175 51L172 42L172 30L170 20L166 11L158 3L146 -5L140 -14L140 -25L136 -34L123 -50M816 -333L820 -290L812 -206L810 -127L811 -100L810 -91","borders":"M636 -11L650 -24L650 -35L673 -61L673 -63L667 -70M735 -78L730 -73L719 -41L720 -36L724 -33L750 -36L773 -45L791 -54L796 -53M796 -53L790 -15L795 1L787 24L768 72L755 111L756 117L754 146L755 154L745 179L733 244M801 -78L796 -53M630 -29L668 84L674 107L691 146L724 256M730 275L871 300L879 298L933 253L963 202L970 196L1027 185"},"b_t_jacob":{"land":"M1126 -198L1126 734L-166 734L-166 590L-96 590L-17 570L74 523L144 453L176 410L240 292L282 174L321 10L349 -74L373 -129L383 -176L395 -198Z","lakes":"M542 359L528 501L520 514L488 514L481 505L481 449L487 400L501 364L520 347L533 343ZM521 572L516 592L513 600L500 603L485 600L477 588L472 572L474 557L480 551L495 551L511 561ZM557 -56L552 -43L539 -32L530 -43L524 -65L526 -85L535 -100L546 -103L554 -94L558 -77Z","rivers":"M488 514L502 422L513 379L533 343M546 -103L539 -32M488 515L480 551M539 -32L530 96L537 158L525 211L524 257L533 343M546 -198L545 -186L546 -103M546 -242L556 -135L536 75L530 271L533 337L530 361","borders":"M97 560L131 527L131 500L190 436L189 430L174 413M530 96L508 94L481 74L476 58L467 52L448 50L411 41L369 70L351 119L347 141L333 188L338 217L344 285L340 303L332 313L334 320L342 323L365 315L389 323L413 339L415 349L398 355L359 379L331 407L324 432L305 487L308 498L317 504L381 498L439 476L483 453L497 454M383 -176L421 -179L450 -174L484 -172L511 -190L513 -198M609 -38L624 -71L627 -93L642 -120L632 -138L628 -176L621 -185L619 -195L620 -198M497 454L488 515L480 551L493 589L474 647L453 695L439 734M530 96L537 158L525 211L524 257L533 343L513 379L502 422L497 454M550 -17L537 -1L530 96M81 515L157 734M609 -38L644 -29L665 -11L699 42L752 57L774 72L803 99L838 109L951 127L1126 13M550 -17L591 -35L609 -38M1126 590L997 450L1126 412"},"b_t_joseph":{"land":"M1066 -126L1066 662L447 662L433 602L416 560L396 571L399 590L382 614L372 643L378 662L-106 662L-106 243L-81 243L-72 229L-62 219L-55 208L-44 194L-7 190L68 167L59 178L-9 204L20 207L50 198L84 193L90 182L95 161L101 158L125 162L195 194L212 194L272 173L288 183L324 223L312 222L273 188L269 205L247 235L275 248L297 253L310 269L317 284L339 278L355 258L347 246L341 235L349 234L364 244L409 282L423 290L441 289L477 278L487 280L535 266L541 276L549 286L588 275L649 275L699 263L757 232L801 187L822 160L863 85L890 10L915 -95L925 -126Z","lakes":"M1055 128L1047 218L1042 226L1021 227L1017 221L1016 185L1021 154L1029 131L1042 120L1050 117ZM1042 264L1037 281L1029 283L1020 281L1014 274L1011 263L1012 254L1016 250L1026 250L1036 257Z","rivers":"M1021 227L1030 168L1037 141L1050 117M1054 -126L1053 -122M118 516L100 474L107 451L128 429L137 400L132 365L131 340L136 324L149 303L173 276L192 261L206 260L226 239L262 177M1021 227L1016 250M1053 -122L1048 -40L1052 -1L1045 33L1044 63L1050 117M139 662L143 649L145 606L138 553L138 534L134 524M134 524L129 519L118 516L95 506L78 493L70 478L62 471L53 466L54 459L52 438L38 390L35 362L38 354L33 340L34 321L30 305L23 291L11 278L-8 265L-17 251L-18 234L-25 219L-44 194M1058 -256L1065 -187L1052 -54L1048 71L1050 114L1048 129","borders":"M771 256L793 235L794 217L831 177L830 173L821 162M1048 -40L1034 -42L1017 -54L1013 -65L1008 -68L972 -75L945 -56L933 -26L931 -12L922 19L925 37L929 80L927 92L921 98L923 103L928 105L943 99L958 105L973 115L974 121L964 125L939 140L921 158L904 209L906 216L912 220L953 217L990 203L1018 188L1027 189M1027 189L1016 250L1024 275L1012 312L981 388L968 425L961 450L963 459L959 505L961 519L946 559L926 662M1048 -40L1052 -1L1045 33L1044 63L1050 117L1037 141L1030 168L1027 189M1061 -112L1053 -102L1048 -40M761 227L823 407L832 444L859 506L875 558L905 662M1061 -112L1066 -115"}},"overview":{"r01":{"base":"b_r01","pins":[{"no":1,"x":628,"y":507,"label":"에덴","side":"l","hi":false},{"no":2,"x":505,"y":33,"label":"아라랏산","side":"r","hi":false},{"no":3,"x":511,"y":427,"label":"시날 평지","side":"l","hi":false}],"minor":[],"route":"M628 507L511 427L505 33","labels":[{"x":341,"y":355,"text":"메소포타미아","kind":"region"},{"x":319,"y":197,"text":"유프라테스강","kind":"river"},{"x":501,"y":301,"text":"티그리스강","kind":"river"}]},"r02":{"base":"b_r02","pins":[{"no":1,"x":873,"y":458,"label":"우르","side":"l","hi":false},{"no":2,"x":486,"y":68,"label":"하란","side":"r","hi":false},{"no":3,"x":280,"y":378,"label":"가나안 · 세겜","side":"l","hi":false},{"no":9,"x":87,"y":472,"label":"애굽","side":"r","hi":false}],"minor":[{"x":278,"y":406},{"x":270,"y":422},{"x":253,"y":440},{"x":277,"y":396},{"x":299,"y":381}],"route":"M873 458L486 68L280 378L270 422L253 440L87 472","labels":[{"x":67,"y":267,"text":"지중해","kind":"sea"},{"x":670,"y":221,"text":"메소포타미아","kind":"region"}]},"r03":{"base":"b_r03","pins":[{"no":1,"x":310,"y":52,"label":"고센","side":"r","hi":false},{"no":2,"x":419,"y":183,"label":"홍해","side":"l","hi":false},{"no":3,"x":600,"y":399,"label":"시내산","side":"r","hi":false}],"minor":[],"route":"M310 52L419 183L600 399","labels":[{"x":530,"y":245,"text":"시내 반도","kind":"region"},{"x":663,"y":480,"text":"홍해","kind":"sea"},{"x":197,"y":37,"text":"나일 삼각주","kind":"river"}]}},"trans":{"r01":[{"base":"b_r01","pins":[{"no":1,"x":628,"y":507,"label":"에덴","side":"l","hi":false},{"no":2,"x":505,"y":33,"label":"아라랏산","side":"r","hi":true},{"no":3,"x":511,"y":427,"label":"시날 평지","side":"l","hi":false}],"minor":[],"route":"M628 507L511 427L505 33","labels":[{"x":341,"y":355,"text":"메소포타미아","kind":"region"},{"x":319,"y":197,"text":"유프라테스강","kind":"river"},{"x":501,"y":301,"text":"티그리스강","kind":"river"}],"id":"t_flood","section":"s_flood","afterParagraph":-1,"pin":1,"kicker":"무대 전환 · 홍수 이후","title":"방주가 머문 곳 · 아라랏산"}],"r02":[{"base":"b_t_jacob","pins":[{"no":7,"x":420,"y":279,"label":"벧엘","side":"l","hi":true},{"no":8,"x":553,"y":189,"label":"얍복","side":"r","hi":false}],"minor":[{"x":440,"y":168},{"x":425,"y":338},{"x":380,"y":434}],"route":"M420 279L487 243L553 189","labels":[{"x":241,"y":478,"text":"가나안","kind":"region"},{"x":530,"y":427,"text":"사해","kind":"sea"}],"id":"t_jacob","section":"s_jacob","afterParagraph":0,"pin":6,"kicker":"인물 전환 · 야곱","title":"야곱의 무대 · 벧엘에서 얍복으로"},{"base":"b_t_joseph","pins":[{"no":6,"x":887,"y":245,"label":"브엘세바","side":"l","hi":false},{"no":9,"x":243,"y":369,"label":"애굽","side":"r","hi":true}],"minor":[],"route":"M887 245L550 307L243 369","labels":[{"x":783,"y":129,"text":"가나안","kind":"region"},{"x":122,"y":307,"text":"나일 삼각주","kind":"river"}],"id":"t_joseph","section":"s_joseph","afterParagraph":0,"pin":8,"kicker":"무대 전환 · 애굽","title":"요셉의 무대 · 가나안에서 애굽으로"}],"r03":[{"base":"b_r03","pins":[{"no":1,"x":310,"y":52,"label":"고센","side":"r","hi":false},{"no":2,"x":419,"y":183,"label":"홍해","side":"l","hi":false},{"no":3,"x":600,"y":399,"label":"시내산","side":"r","hi":true}],"minor":[],"route":"M310 52L419 183L600 399","labels":[{"x":530,"y":245,"text":"시내 반도","kind":"region"},{"x":663,"y":480,"text":"홍해","kind":"sea"}],"id":"t_sinai","section":"s_sinai","afterParagraph":-1,"pin":2,"kicker":"무대 전환 · 시내산","title":"시내 광야 · 시내산 언약"}]}};
+  function miniMapSvgHtml(m) {
     if (!m) return '';
-    return '<button type="button" class="ov-mini-map" data-mini-map aria-label="' + esc(m.label) + ' 크게 보기">' +
-      '<span class="ovmm-frame"><img src="' + esc(m.img) + '" alt="' + esc(m.alt) + '" style="object-position:' + m.pos + '" draggable="false"></span>' +
+    var b = MINI_MAPS.bases[m.base] || {};
+    var s = '<svg class="mmv" viewBox="' + (m.vb || '0 0 960 540') + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">';
+    s += '<rect class="mmv-sea" x="-40" y="-40" width="1040" height="620"/>';
+    if (b.land) s += '<path class="mmv-land" d="' + b.land + '"/>';
+    if (b.lakes) s += '<path class="mmv-lake" d="' + b.lakes + '"/>';
+    if (b.rivers) s += '<path class="mmv-river" d="' + b.rivers + '"/>';
+    if (b.borders) s += '<path class="mmv-border" d="' + b.borders + '"/>';
+    if (m.route) s += '<path class="mmv-route-halo" d="' + m.route + '"/><path class="mmv-route" d="' + m.route + '"/>';
+    (m.minor || []).forEach(function (p) { s += '<circle class="mmv-minor" cx="' + p.x + '" cy="' + p.y + '" r="5.5"/>'; });
+    (m.labels || []).forEach(function (l) {
+      var cls = l.kind === 'region' ? 'mmv-geo mmv-region' : 'mmv-geo';
+      s += '<text class="' + cls + '" x="' + l.x + '" y="' + l.y + '" text-anchor="middle">' + esc(l.text) + '</text>';
+    });
+    (m.pins || []).forEach(function (p) {
+      var tx = p.x, ty = p.y, anchor = 'start';
+      if (p.side === 'l') { tx = p.x - 31; anchor = 'end'; ty = p.y + 9; }
+      else if (p.side === 'r') { tx = p.x + 31; anchor = 'start'; ty = p.y + 9; }
+      else if (p.side === 't') { ty = p.y - 34; anchor = 'middle'; }
+      else if (p.side === 'b') { ty = p.y + 50; anchor = 'middle'; }
+      s += '<g class="mmv-pin' + (p.hi ? ' hi' : '') + '">' +
+        (p.hi ? '<circle class="mmv-pin-halo" cx="' + p.x + '" cy="' + p.y + '" r="35"/>' : '') +
+        '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (p.hi ? 24 : 21) + '"/>' +
+        '<text class="mmv-pino" x="' + p.x + '" y="' + p.y + '" dy="0.36em">' + p.no + '</text></g>' +
+        '<text class="mmv-flab" x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '">' + esc(p.label) + '</text>';
+    });
+    return s + '</svg>';
+  }
+  function overviewMiniMapHtml(it) {
+    var m = it && MINI_MAPS.overview[it.id];
+    if (!m) return '';
+    var label = (it.no ? pad2(it.no) + ' · ' : '') + it.title + ' 사건 지도';
+    return '<button type="button" class="ov-mini-map" data-mini-map aria-label="' + esc(label) + ' 크게 보기">' +
+      '<span class="ovmm-frame">' + miniMapSvgHtml(m) + '</span>' +
       '<span class="ovmm-cap"><span>이 시대의 무대 · 눌러서 크게 보기</span><span class="chev" aria-hidden="true">›</span></span>' +
       '</button>';
   }
+  function transitionMapHtml(tr) {
+    return '<button type="button" class="tr-map" data-tr-map="' + tr.pin + '" aria-label="' + esc(tr.title) + ' 지도 크게 보기">' +
+      '<span class="trm-head"><span class="trm-kicker">' + esc(tr.kicker) + '</span></span>' +
+      '<span class="trm-frame">' + miniMapSvgHtml(tr) + '</span>' +
+      '<span class="trm-cap"><span class="trm-title">' + esc(tr.title) + '</span><span class="trm-more">지도에서 보기 <span class="chev" aria-hidden="true">›</span></span></span>' +
+      '</button>';
+  }
+
+  /* 큰 지도 지명 (01~03편 · 시대 지명 / 현대 지도) */
+  var MAP_LABELS = {
+    ancient: [
+      { lat: 34.2, lng: 41.0, text: '메소포타미아', kind: 'region', minZoom: 4.25, maxZoom: 8.5 },
+      { lat: 31.35, lng: 34.85, text: '가나안', kind: 'region', minZoom: 5.5, maxZoom: 10 },
+      { lat: 29.4, lng: 30.6, text: '애굽', kind: 'region', minZoom: 4.25, maxZoom: 9 },
+      { lat: 29.35, lng: 32.55, text: '시내 반도', kind: 'region', minZoom: 5.5, maxZoom: 9.5 },
+      { lat: 36.3, lng: 39.0, text: '유프라테스강', kind: 'river', minZoom: 4.5, maxZoom: 9 },
+      { lat: 35.55, lng: 43.3, text: '티그리스강', kind: 'river', minZoom: 4.5, maxZoom: 9.5 },
+      { lat: 35.4, lng: 31.5, text: '지중해', kind: 'sea', minZoom: 4.25, maxZoom: 9.5 },
+      { lat: 25.4, lng: 35.6, text: '홍해', kind: 'sea', minZoom: 4.25, maxZoom: 6.4 },
+      { lat: 28.3, lng: 33.8, text: '홍해', kind: 'sea', minZoom: 6.5, maxZoom: 9.5 },
+      { lat: 31.42, lng: 35.42, text: '사해', kind: 'sea', minZoom: 6.5, maxZoom: 11 },
+      { lat: 32.55, lng: 35.62, text: '요단강', kind: 'river', minZoom: 7.5, maxZoom: 11 },
+      { lat: 30.95, lng: 30.62, text: '나일 삼각주', kind: 'river', minZoom: 5.5, maxZoom: 9 },
+      { lat: 28.75, lng: 34.85, text: '아카바만', kind: 'sea', minZoom: 7.0, maxZoom: 11 },
+      { lat: 42.3, lng: 50.3, text: '카스피해', kind: 'sea', minZoom: 4.25, maxZoom: 8 }
+    ],
+    modern: [
+      { lat: 38.9, lng: 43.5, text: '튀르키예', kind: 'region', minZoom: 4.25, maxZoom: 9 },
+      { lat: 35.0, lng: 38.4, text: '시리아', kind: 'region', minZoom: 4.4, maxZoom: 9 },
+      { lat: 35.2, lng: 46.2, text: '이라크', kind: 'region', minZoom: 4.4, maxZoom: 9 },
+      { lat: 32.5, lng: 53.5, text: '이란', kind: 'region', minZoom: 4.25, maxZoom: 9 },
+      { lat: 31.35, lng: 34.9, text: '이스라엘', kind: 'region', minZoom: 6.5, maxZoom: 11 },
+      { lat: 30.6, lng: 36.8, text: '요르단', kind: 'region', minZoom: 5.5, maxZoom: 10 },
+      { lat: 27.0, lng: 29.5, text: '이집트', kind: 'region', minZoom: 4.25, maxZoom: 5.9 },
+      { lat: 29.5, lng: 31.0, text: '이집트', kind: 'region', minZoom: 6.0, maxZoom: 9 },
+      { lat: 9.0, lng: 29.5, text: '남수단', kind: 'region', minZoom: 4.25, maxZoom: 6.5 },
+      { lat: 24.5, lng: 44.5, text: '사우디아라비아', kind: 'region', minZoom: 4.25, maxZoom: 8.5 },
+      { lat: 34.1, lng: 35.9, text: '레바논', kind: 'region', minZoom: 7.75, maxZoom: 11 },
+      { lat: 35.0, lng: 33.2, text: '키프로스', kind: 'region', minZoom: 5.75, maxZoom: 9 },
+      { lat: 39.3, lng: 22.3, text: '그리스', kind: 'region', minZoom: 4.25, maxZoom: 9 },
+      { lat: 27.0, lng: 17.5, text: '리비아', kind: 'region', minZoom: 4.25, maxZoom: 8.5 },
+      { lat: 15.5, lng: 30.2, text: '수단', kind: 'region', minZoom: 4.25, maxZoom: 8 },
+      { lat: 35.4, lng: 31.5, text: '지중해', kind: 'sea', minZoom: 4.25, maxZoom: 9.5 },
+      { lat: 24.6, lng: 35.5, text: '홍해', kind: 'sea', minZoom: 4.25, maxZoom: 6.4 },
+      { lat: 28.3, lng: 33.8, text: '홍해', kind: 'sea', minZoom: 6.5, maxZoom: 9.5 },
+      { lat: 28.75, lng: 34.85, text: '아카바만', kind: 'sea', minZoom: 6.75, maxZoom: 11 },
+      { lat: 31.42, lng: 35.42, text: '사해', kind: 'sea', minZoom: 6.5, maxZoom: 11 },
+      { lat: 27.0, lng: 51.0, text: '페르시아만', kind: 'sea', minZoom: 4.75, maxZoom: 8.5 },
+      { lat: 42.0, lng: 50.5, text: '카스피해', kind: 'sea', minZoom: 4.25, maxZoom: 8.5 },
+      { lat: 43.0, lng: 34.5, text: '흑해', kind: 'sea', minZoom: 4.25, maxZoom: 8.5 }
+    ]
+  };
 
   function currentEventMap() {
     var mm = state.mapModal;
     return (mm && mm.mapId && EVENT_MAPS[mm.mapId]) || null;
   }
 
-  function openMapModal() {
+  function openMapModal(opts) {
     if (!state.authed || !state.current || $('viewer').hidden) return;
     hideHlUi();
     closeRefModal();
     var mm = state.mapModal;
     var it = state.current;
     var ev = EVENT_MAPS[it.id];
+    var fp = (opts && typeof opts.pin === 'number' && opts.pin >= 0) ? opts.pin : -1;
     mm.open = true;
     mm.rid = it.id;
     mm.mapId = it.id;
-    mm.sel = 0;
+    mm.sel = fp >= 0 ? fp : 0;
+    mm.focusPin = fp;
     mm.builtSig = '';
     $('map-modal').hidden = false;
     document.documentElement.style.overflow = 'hidden';
@@ -3478,7 +3630,13 @@
         $('mm-flow').textContent = em.flow || '';
         mmLiveBuild(em);
       }
-      mmSelect(mm.sel || 0, true);
+      if (mm.focusPin >= 0) {
+        var fpi = mm.focusPin;
+        mm.focusPin = -1;
+        mmSelect(fpi, false, true);
+      } else {
+        mmSelect(mm.focusPin >= 0 ? mm.focusPin : (mm.sel || 0), true);
+      }
       return;
     }
     if (mmLive.map) mmLiveClear();
@@ -3520,7 +3678,7 @@
     mmSelect(mm.sel || 0, true);
   }
 
-  function mmSelect(idx, fromOpen) {
+  function mmSelect(idx, fromOpen, focusPin) {
     var em = currentEventMap();
     if (!em) return;
     var pins = em.pins;
@@ -3546,7 +3704,8 @@
     mmLayoutPad();
     if (isLiveMap()) {
       mmLiveSyncActive();
-      mmLiveGoTo(idx, !!fromOpen);
+      if (focusPin) mmLiveFocus(idx);
+      else mmLiveGoTo(idx, !!fromOpen);
       return;
     }
     if (fromOpen) {
@@ -3563,7 +3722,7 @@
      · pinch zoom / drag, 핀 위 말풍선 사진 마커, 사건 순서 오렌지 점선 + 방향 화살표
      · 탭/칩 → flyTo·panTo + 하단 카드 동기화. 04~17편은 기존 정적 지도 유지.
      ============================================================ */
-  var mmLive = { map: null, layer: null, cluster: null, route: null, routeHalo: null, markers: [], arrows: [] };
+  var mmLive = { map: null, layer: null, cluster: null, route: null, routeHalo: null, markers: [], arrows: [], baseGroup: null, baseLoading: false, labelGroup: null, labelSets: null, labelMode: 'ancient' };
 
   function isLiveMap() {
     var em = currentEventMap();
@@ -3595,20 +3754,24 @@
     var map = mmLive.map;
     if (!map) {
       map = L.map('mm-live-map', {
-        zoomSnap: 0.25, zoomDelta: 0.5, minZoom: 3, maxZoom: 16,
-        zoomControl: true, attributionControl: true, inertia: true
+        zoomSnap: 0.25, zoomDelta: 0.5, minZoom: 4, maxZoom: 16,
+        zoomControl: true, attributionControl: true, inertia: true,
+        maxBounds: [[2, -6], [62, 91]], maxBoundsViscosity: 0.8
       });
       map.attributionControl.setPrefix(false);
-      // 저채도 지형 타일 — 바다·지형·나라 라벨이 잔잔하게 보이는 Esri World Topo Map (키 없이 공개)
-      L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19, maxNativeZoom: 18, detectRetina: true,
-        attribution: '&copy; <a href="https://www.esri.com/en-us/arcgis/products/arcgis-online/basemaps" target="_blank" rel="noopener">Esri</a> &mdash; Esri, USGS, DeLorme, NAVTEQ, TomTom'
-      }).addTo(map);
-      map.on('zoomend moveend', function () { mmLiveSyncArrows(); mmLiveSyncActive(); });
+      map.attributionControl.addAttribution('지도 데이터 · <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (Public Domain)');
+      // 모노톤 베이스: 타일 없이 경량 GeoJSON(육지·호수·국경·강)을 직접 그린다 (연/다크 색은 CSS 변수)
+      var pBase = map.createPane('mmlBase'); pBase.style.zIndex = 210;
+      var pLine = map.createPane('mmlLine'); pLine.style.zIndex = 230;
+      var pLabel = map.createPane('mmlLabel'); pLabel.style.zIndex = 460; pLabel.style.pointerEvents = 'none';
+      map.on('zoomend moveend', function () { mmLiveSyncArrows(); mmLiveSyncActive(); mmLiveSyncLabels(); });
       mmLive.map = map;
+      mmLiveEnsureBase(map);
+      mmLiveBuildLabels(map);
     }
     mmLiveClear();
     map.invalidateSize();
+    mmLiveSetLabelMode(mmLive.labelMode);
     var pins = em.pins;
 
     // 경로 — 사건 순서대로 오렌지 점선 (흰 halo 위에)
@@ -3654,6 +3817,8 @@
     }
     mmLiveSyncArrows();
     mmLiveSyncActive();
+    mmLiveSyncLabels();
+    setTimeout(function () { if (mmLive.map === map) { mmLiveSyncArrows(); mmLiveSyncLabels(); } }, 80);
   }
 
   function mmLiveSyncActive() {
@@ -3680,6 +3845,152 @@
     });
   }
 
+  /* ---- 모노톤 베이스 GeoJSON 로드·그리기 (01~03편 전용, 타일·API키 없음) ---- */
+  var MM_GEO_URL = 'assets/geo/ne-middle-east.geojson';
+  var mmGeoPromise = null;
+  function loadGeoBase() {
+    if (mmGeoPromise) return mmGeoPromise;
+    mmGeoPromise = fetch(MM_GEO_URL).then(function (r) {
+      if (!r.ok) throw new Error('geo ' + r.status);
+      return r.json();
+    }).catch(function (e) { mmGeoPromise = null; throw e; });
+    return mmGeoPromise;
+  }
+  function mmLiveEnsureBase(map) {
+    if (mmLive.baseGroup || mmLive.baseLoading) return;
+    mmLive.baseLoading = true;
+    loadGeoBase().then(function (geo) {
+      mmLive.baseLoading = false;
+      if (!mmLive.map || mmLive.map !== map) return;
+      if (mmLive.baseGroup) { try { map.removeLayer(mmLive.baseGroup); } catch (e) {} }
+      var fills = L.geoJSON(geo, {
+        pane: 'mmlBase', interactive: false,
+        filter: function (f) { return f.properties && (f.properties.t === 'land' || f.properties.t === 'lake'); },
+        style: function (f) {
+          return f.properties.t === 'lake'
+            ? { className: 'mml-lake', fillOpacity: 1, weight: 0 }
+            : { className: 'mml-land', fillOpacity: 1, weight: 0 };
+        }
+      });
+      var lines = L.geoJSON(geo, {
+        pane: 'mmlLine', interactive: false,
+        filter: function (f) { return f.properties && (f.properties.t === 'river' || f.properties.t === 'border'); },
+        style: function (f) {
+          return f.properties.t === 'river'
+            ? { className: 'mml-river', weight: 1.3, opacity: 1 }
+            : { className: 'mml-border', weight: 0.8, opacity: 1 };
+        }
+      });
+      var g = L.layerGroup([fills, lines]);
+      g.addTo(map);
+      mmLive.baseGroup = g;
+      if (mmLive.baseGroup && g.bringToBack) { try { g.bringToBack(); } catch (e) {} }
+    }).catch(function () { mmLive.baseLoading = false; });
+  }
+
+  /* ---- 시대 지명 / 현대 지도 라벨 (줌 범위 + 겹침 회피) ---- */
+  function mmLiveBuildLabels(map) {
+    if (mmLive.labelGroup || !window.L) return;
+    var group = L.layerGroup().addTo(map);
+    var sets = { ancient: [], modern: [] };
+    ['ancient', 'modern'].forEach(function (mode) {
+      (MAP_LABELS[mode] || []).forEach(function (l) {
+        var cls = 'mml-lbl' + (l.kind === 'region' ? ' mml-region' : l.kind === 'sea' ? ' mml-sea' : l.kind === 'river' ? ' mml-river' : '');
+        var marker = L.marker([l.lat, l.lng], {
+          pane: 'mmlLabel', interactive: false, keyboard: false,
+          icon: L.divIcon({ className: 'mml-label-icon', html: '<span class="' + cls + '">' + esc(l.text) + '</span>', iconSize: [0, 0], iconAnchor: [0, 0] })
+        }).addTo(group);
+        sets[mode].push({ marker: marker, minZoom: l.minZoom || 0, maxZoom: l.maxZoom || 14 });
+      });
+    });
+    mmLive.labelGroup = group;
+    mmLive.labelSets = sets;
+  }
+
+  function mmLiveSetLabelMode(mode) {
+    mmLive.labelMode = mode === 'modern' ? 'modern' : 'ancient';
+    qsa('#mm-mode button').forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-mm-mode') === mmLive.labelMode ? 'true' : 'false');
+    });
+    mmLiveSyncLabels();
+  }
+
+  function mmLblHit(a, b) {
+    return !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+  }
+
+  function mmLiveSyncLabels() {
+    var map = mmLive.map;
+    if (!map || !mmLive.labelSets) return;
+    var mode = mmLive.labelMode || 'ancient';
+    var sets = mmLive.labelSets;
+    var z = map.getZoom();
+    var size = map.getSize();
+    var containerRect = map.getContainer().getBoundingClientRect();
+    var card = $('mm-card'), chips = $('mm-chips');
+    var bottomLimit = size.y - ((card ? card.offsetHeight : 0) + (chips ? chips.offsetHeight : 0)) + 2;
+    var topLimit = 82;
+    // 핀 말풍선·클러스터는 장애물로 둔다
+    var blocked = [];
+    qsa('#mm-live-map .mm-balloon-icon, #mm-live-map .mm-cluster-icon').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      blocked.push({ x1: r.left - containerRect.left + 2, y1: r.top - containerRect.top + 2, x2: r.right - containerRect.left - 2, y2: r.bottom - containerRect.top - 2 });
+    });
+    // 반대 모드 라벨은 숨김, 활성 모드 라벨은 표시 상태로 되돌림
+    Object.keys(sets).forEach(function (k) {
+      sets[k].forEach(function (it) {
+        var el = it.marker.getElement && it.marker.getElement();
+        if (el) el.style.display = k === mode ? '' : 'none';
+      });
+    });
+    var placed = [];
+    (sets[mode] || []).forEach(function (it) {
+      var el = it.marker.getElement && it.marker.getElement();
+      if (!el) return;
+      var span = el.firstChild;
+      if (!span) return;
+      var ok = z >= it.minZoom && z <= it.maxZoom;
+      if (ok) {
+        var pt = map.latLngToContainerPoint(it.marker.getLatLng());
+        span.style.display = 'block';
+        var w = span.offsetWidth || 0, h = span.offsetHeight || 14;
+        var rect = { x1: pt.x - w / 2, y1: pt.y - h / 2, x2: pt.x + w / 2, y2: pt.y + h / 2 };
+        if (rect.x1 < 6 || rect.x2 > size.x - 6 || rect.y1 < topLimit || rect.y2 > bottomLimit) ok = false;
+        if (ok) {
+          for (var i = 0; i < blocked.length; i++) { if (mmLblHit(rect, blocked[i])) { ok = false; break; } }
+        }
+        if (ok) {
+          for (var j = 0; j < placed.length; j++) { if (mmLblHit(rect, placed[j])) { ok = false; break; } }
+        }
+        if (ok) placed.push(rect);
+      }
+      span.style.display = ok ? 'block' : 'none';
+    });
+  }
+
+  /* 전환 카드에서 연 경우: 그 핀에 포커스된 줌으로 바로 연다 */
+  function mmLiveFocus(idx) {
+    var em = currentEventMap();
+    var map = mmLive.map;
+    if (!em || !map) return;
+    var p = em.pins[idx];
+    if (!p || p.lat == null) return;
+    var size = map.getSize();
+    if (!size || !size.x) { map.invalidateSize(); size = map.getSize(); }
+    var ov = ($('mm-card').offsetHeight || 0) + ($('mm-chips').offsetHeight || 0);
+    var topPad = 86;
+    var visH = Math.max(160, size.y - ov - topPad);
+    var shiftY = (size.y / 2) - (topPad + visH / 2);
+    var zoom = Math.min(15, Math.max(map.getMinZoom(), p.zoom || 8));
+    var pt = map.project([p.lat, p.lng], zoom);
+    pt.y += shiftY;
+    map.setView(map.unproject(pt, zoom), zoom, { animate: false });
+    mmLiveSyncArrows();
+    mmLiveSyncActive();
+    mmLiveSyncLabels();
+  }
+
   function mmLiveGoTo(idx, initial) {
     var em = currentEventMap();
     var map = mmLive.map;
@@ -3690,16 +4001,17 @@
       var b = L.latLngBounds(em.pins.map(function (q) { return [q.lat, q.lng]; }));
       var ov = ($('mm-card').offsetHeight || 0) + ($('mm-chips').offsetHeight || 0) + 12;
       map.invalidateSize();
-      map.fitBounds(b, { paddingTopLeft: L.point(42, 126), paddingBottomRight: L.point(42, ov + 26), maxZoom: 9.25, animate: false });
+      map.fitBounds(b, { paddingTopLeft: L.point(42, 162), paddingBottomRight: L.point(42, ov + 12), maxZoom: 9.25, animate: false });
       mmLiveSyncArrows();
       mmLiveSyncActive();
       return;
     }
-    // 카드에 가리지 않는 지도 영역(카드 위)의 가운데로 핀이 오게 목표 중심을 살짝 남쪽으로 보정
+    // 카드·상단 토글에 가리지 않는 지도 영역의 가운데로 핀이 오게 목표 중심을 살짝 보정
     var size = map.getSize();
     var ov = ($('mm-card').offsetHeight || 0) + ($('mm-chips').offsetHeight || 0);
-    var visH = Math.max(180, size.y - ov);
-    var shiftY = (size.y / 2) - (visH / 2);
+    var topPad = 86;
+    var visH = Math.max(160, size.y - ov - topPad);
+    var shiftY = (size.y / 2) - (topPad + visH / 2);
     function shifted(zoom) {
       var pt = map.project([p.lat, p.lng], zoom);
       pt.y += shiftY;
@@ -4611,6 +4923,11 @@
       '<div class="sec-badges"><span class="pill gold">' + esc(s.scripture) + '</span>' + (s.badge ? '<span class="sec-badge">' + esc(s.badge) + '</span>' : '') + '</div>' +
       '</div></div>';
     if (s.keyLine) h += '<div class="keyline"><span class="kl-mark">핵심</span><span data-tts data-raw="' + richAttr(s.keyLine) + '">' + fmt(s.keyLine) + '</span></div>';
+    // 전환 미니 지도 — 인물·무대가 바뀌는 지점(섹션 시작)에만 (01~03편). SEG_SELECTOR 밖의 button 이라 오디오 문장 수에 영향 없음
+    var trMaps = (MINI_MAPS.trans && MINI_MAPS.trans[it.id]) || [];
+    trMaps.forEach(function (tr) {
+      if (tr.section === s.id && (tr.afterParagraph == null || Number(tr.afterParagraph) < 0)) h += transitionMapHtml(tr);
+    });
     var paras = s.paragraphs || [];
     var imgs = s.images || [];
     var tbls = s.tables || [];
@@ -4631,6 +4948,9 @@
       });
       trees.forEach(function (tn) {
         if ((tn.afterParagraph == null ? 0 : Number(tn.afterParagraph)) === i) h += nativeTreeHtml(tn);
+      });
+      trMaps.forEach(function (tr) {
+        if (tr.section === s.id && tr.afterParagraph != null && Number(tr.afterParagraph) === i) h += transitionMapHtml(tr);
       });
     }
     tbls.forEach(function (tb) {
@@ -6582,7 +6902,11 @@
     $('memo-save').addEventListener('click', saveMemo);
 
     // 지도 팝업 — 01 원역사 사건 지도
-    $('v-map-btn').addEventListener('click', openMapModal);
+    $('v-map-btn').addEventListener('click', function () { openMapModal(); });
+    $('mm-mode').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-mm-mode]') : null;
+      if (b) mmLiveSetLabelMode(b.getAttribute('data-mm-mode'));
+    });
     $('mm-close').addEventListener('click', closeMapModal);
     $('mm-back').addEventListener('click', closeMapModal);
     $('mm-panels').addEventListener('click', function (e) {
@@ -6650,6 +6974,8 @@
 
     // 본문 클릭 (형광펜 메모 / 다음 카드 피크 / 도식 확대 / 문장 탭 점프)
     $('v-content').addEventListener('click', function (e) {
+      var trBtn = e.target.closest ? e.target.closest('.tr-map[data-tr-map]') : null;
+      if (trBtn) { e.preventDefault(); openMapModal({ pin: Number(trBtn.getAttribute('data-tr-map')) }); return; }
       var mmBtn = e.target.closest ? e.target.closest('.ov-mini-map[data-mini-map]') : null;
       if (mmBtn) { e.preventDefault(); openMapModal(); return; }
       var fn = e.target.closest ? e.target.closest('.fn[data-ref]') : null;
@@ -6838,6 +7164,8 @@
       state.userReady = true;
     }
     try { $('pin-input').focus(); } catch (e) {}
+    // 01~03편 인터랙티브 지도용 모노톤 베이스 GeoJSON 미리 받아 두기 (실패해도 조용히)
+    try { loadGeoBase().catch(function () {}); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
