@@ -128,6 +128,7 @@
 - **형광펜·메모**: `selectionchange` → `evalHlSelection()` → `#hl-bar` → `#hl-modal` → `commitHighlights()` → `applyHighlights()`. `mark.hl` 탭 → 수정/삭제(2탭 확인).
 - **완료/퀴즈**: `toggleDone()`(마지막 페이지가 아니면 토스트) → `openDoneModal()` → `buildQuizSet()` → `chooseQuizOption()` → `gradeQuiz()` → `completeRecipe()` / `downgradeDone()`.
 - **지도 팝업**: `EVENT_MAPS.r01` — `assets/geo/r01-map.webp`(viewBox `0 0 1010 2040`), 핀 ①에덴 ②아라랏산 ③시날 평지, 오렌지 점선 경로, 핀/칩 탭 → 카드(사건 요약 `fmt()`·현재 지명·현장 사진). 사진 탭 → `openImgModalSrc()`. `openMapModal()` → `mmRender()` → `mmRenderEvents()` → `mmSelect()`.
+- **첫 페이지 미니 지도(`OVERVIEW_MINI_MAPS`)**: `overviewMiniMapHtml(it)` 가 overview 카드의 `.meta-table` 바로 아래에 16:9 카드(`.ov-mini-map`, 캡션 `이 시대의 무대 · 눌러서 크게 보기`)를 넣는다. `EVENT_MAPS` 첫 패널 지도 이미지를 `object-fit: cover` + `pos`(object-position)로 잘라 보여 주고, 탭(`[data-mini-map]` → `#v-content` 클릭 위임)하면 `openMapModal()`. **2026-12-26 현재 r01~r03 만 등록**(04~17편은 아직 없음 — 추가하려면 `OVERVIEW_MINI_MAPS` 에 `{ img, pos, label, alt }` 한 줄 등록). `.tts-sent`·`data-raw` 요소를 넣지 않아 audioSegs 문장 수에 영향 없음.
 - **자동 최신화**: `checkForUpdate()` (30s 쿨다운, sessionStorage 가드, `?v=<serverVer>` replace).
 - **앱 버전**: `<meta name="app-version">` · `APP_VERSION`.
 

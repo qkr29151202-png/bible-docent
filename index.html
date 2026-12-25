@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-0300">
+<meta name="app-version" content="20261226-0730">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
@@ -1132,6 +1132,14 @@
   .meta-row:last-child { border-bottom: 0; }
   .meta-k { flex: 0 0 70px; min-width: 70px; font-size: 10.5px; font-weight: 600; color: var(--faint); letter-spacing: .03em; white-space: nowrap; }
   .meta-v { flex: 1 1 0; min-width: 0; font-size: 12.5px; font-weight: 400; line-height: 1.55; color: var(--text); word-break: keep-all; }
+
+  /* overview mini map — 이 시대의 무대 (01~03편 우선 적용) */
+  .ov-mini-map { display: block; width: 100%; margin: 0 0 22px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--card); overflow: hidden; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+  .ov-mini-map:active .ovmm-frame img { transform: scale(1.015); }
+  .ovmm-frame { display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #F1EDE2; }
+  .ovmm-frame img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; -webkit-user-drag: none; user-select: none; }
+  .ovmm-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px 10px; border-top: 1px solid var(--line); font-size: 11px; font-weight: 600; letter-spacing: -.01em; color: var(--quiet); }
+  .ovmm-cap .chev { font-size: 15px; line-height: 1; color: var(--faint); }
 
   /* native 1px tables — 책 속 저화질 스캔 표·비교표 재구성 */
   .n-tbl-wrap { margin: 18px 0 22px; }
@@ -3291,6 +3299,25 @@
     EVENT_MAPS[k].pins.sort(function (a, b) { return a.no - b.no; });
   });
 
+  /* ============================================================
+     첫 페이지(overview) 미니 지도 — 01~03편만 우선 적용 (04~17편은 아직 없음)
+     해당 편 EVENT_MAPS 첫 패널의 지도 이미지를 16:9로 보여 주고, 탭하면 openMapModal()
+     pos = 16:9 크롭 시 object-position (지도 원본 비율에 맞춰 지명이 잘리지 않게 조정)
+     ============================================================ */
+  var OVERVIEW_MINI_MAPS = {
+    r01: { img: 'assets/geo/r01-map.webp?v=20261225-2100', pos: '50% 95%', label: '01 · 원역사 사건 지도', alt: '고대 근동 지형도 — 메소포타미아(티그리스·유프라테스강)에서 아라랏산, 바빌론까지' },
+    r02: { img: 'assets/geo/r02-map.webp?v=20261225-1505', pos: '50% 50%', label: '02 · 족장 시대 사건 지도', alt: '고대 근동 지형도 — 갈대아 우르에서 하란, 가나안, 애굽 나일 삼각주까지' },
+    r03: { img: 'assets/geo/r03-map.webp', pos: '50% 50%', label: '03 · 출애굽과 시내산 사건 지도', alt: '이집트 동부•시나이반도•남부 가나안 지형도 — 나일 삼각주에서 시내산, 사해까지' }
+  };
+  function overviewMiniMapHtml(it) {
+    var m = it && OVERVIEW_MINI_MAPS[it.id];
+    if (!m) return '';
+    return '<button type="button" class="ov-mini-map" data-mini-map aria-label="' + esc(m.label) + ' 크게 보기">' +
+      '<span class="ovmm-frame"><img src="' + esc(m.img) + '" alt="' + esc(m.alt) + '" style="object-position:' + m.pos + '" draggable="false"></span>' +
+      '<span class="ovmm-cap"><span>이 시대의 무대 · 눌러서 크게 보기</span><span class="chev" aria-hidden="true">›</span></span>' +
+      '</button>';
+  }
+
   function currentEventMap() {
     var mm = state.mapModal;
     return (mm && mm.mapId && EVENT_MAPS[mm.mapId]) || null;
@@ -4269,6 +4296,8 @@
       });
       h += '</div>';
     }
+    // 이 시대의 무대 — 미니 지도 (01~03편만). 탭하면 사건 지도 팝업
+    h += overviewMiniMapHtml(it);
     h += '<div class="cover-oneliner ov-quote"><span class="q">“</span><span data-tts data-raw="' + richAttr(it.oneLiner) + '">' + fmt(it.oneLiner) + '</span></div>';
     h += baGridHtml(it);
     if (ov.tongPoint && ov.tongPoint.length) {
@@ -6341,6 +6370,8 @@
 
     // 본문 클릭 (형광펜 메모 / 다음 카드 피크 / 도식 확대 / 문장 탭 점프)
     $('v-content').addEventListener('click', function (e) {
+      var mmBtn = e.target.closest ? e.target.closest('.ov-mini-map[data-mini-map]') : null;
+      if (mmBtn) { e.preventDefault(); openMapModal(); return; }
       var fn = e.target.closest ? e.target.closest('.fn[data-ref]') : null;
       if (fn) { e.preventDefault(); openRef(Number(fn.getAttribute('data-ref'))); return; }
       var gb = e.target.closest ? e.target.closest('.gl[data-gloss]') : null;
