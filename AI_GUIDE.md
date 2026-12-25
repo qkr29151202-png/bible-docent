@@ -1,0 +1,137 @@
+# AI_GUIDE — 성경 도슨트 유지보수·새 편 추가
+
+> 이 앱을 고치거나 다음 편(r02…)을 추가하는 AI/개발자를 위한 안내.
+> 기존 개인용 앱 `bible-recipe`(통성경)와 코드 뿌리는 같지만 **저장소·Firestore 컬렉션·브랜딩이 완전히 분리**되어 있다. `bible_recipe_*` 문서를 읽거나 쓰지 말 것.
+
+## 0. 절대 규칙
+1. **콘텐츠는 `bible_docent_*` 컬렉션에만.** 공개 저장소에는 앱 껍데기(`index.html`, 아이콘, `manifest.json`, `scripts/`, `assets/geo/` 공용 지도·사진)만 둔다. 도슨트 본문 JSON은 저장소에 커밋하지 않는다.
+2. **저작권 있는 자료 금지.** 《성경통독 레시피》 등 기존 책의 용어·문장·스캔·도식·브랜드(`통성경`, `통박사`, `통포인트`, `십자가 복음 레시피` 등)를 쓰지 않는다. 성경 인용은 **개역한글(1961)** 원문만(저작재산권 소멸).
+3. **문체**: 박물관 전시 해설 + 역사 다큐멘터리 내레이션. 강의·설교조("~합시다"), 사견·영적 비약·알레고리 해석 금지. 본문이 기록한 사건·인물·언약 + 고대 근동 지리·역사 배경만. 해석이 갈리는 대목(창조의 날 길이, 족보 연대, 홍수 범위 등)은 한쪽을 단정하지 말고 주요 관점을 나열한다.
+4. **Ref. 출처 공신력**: ① 개역한글(1961) 장·절 원문 ② 복음주의 표준 주석·어휘집(IVP 성경배경주석(구약) — Walton·Matthews·Chavalas, Wenham WBC, Mathews NAC, Waltke, BDB, HALOT) ③ 박물관 공식 소장 기록. **위키백과·나무위키·블로그·카페·유튜브 등 비공인 웹은 절대 금지.** 불확실한 페이지 번호·저자명은 지어내지 않는다.
+5. 배포 후 `index.html` 의 `<meta name="app-version" content="YYYYMMDD-HHMM">` 을 올린다. 자동 최신화가 이 값을 비교해 `?v=<ver>` 로 리로드한다.
+6. `gh-pages` 브랜치가 실제 Pages 소스다. `main` 과 `gh-pages` 를 함께 푸시한다.
+
+## 1. 파일
+- `index.html` — 단일 파일 앱(CSS·JS 인라인). Firestore REST만 사용.
+- `manifest.json`, `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png`
+- `assets/geo/r01-map.webp`(900×1818, Sémhur `Near East topographic map` 크롭·저채도 보정), `r01-eden.webp`(이라크 남부 메소포타미아 습지, Taisir Mahdi), `r01-ararat.webp`(튀르키예 아그리산, Mdegirmenci38), `r01-babel.webp`(바빌론 유적, Osama Shukir Muhammed Amin) — 모두 Wikimedia Commons CC BY-SA 4.0, 지도 팝업 캡션에 출처 표기.
+- `scripts/docent_quick.py` — `get / push / catalog / progress / users` CLI
+
+## 2. Firestore 스키마 (fitness-log-bf1c3)
+### `bible_docent_meta/catalog`
+```json
+{ "title": "성경 도슨트", "totalRecipes": 1,
+  "tracks": [ { "id": 1, "badge": "구약 · 원역사", "name": "원역사", "range": "창세기 1~11장",
+      "recipes": [ { "no": 1, "id": "r01", "title": "원역사", "scripture": "창세기 1~11장",
+                     "pages": "도슨트 5장", "uploaded": true, "hook": "한 줄" } ] } ] }
+```
+- `uploaded: true` 인 편만 목차에서 열린다. `pages` 는 책 페이지가 아니라 편 분량 표기(예: `도슨트 5장`).
+
+### `bible_docent_users/<uid>` — 새 사용자 인증 레코드
+```
+{ userId, nickname, pinAlgo: 'sha256', pinSalt, pinHash, createdAt, updatedAt }
+```
+- 도협(`dohyeob`, PIN 0523)·아내(`wife`, PIN 0926)는 코드의 `BUILTIN_USERS`(salt `bible-docent-v1` + SHA-256 해시)로 확인하며 문서가 없어도 된다.
+- 새 사용자는 잠금 화면 `처음이신가요? 새 사용자로 시작` → 닉네임(→ `slugifyUser` 로 uid) + PIN 4자리 → `bible_docent_users/<uid>` 생성 → `?user=<uid>` 주소로 진입.
+- `bible_docent_users` 문서에는 개인 진도가 없다. PIN 통과 전에는 진도 문서를 읽지 않는다.
+
+### `bible_docent_progress/<uid>`
+```json
+{ "completed": { "r01": { "done": true, "count": 1, "lastDoneAt": "ISO" } },
+  "bookmarks": { "r01": { "mode": "full", "page": 3, "total": 5, "updatedAt": "ISO" } },
+  "memos": { "r01": "메모 텍스트" },
+  "highlights": { "r01": [ { "id": "h…", "mode": "summary", "cardIdx": 1, "pIdx": 0,
+      "start": 0, "end": 12, "quote": "선택한 구절", "note": "메모", "color": "yellow", "createdAt": "ISO" } ] },
+  "updatedAt": "ISO" }
+```
+- `bookmarks` 로 다시 열면 저장된 `mode`·`page` 에서 이어 읽는다. `highlights`·`memos` 는 `completed` 를 되돌려도 유지된다.
+- 형광펜 가능 문단 = `HL_SELECTOR`(`.para, .ckv-txt, .cover-oneliner [data-tts], .keyline [data-tts], .story-k, .story-text, .pt-txt, .point-text, .csum-head, .csum-text, …`). 각주(`[[n]]`)가 들어간 문단은 렌더 시 `data-raw="원문 문자열"` 를 함께 붙이며, `applyHighlights()` 가 `richFromRaw(raw, ranges)` 로 형광펜과 `button.fn` 을 함께 재구성한다(뒤 `7. 각주 렌더링` 참고).
+
+### `bible_docent_items/rNN`
+```
+{ schemaVersion: 2, id, no, track, trackName, kicker, title, subtitle, scripture, pages, era,
+  oneLiner, keyVerse:{text,ref}, themeWords[], days[{d,text}],
+  beforeAfter:{from:{tag,title,text}, to:{tag,title,text}},
+  overview:{label,title,lead,imageId,imageCaption,
+            flow[{k,v}],                 // '시간'·'공간'·'주요 인물' → 메타 테이블
+            tongPointTitle, tongPoint[]}, // '도슨트 노트' 문단들
+  summary:{label, storyline[{k,text}], points[{no,icon,title,text}]},
+  sections:[ { id, no, title, scripture, badge, keyLine, paragraphs[],
+               images[{id, afterParagraph, caption}],
+               tables[{id, afterParagraph, title, kicker?, quote?{text,ref}, cols[], rows[][], widths[], mergeCol?, footnote?}],
+               flows[{id, afterParagraph, kicker?, title?, caption?, steps[{label, sub?, text?, ref?}]}],
+               trees[{id, afterParagraph, kicker?, title?, lead?, root{label,text?,children[]}, caption?}],
+               notes[] } ],               // notes: {term, sub?, text} 또는 {term, kind:'list', items[]} → "더 읽기 · 용어와 배경"
+  cross:{ label:'한눈에 정리', kicker?, showCard:false, title, summaryLine, crossSummary[{label,head,text}] }, // 요약 모드 5번째 카드
+  quiz:[ { q, options[4], answer:0..3, explain } ],   // 7~8문제
+  refs:[ { n, kind:'verse'|'history'|'view'|'source', label, title, text, src } ],
+  images[] }
+```
+- 문서 전체 1MB 미만(`docent_quick.py push` 가 검사). r01 은 약 97KB.
+- **뷰어 구성**: `stepDefs()` — 요약 모드 5장(cover·story·points·diagrams·crossSummary), 전체 모드 `overview`(메타 카드) + `sections` 4장 + (`cross.showCard` 가 true일 때만 cross 카드) = 현재 r01 은 5장.
+- **`quiz`**: 마지막 페이지에서 `✓` → `buildQuizSet()` 랜덤 5문제·선지 셔플 → **5/5(100%)** 통과 시 `completed[id].count + 1`·`bookmarks[id].page = 0`. 오답 시 정답·`explain` 표시 후 `본문 다시 읽으러 가기`. `−1독 되돌리기` 로 1회 차감(0이면 `completed[id]` 삭제).
+- **`sections[].flows`**: 네이티브 세로 스텝 카드(`nativeFlowHtml`). r01 은 `천지 창조 — 첫째 날부터 일곱째 날까지` 7스텝(`fl_creation`, afterParagraph 5).
+- **`sections[].tables`**: 네이티브 1px HTML 표(`nativeTableHtml`). r01 은 여섯 날의 짝 구조(`t_creation_pairs`), 두 족보(`t_two_lines`), 홍수 연보(`t_flood_dates`), 셈의 족보(`t_shem_line`).
+- **`sections[].notes`**: `<details>` 카드. 제목은 "더 읽기 · 용어와 배경". (구 `margin` 책 여백 메모는 이 앱에서 쓰지 않는다.)
+- **타임라인**: `TIMELINE_PRESETS`(현재 r01 만). eras·periods·events 를 `index.html` 에 정적으로 둔다. r02 를 추가하면 프리셋을 함께 추가하거나 `days` 폴백을 쓴다.
+
+## 3. 각주 Ref. 시스템 (핵심)
+### 데이터
+`refs[]` 는 편 전체에서 **번호 `n` 이 유일**해야 한다. `kind` 별 표시 배지:
+- `verse` → **성경 구절**: `text` = 개역한글(1961) 원문(여러 절이면 `1 …\n2 …` 줄바꿈), `src` = `개역한글(1961) · 창세기 1:1`
+- `history` → **역사 · 고고학 / 원어**: 배경 설명 + 표준 주석·어휘집 출처
+- `view` → **해석 관점**: 갈리는 대목의 주요 관점 병기 + 주석 출처
+- `source` → 일반 출처
+
+### 본문 마커
+문자열 안에 `[[n]]` 을 넣으면 렌더 시 위첨자 버튼 `<button class="fn" data-ref="n">…</button>` 이 된다(예: `'…기록합니다.' + V(1,1,1)`).
+- 위첨자는 `supNum(n)` — `¹ ² ³ … ¹⁰ ¹¹`.
+- `fmt(raw)` = `richFromRaw(raw, [])` — HTML escape + 마커 치환. `esc()` 를 쓰던 텍스트 자리에 `fmt()` 를 쓴다.
+- 형광펜 대상 요소(`HL_SELECTOR`)에는 **`data-raw="원문 문자열(마커 포함)"`** 를 함께 붙인다(예: `<p class="para" data-tts data-raw="…">…fmt(…)</p>`). `applyHighlights()` 는 `plainFromRaw(raw)` 로 만든 문자 오프셋으로 형광펜을 찾아 `richFromRaw(raw, ranges)` 로 재구성하므로 각주 버튼과 형광펜이 공존한다. 새 카드 종류를 추가할 때도 이 규칙을 지킬 것.
+- `oneLiner` 는 홈 히어로에서 `fmt()` 로 그려지지만, 마커 없이 순수 문장으로 두는 것을 권장.
+
+### 바텀시트 UI
+- `#ref-modal` (`.sheet-modal.ref-sheet-modal`): `state.ref = { open, view: 'list'|'detail', n }`.
+  - `openRef(n)` — 상세: 번호·종류 배지·label·title·`blockquote.ref-quote`(본문)·`출처`·`‹ 이전 / 전체 목록 / 다음 ›`
+  - `openRefList()` — `Ref. 전체 보기`: 모든 각주 목록, 항목 탭 → 상세
+  - `closeRefModal()`, `refStep(±1)`, `renderRefModal()`.
+- 여는 곳: 본문 `.fn` 탭(`#v-content` 위임, 지도 카드 `#mm-card` 위임), 하단 바 `#ref-all-btn`(`Ref.` 아이콘 버튼), 메타 카드 말미 `[data-ref-all]` 버튼, 키보드 ←/→(상세에서 이동)·Esc 닫기.
+
+### 개역한글 원문 확보
+`holybible.or.kr/B_GAE/cgi/bibleftxt.php?VR=0&VL=<책번호, 창세기=1>&CN=<장>&CV=99` 를 `euc-kr` 로 디코드 → `<li><font class=tk4l>…</font>` 안의 절 텍스트. 창세기 1~11장 원문은 `.work-docent/gen_rhv.json`(로컬 작업본)에 받아 두었고, 콘텐츠 빌더가 절 번호로 인용해 오타를 막는다. 인용문을 손으로 고치지 말 것.
+
+## 4. 새 편 추가 절차
+1. 원문 확보: 개역한글 해당 장·절을 위 방식으로 내려받아 로컬 JSON 으로 둔다.
+2. 무사견 도슨트 원고: 메타 카드(`시간`·`공간`·`주요 인물`) → 도슨트 4~5장 + `summary`(5장) + `quiz`(7~8문제) + `refs`. 문체·출처 규칙은 0장.
+3. `python3 scripts/docent_quick.py push rNN_docent.json` → `bible_docent_items/rNN`.
+4. `bible_docent_meta/catalog` 에 항목 추가(`uploaded: true`).
+5. 지도 팝업을 붙이려면: 지도·사진 WebP 를 `assets/geo/` 에 두고 `index.html` 의 `EVENT_MAPS.rNN`(panels.pins)을 추가. `assets/geo/` 외부 이미지는 Wikimedia Commons 등 공용 라이선스만, 캡션에 출처 표기.
+6. Playwright 390×844(라이트·다크): 진입 → 01 열람(요약/전체 모드) → 각주 `¹` 탭 → Ref. 시트 · `Ref. 전체 보기` → 지도 팝업 핀·사진 → 마지막 페이지 `✓` → 퀴즈 모달(오답/통과) → `−1독 되돌리기` → 다크/라이트 넘침 0·콘솔 0.
+7. `app-version` 올려 `main`·`gh-pages` 푸시.
+
+## 5. 앱 내부 구조 빠른 지도
+- **사용자**: `slugifyUser` · `readUserPref()`(`?user=` 만, 없으면 `dohyeob`) · `isBuiltinUser` · `BUILTIN_USERS{dohyeob,wife}` · `ensureUserDoc()` · `handlePinSubmit()` · `onNewUserSubmit()` · `showNewUserForm()` / `showPinForm()` · `progressDocPath()` = `bible_docent_progress/<uid>` · `faceIdStorageKey()`/`failStorageKey()` = `bible_docent_*_<uid>`.
+- **잠금**: PIN 5회 실패 30초 잠금(`bible_docent_pin_fail_v1_<uid>`), Face ID(WebAuthn, `bible_docent_webauthn_v1_<uid>`, user.name=`state.user`, rp name `성경 도슨트`). `maybeAutoFaceId()` 는 `state.userReady` 일 때만.
+- **데이터**: `loadData()` → `bible_docent_meta/catalog` + progress → `ensureItem(id)` → `state.items[id]`.
+- **오늘/목차**: `renderToday()`(진도 `progress-total`, 히어로 `beforeAfter`·`oneLiner` 는 `fmt()`), `renderToc()`(track.badge·name·range·count).
+- **뷰어**: `stepDefs()` → `renderCard()` 종류 cover·story·points·diagrams·crossSummary·overview·section·cross. 스와이프 `#v-scroll` touch, 키보드 ←/→. 하단 바는 `메모 | 지도 | Ref.` + `‹ n / N ›` + `✓`. 전체 펼치기는 `Aa` 시트의 보기 방식.
+- **도식 타임라인**: `TIMELINE_PRESETS` → `nativeTimelineHtml()`.
+- **형광펜·메모**: `selectionchange` → `evalHlSelection()` → `#hl-bar` → `#hl-modal` → `commitHighlights()` → `applyHighlights()`. `mark.hl` 탭 → 수정/삭제(2탭 확인).
+- **완료/퀴즈**: `toggleDone()`(마지막 페이지가 아니면 토스트) → `openDoneModal()` → `buildQuizSet()` → `chooseQuizOption()` → `gradeQuiz()` → `completeRecipe()` / `downgradeDone()`.
+- **지도 팝업**: `EVENT_MAPS.r01` — `assets/geo/r01-map.webp`(viewBox `0 0 1010 2040`), 핀 ①에덴 ②아라랏산 ③시날 평지, 오렌지 점선 경로, 핀/칩 탭 → 카드(사건 요약 `fmt()`·현재 지명·현장 사진). 사진 탭 → `openImgModalSrc()`. `openMapModal()` → `mmRender()` → `mmRenderEvents()` → `mmSelect()`.
+- **자동 최신화**: `checkForUpdate()` (30s 쿨다운, sessionStorage 가드, `?v=<serverVer>` replace).
+- **앱 버전**: `<meta name="app-version">` · `APP_VERSION`.
+
+## 6. 오디오(추후 재연결) — 이번 단계에서 제외한 것
+도협님 방침: 이번에는 오디오 UI·재생·문장 싱크를 제외하지만, 나중에 다시 붙이기 쉽게 원 구조를 크게 부수지 않고 비활성화해 두었다. **CSS 는 그대로 남아 있다**(`.player-tray`, `.ab-seek`, `.tts-sent`, `.seg-reading-active`, `.viewer.audio-open` 등).
+다시 붙이려면 (bible-recipe 최신 커밋 참고):
+1. HTML: `.v-bottom-wrap` 안에 `#player-tray`(play/seek/time/rates/stop) 마크업을 되살리고 `.vb-left` 에 `#tts-btn` 추가.
+2. JS 상수: `AUDIO_TRACKS`(summaryKey/fullKey/chapters/segs), `AUDIO_COLL = 'bible_docent_audio/'`, `audioBlobUrls/audioLoads`, `SEG_SELECTOR`, `TTs` 헬퍼(문장 분할 `splitSentenceRanges`, `wrapBlockSentences`, `assignSegBlocks`, `updateSegHighlight`, `jumpToSeg`, `refStep` 아님) — **오디오는 `bible_docent_audio` 컬렉션에만**(`bible_recipe_audio` 와 섞지 말 것. base64 650KB 청크 + `{key}_meta`).
+3. 훅이 있던 자리: `lockNow()`·`closeViewer()`·`setMode()` 에서 `stopTtsAndClose()`, `openRecipe()` 에서 `restoreAudioPosition()`, `renderViewer()` 끝에서 `assignSegBlocks()`·`refreshSegHighlightAfterRender()`·`updateTtsBtnState()`, `goStep()` 에서 `seekAudioToStep()`(수동 이동 시), `currentBookmarkSnapshot()`/`applyBookmark()` 의 `audioSec`·`audioDur` 필드와 localStorage `bible_docent_audio_pos_v1_<uid>`, `init()` 의 `pagehide`/`visibilitychange` 저장.
+4. `applyHighlights()`: 오디오 문장 싱크를 되살리면 문단 안에 `.tts-sent` span 이 생기므로, `data-raw` 없이 `.tts-sent` 자식만 있는 앵커를 문장 span 단위로 재구성하던 분기(bible-recipe `hlSliceHtml`, `applyHighlights` 의 children 분기)를 함께 복원해야 한다. 현재 코드는 `data-raw` 가 없는 요소에 자식이 있으면 하이라이트를 건너뛴다.
+5. 도슨트 낭독 스크립트는 카드 순서(요약 5장: 한눈 핵심·2분 줄거리·핵심 포인트·도식 한눈에·한눈에 정리 / 전체 5장: 메타 카드·도슨트 1~4) 기준 `chapters` 초 배열 규격을 따른다. 카드가 없는 낭독(도식)은 다음 낭독 카드 시각을 쓴다.
+
+## 7. 주의 (디자인·분리 원칙)
+- **기존 `bible-recipe` 와 데이터·문서 완전 분리**: `bible_recipe_*` 컬렉션·`localStorage` 키(`bible_recipe_*`)·저장소·도메인을 건드리지 않는다.
+- **브랜딩**: 앱 이름은 `성경 도슨트`. 기존 책 유래 용어(통성경·통트랙·통포인트·십자가 복음 레시피·레시피·p32~39 쪽수 표기)를 화면에 내보내지 않는다.
+- 라이트(`data-theme="light"`)/다크(기본, 스페이스 그레이 `#26262A` 계열) 1px 미니멀 톤 유지. 새 CSS 는 `:root` 토큰만 사용.
