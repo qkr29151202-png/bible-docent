@@ -9,12 +9,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-0730">
+<meta name="app-version" content="20261226-0800">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/bible-docent/AI_GUIDE.md">
 <title>성경 도슨트</title>
 <style>
@@ -1436,6 +1438,70 @@
   .mm-chip.active { background: var(--pin); border-color: var(--pin); color: #FFFFFF; }
   .mm-chip.active .mm-chip-no { color: rgba(255, 255, 255, .85); }
 
+  /* ---- 인터랙티브 사건 지도 (01~03편 · Leaflet) ---- */
+  .mm-live { position: absolute; inset: 0; z-index: 0; }
+  .mm-live-map { position: absolute; inset: 0; background: #E9E4D8; }
+  .mm-live-map.leaflet-container { font-family: var(--font-sans); }
+  .mm-live .leaflet-control-zoom { margin: 10px 0 0 10px; border: 0; border-radius: 8px; overflow: hidden; box-shadow: 0 3px 12px rgba(0, 0, 0, .24); }
+  .mm-live .leaflet-control-zoom a { width: 34px; height: 34px; line-height: 32px; font-size: 18px; color: var(--text); background: var(--card); border-bottom: 1px solid var(--line); }
+  .mm-live .leaflet-control-zoom a:last-child { border-bottom: 0; }
+  .mm-live .leaflet-control-zoom a:hover { background: var(--card-2); color: var(--text); }
+  .mm-live .leaflet-control-zoom a.leaflet-disabled { color: var(--faint); }
+  .mm-live-map .leaflet-bottom { bottom: var(--mm-ov, 0px); transition: bottom .2s ease; }
+  .mm-live-map .leaflet-control-attribution { font-size: 8.5px; line-height: 1.35; padding: 1px 5px; background: rgba(255, 255, 255, .74); color: #4A4640; border-radius: 4px 0 0 0; }
+  .mm-live-map .leaflet-control-attribution a { color: #4A4640; }
+  html:not([data-theme="light"]) .mm-live-map .leaflet-tile-pane { filter: saturate(.72) brightness(.88) contrast(1.02); }
+  .mm-flow { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 500; max-width: calc(100% - 108px); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card); color: var(--text); font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 14px rgba(0, 0, 0, .24); pointer-events: none; }
+  .mm-flow:empty { display: none; }
+  .mm-live-map .leaflet-marker-icon { background: transparent; border: 0; }
+
+  /* 말풍선 사진 마커 */
+  .mm-balloon-icon { width: 78px; height: 80px; }
+  .mmb { position: relative; width: 78px; height: 80px; font-family: var(--font-sans); }
+  .mmb-photo { position: relative; width: 78px; height: 46px; border-radius: 9px 9px 0 0; overflow: hidden; background: var(--card-2); border: 1.5px solid #FFFFFF; border-bottom: 0; box-shadow: 0 2px 7px rgba(0, 0, 0, .3); box-sizing: border-box; }
+  .mm-live-map .mmb-photo img { display: block; width: 100% !important; max-width: none !important; min-width: 100%; height: 100% !important; max-height: none !important; object-fit: cover; object-position: center; }
+  .mmb-no { position: absolute; left: 3px; top: 3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #FFFFFF; color: #1C1C1E; border: 1px solid rgba(28, 28, 30, .35); font-family: var(--font-num); font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
+  .mmb-cap { width: 78px; padding: 2px 5px 3px; border-radius: 0 0 9px 9px; border: 1.5px solid #FFFFFF; border-top: 0; background: #FFFFFF; color: #1C1C1E; box-shadow: 0 3px 8px rgba(0, 0, 0, .26); line-height: 1.15; box-sizing: border-box; }
+  .mmb-name { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
+  .mmb-who { display: block; font-size: 8.5px; font-weight: 600; color: #7A7468; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
+  .mmb-tail { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid #FFFFFF; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .28)); }
+  .mm-balloon-icon.active .mmb-photo, .mm-balloon-icon.active .mmb-cap { border-color: #E8551A; }
+  .mm-balloon-icon.active .mmb-cap { background: #E8551A; }
+  .mm-balloon-icon.active .mmb-name { color: #FFFFFF; }
+  .mm-balloon-icon.active .mmb-who { color: rgba(255, 255, 255, .9); }
+  .mm-balloon-icon.active .mmb-no { background: #E8551A; color: #FFFFFF; border-color: #FFFFFF; }
+  .mm-balloon-icon.active .mmb-tail { border-top-color: #E8551A; }
+
+  /* 클러스터 · 진행 방향 화살표 */
+  .mm-cluster-icon { background: transparent; border: 0; }
+  .mm-cluster { width: 46px; height: 46px; border-radius: 50%; background: #E8551A; border: 2.5px solid #FFFFFF; box-shadow: 0 3px 10px rgba(0, 0, 0, .35); color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; box-sizing: border-box; }
+  .mm-cluster b { font-family: var(--font-num); font-size: 14px; font-weight: 800; }
+  .mm-cluster i { font-style: normal; font-size: 7.5px; font-weight: 700; letter-spacing: .04em; opacity: .92; }
+  .mm-arr-icon { background: transparent; border: 0; }
+  .mm-arr-rot { display: block; width: 22px; height: 22px; transform-origin: 50% 50%; }
+  .mm-arr-halo { fill: none; stroke: #FFFFFF; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+  .mm-arr-line { fill: none; stroke: #E8551A; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 카드 상단 인물·시기 태그 */
+  .mm-card-tags { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
+  .mm-tag { padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 9.5px; font-weight: 700; letter-spacing: -.01em; color: var(--quiet); white-space: nowrap; }
+  .mm-tag-who { border-color: var(--pin); color: var(--pin); }
+
+  /* 인터랙티브 지도 카드 — 어르신도 편하게 읽도록 글자를 키운다 (r01~r03) */
+  .mm-events.live .mm-card-body { padding: 10px 15px 11px; }
+  .mm-events.live .mm-photo { height: 64px; }
+  .mm-events.live .mm-no { width: 23px; height: 23px; font-size: 13px; }
+  .mm-events.live .mm-card-head { gap: 8px; }
+  .mm-events.live .mm-card-title { font-size: 17.5px; letter-spacing: -.025em; }
+  .mm-events.live .mm-card-ref { font-size: 13px; font-weight: 600; }
+  .mm-events.live .mm-tag { padding: 2px 10px; font-size: 12.5px; }
+  .mm-events.live .mm-card-sum { margin: 7px 0 7px; font-size: 16px; line-height: 1.65; letter-spacing: -.015em; color: var(--text); -webkit-line-clamp: 4; }
+  .mm-events.live .mm-card-now { gap: 2px 8px; padding-top: 7px; align-items: baseline; }
+  .mm-events.live .mm-now-k { flex: 0 0 auto; font-size: 13px; }
+  .mm-events.live .mm-now-v { flex: 1 1 0; min-width: 0; font-size: 15.5px; line-height: 1.5; }
+  .mm-events.live .mm-now-note { flex: 0 0 100%; font-size: 13px; line-height: 1.45; }
+  .mm-events.live .mm-card-cap { margin-top: 5px; font-size: 13px; line-height: 1.45; }
+
   /* ---- 다른 강의 · 부록 지도 페이지 ---- */
   .mm-doc { position: absolute; inset: 0; display: flex; flex-direction: column; }
   .mm-doc-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 14px 16px calc(96px + env(safe-area-inset-bottom)); }
@@ -1838,6 +1904,10 @@
   </div>
   <div class="mm-body" id="mm-body">
     <div id="mm-events" class="mm-events" hidden>
+      <div id="mm-live" class="mm-live" hidden>
+        <div id="mm-live-map" class="mm-live-map"></div>
+        <div id="mm-flow" class="mm-flow"></div>
+      </div>
       <div class="mm-scroll" id="mm-scroll">
         <div id="mm-panels"></div>
         <div class="mm-pad" id="mm-pad" aria-hidden="true"></div>
@@ -1864,6 +1934,8 @@
 
 <div id="toast" class="toast" hidden></div>
 
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
 (function () {
   'use strict';
@@ -2701,6 +2773,9 @@
     r01: {
       title: '01 · 원역사 사건 지도',
       sub: '창세기 1~11장 · 순서별 사건',
+      live: true,
+      flow: '01 · 인류 초기 사건 무대',
+      clusterRadius: 80,
       panels: [
         {
           img: 'assets/geo/r01-map.webp?v=20261225-2100',
@@ -2718,7 +2793,8 @@
       ],
       pins: [
         {
-          panel: 0, no: 1, x: 82.9, y: 92.0, side: 'left', tag: '에덴 · 네 강의 발원', chip: '에덴',
+          panel: 0, no: 1, x: 82.9, y: 92.0, side: 'left', lat: 31.00, lng: 47.06, who: '아담 · 하와', phase: '창조 · 타락', zoom: 7.25,
+          tag: '에덴 · 네 강의 발원', chip: '에덴',
           title: '에덴 · 네 강의 발원', scripture: '창세기 2:10~14',
           now: '메소포타미아 (티그리스·유프라테스강 유역, 이라크)', nowNote: '하류·상류 어디로 보는지 학설이 갈립니다',
           sum: '창세기 2장은 에덴동산에서 한 강이 나와 네 줄기로 갈라진다고 기록합니다. 비손과 기혼은 위치가 확정되지 않았고, 힛데겔과 유프라테스는 오늘의 티그리스강과 유프라테스강으로 읽힙니다. 그래서 지도에서는 에덴 후보지를 메소포타미아 유역으로 표시했습니다.[[13]]',
@@ -2726,7 +2802,8 @@
           photoCap: '이라크 남부 메소포타미아 습지 · 사진 Taisir Mahdi (CC BY-SA 4.0)'
         },
         {
-          panel: 0, no: 2, x: 27.6, y: 9.8, side: 'right', tag: '아라랏산 · 방주가 머문 곳', chip: '아라랏산',
+          panel: 0, no: 2, x: 27.6, y: 9.8, side: 'right', lat: 39.703, lng: 44.297, who: '노아', phase: '대홍수', zoom: 7.25,
+          tag: '아라랏산 · 방주가 머문 곳', chip: '아라랏산',
           title: '아라랏산 · 방주가 머문 곳', scripture: '창세기 8:4',
           now: '튀르키예 동부 아그리산 (해발 5,137m)', nowNote: '',
           sum: '물이 줄어들자 방주는 일곱째 달 십칠일에 아라랏산에 머물렀습니다.[[39]] 오늘날 전통적으로 지목되는 곳은 튀르키예 동부의 아그리산입니다.[[41]]',
@@ -2734,7 +2811,8 @@
           photoCap: '튀르키예 아그리산(아라랏산) · 사진 Mdegirmenci38 (CC BY-SA 4.0)'
         },
         {
-          panel: 0, no: 3, x: 37.2, y: 78.7, side: 'right', tag: '시날 평지 · 바벨탑', chip: '시날 평지',
+          panel: 0, no: 3, x: 37.2, y: 78.7, side: 'right', lat: 32.537, lng: 44.425, who: '사람들', phase: '바벨탑', zoom: 7.25,
+          tag: '시날 평지 · 바벨탑', chip: '시날 평지',
           title: '시날 평지 · 바벨탑', scripture: '창세기 11:2~9',
           now: '이라크 바빌(Babil)주 고대 바빌론 일대', nowNote: '',
           sum: '홍수 이후 사람들은 동방으로 옮겨 가다가 시날 평지를 만나 머물렀고, 거기서 벽돌과 역청으로 성읍과 탑을 쌓았습니다.[[49]] 이 무대는 고대 바빌론이 자리했던 충적평야와 겹칩니다. 본문은 그 이름을 "바벨"이라 부르며, 언어가 혼잡해진 사건을 기록합니다.[[47]]',
@@ -2747,6 +2825,9 @@
       title: '02 · 족장 시대 사건 지도',
       sub: '창세기 12~50장 · 순서별 사건',
       compact: true,
+      live: true,
+      flow: '02 · 아브라함 · 야곱 · 요셉의 이동 경로',
+      clusterRadius: 45,
       panels: [
         {
           img: 'assets/geo/r02-map.webp?v=20261225-1505',
@@ -2787,7 +2868,8 @@
       ],
       pins: [
         {
-          panel: 0, no: 1, x: 94.1, y: 84.5, side: 'left', tag: '갈대아 우르 · 부르심', chip: '우르',
+          panel: 0, no: 1, x: 94.1, y: 84.5, side: 'left', lat: 30.962, lng: 46.103, who: '아브라함', phase: '부르심', zoom: 7.25,
+          tag: '갈대아 우르 · 부르심', chip: '우르',
           title: '갈대아 우르 · 보여줄 땅으로', scripture: '창세기 12:1~3',
           now: '이라크 남부 디카르주 우르 유적', nowNote: '유프라테스강 하류 · 울리(C. T. Woolley) 발굴',
           sum: '하나님께서 문명이 발달한 도시 갈대아 우르의 아브람에게 ‘보여줄 땅’으로 가라 하셨다. 아브람은 말씀에 순종해 고향을 떠나 약속의 땅 가나안으로 향했다.',
@@ -2795,7 +2877,8 @@
           photoCap: '이라크 우르 지구라트 유적 · 사진 Hardnfast (CC BY 3.0)'
         },
         {
-          panel: 0, no: 2, x: 53.4, y: 8.2, side: 'right', tag: '하란 · 야곱의 20년', chip: '하란',
+          panel: 0, no: 2, x: 53.4, y: 8.2, side: 'right', lat: 36.86, lng: 39.03, who: '아브라함', phase: '하란 경유', zoom: 7.25,
+          tag: '하란 · 야곱의 20년', chip: '하란',
           title: '하란 · 야곱이 보낸 20년', scripture: '창세기 12장 · 24장 · 29~31장',
           now: '튀르키예 샨리우르파주 하란', nowNote: '벌집 모양 흙집으로 남은 옛 고을',
           sum: '우르에서 하란까지 직선거리 약 1,000km, 하란에서 가나안까지 약 800km. 하란에서 엘리에셀은 리브가를 데려오고, 야곱은 라반의 집에서 20년을 보낸 뒤 가나안으로 돌아갔다.',
@@ -2803,7 +2886,8 @@
           photoCap: '튀르키예 하란의 벌집 흙집 · 사진 Dosseman (CC BY-SA 4.0)'
         },
         {
-          panel: 0, no: 9, x: 11.4, y: 87.2, side: 'right', tag: '애굽 · 입애굽과 출애굽 예고', chip: '애굽',
+          panel: 0, no: 9, x: 11.4, y: 87.2, side: 'right', lat: 30.75, lng: 31.75, who: '요셉', phase: '입애굽', zoom: 7.25,
+          tag: '애굽 · 입애굽과 출애굽 예고', chip: '애굽',
           title: '애굽 · 입애굽과 출애굽 예고', scripture: '창세기 15:13~14',
           now: '이집트 나일 삼각주 동부 (고센) 일대', nowNote: '훗날 요셉의 초청으로 야곱 가족이 내려간 땅',
           sum: '하나님께서 아브람에게 “네 자손이 이방에서 객이 되어 사백 년 동안 네 자손을 괴롭히리니… 그 후에 네 자손이 큰 재물을 이끌고 나오리라”(창 15:13~14)고 입애굽과 출애굽을 미리 예고하셨다.',
@@ -2811,7 +2895,8 @@
           photoCap: '이집트 나일 삼각주(데수크) · 사진 Bernard Dupont (CC BY-SA 2.0)'
         },
         {
-          panel: 1, no: 3, x: 53.0, y: 26.8, side: 'left', tag: '세겜 · 가나안 도착', chip: '세겜',
+          panel: 1, no: 3, x: 53.0, y: 26.8, side: 'left', lat: 32.213, lng: 35.281, who: '아브라함', phase: '가나안 도착', zoom: 10,
+          tag: '세겜 · 가나안 도착', chip: '세겜',
           title: '세겜 · 이 땅을 네 자손에게', scripture: '창세기 12:6~7',
           now: '요르단강 서안 나블루스 텔 발라타', nowNote: '고대 세겜 터',
           sum: '아브람이 가나안에 도착한 곳에서 하나님께서 “내가 이 땅을 네 자손에게 주리라”(창 12:7) 하셨다. ‘가나안’은 훗날 예루살렘 성전으로 이어지는 하나님의 공간 경영이 시작된 땅이다.',
@@ -2819,7 +2904,8 @@
           photoCap: '요르단강 서안 텔 발라타(고대 세겜) · 사진 Avi1111 (CC BY-SA 4.0)'
         },
         {
-          panel: 1, no: 4, x: 49.7, y: 51.4, side: 'right', tag: '모리아산 · 이삭 번제', chip: '모리아산',
+          panel: 1, no: 4, x: 49.7, y: 51.4, side: 'right', lat: 31.778, lng: 35.235, who: '아브라함', phase: '이삭 번제', zoom: 10,
+          tag: '모리아산 · 이삭 번제', chip: '모리아산',
           title: '모리아산 · 여호와 이레', scripture: '창세기 22:1~14',
           now: '예루살렘 성전산 (모리아산)', nowNote: '다윗의 타작마당 · 솔로몬 성전이 세워진 곳',
           sum: '아브라함은 사랑하는 아들 이삭을 데리고 사흘 길을 가 모리아산에서 번제로 드리려 했다. 순종한 아브라함과 이삭에게 하나님이 친히 제물을 준비하셨으니 ‘여호와 이레’다.',
@@ -2827,7 +2913,8 @@
           photoCap: '예루살렘 성전산(모리아산) 남쪽 성벽 · 사진 Mujaddara (CC BY-SA 3.0)'
         },
         {
-          panel: 1, no: 5, x: 42.2, y: 65.0, side: 'left', tag: '헤브론 · 막벨라굴', chip: '헤브론',
+          panel: 1, no: 5, x: 42.2, y: 65.0, side: 'left', lat: 31.532, lng: 35.099, who: '아브라함', phase: '막벨라굴', zoom: 10,
+          tag: '헤브론 · 막벨라굴', chip: '헤브론',
           title: '헤브론 · 막벨라굴에 묻힌 조상들', scripture: '창세기 23장 · 25장',
           now: '팔레스타인 헤브론 구시가지', nowNote: '막벨라굴 위에 세워진 옛 성소 건물',
           sum: '사라가 세상을 떠나자 아브라함은 헤브론의 막벨라굴을 사서 사라를 장사 지냈다. 이후 아브라함과 이삭도 이곳에 묻혀, 막벨라굴은 아브라함 가문의 장지가 된다.',
@@ -2835,7 +2922,8 @@
           photoCap: '헤브론 막벨라굴 성소 건물 · 사진 فاطمة معاوية عامر (CC BY-SA 4.0)'
         },
         {
-          panel: 1, no: 6, x: 25.9, y: 80.4, side: 'right', tag: '그랄·브엘세바 · 이삭', chip: '브엘세바',
+          panel: 1, no: 6, x: 25.9, y: 80.4, side: 'right', lat: 31.25, lng: 34.79, who: '이삭', phase: '그랄 · 브엘세바', zoom: 10,
+          tag: '그랄·브엘세바 · 이삭', chip: '브엘세바',
           title: '그랄·브엘세바 · 순종과 양보의 이삭', scripture: '창세기 26장',
           now: '이스라엘 남부 브엘세바 텔', nowNote: '그랄은 가자 남동쪽 일대 · 텔 베에르셰바 고대 도시',
           sum: '이삭은 흉년 중에도 애굽으로 내려가지 말라는 말씀대로 그랄에 머물러 100배의 결실을 거두었다. 우물을 메우는 시기에도 다투지 않고 양보하자, 그랄 백성이 화친을 청해 왔다.',
@@ -2843,7 +2931,8 @@
           photoCap: '이스라엘 텔 베에르셰바 유적 · 사진 Mboesch (CC BY-SA 4.0)'
         },
         {
-          panel: 1, no: 7, x: 49.3, y: 42.7, side: 'left', tag: '벧엘 · 돌베개와 십일조', chip: '벧엘',
+          panel: 1, no: 7, x: 49.3, y: 42.7, side: 'left', lat: 31.93, lng: 35.22, who: '야곱', phase: '돌베개 · 십일조', zoom: 10,
+          tag: '벧엘 · 돌베개와 십일조', chip: '벧엘',
           title: '벧엘 · 돌베개와 십일조', scripture: '창세기 28:10~22',
           now: '요르단강 서안 베텐 (Beitin)', nowNote: '예루살렘 북쪽 약 17km · 본래 이름 루스',
           sum: '빈손으로 하란에 가던 야곱이 돌베개를 베고 잔 자리에 하나님께서 ‘자손과 땅’의 약속과 임마누엘의 복을 주셨다. 야곱은 그 돌을 기둥으로 세워 벧엘이라 부르고 십일조를 서원했다.',
@@ -2851,7 +2940,8 @@
           photoCap: '요르단강 서안 베텐(고대 벧엘) 옛 탑 유적 · 사진 Bukvoed (CC BY 4.0)'
         },
         {
-          panel: 1, no: 8, x: 69.9, y: 30.4, side: 'right', tag: '얍복 나루 · 이스라엘', chip: '얍복',
+          panel: 1, no: 8, x: 69.9, y: 30.4, side: 'right', lat: 32.16, lng: 35.62, who: '야곱', phase: '얍복 나루', zoom: 10,
+          tag: '얍복 나루 · 이스라엘', chip: '얍복',
           title: '얍복 나루 · 야곱, 이스라엘로', scripture: '창세기 32:22~32',
           now: '요르단 나흐르 아즈자르카 (얍복강)', nowNote: '요단강 동쪽으로 흘러드는 강',
           sum: '20년 만에 고향으로 돌아온 야곱은 얍복 나루에서 ‘이스라엘’이라는 새 이름을 받았다. 하나님의 은혜로 에서와 극적으로 화해했고, 이 이름은 훗날 이스라엘 나라의 이름이 된다.',
@@ -2863,6 +2953,9 @@
     r03: {
       title: '03 · 출애굽과 시내산 사건 지도',
       sub: '출애굽기·레위기 · 순서별 사건',
+      live: true,
+      flow: '03 · 이스라엘 출애굽 · 광야 경로',
+      clusterRadius: 95,
       panels: [
         {
           img: 'assets/geo/r03-map.webp',
@@ -2875,9 +2968,9 @@
         }
       ],
       pins: [
-        { panel: 0, no: 1, x: 31.6, y: 26.0, side: 'left', tag: '고센 · 라암셋, 출발점', chip: '고센(라암셋)', title: '고센 · 라암셋, 출애굽의 출발점', scripture: '출애굽기 1:8~14 · 12:37', now: '이집트 나일 삼각주 동부 (고센 지방)', nowNote: '라암셋은 삼각주 동부의 궁성 도시', sum: '요셉 이후 애굽에 자리 잡은 이스라엘 자손은 새 왕이 일어난 뒤 노역에 묶입니다. 본문은 그들이 라암셋을 건축하였다고 기록하고, 출애굽의 출발지도 라암셋입니다. 바로가 보낸 뒤 백성은 바로 그 땅에서 나와 숙곳을 향해 걸었습니다.', photo: 'assets/geo/r03-goshen.webp', photoAlt: '이집트 나일 삼각주 — 푸른 농지와 나일강 사이의 도시 항공 사진', photoCap: '이집트 나일 삼각주(데수크) · 사진 Bernard Dupont (CC BY-SA 2.0)' },
-        { panel: 0, no: 2, x: 43.4, y: 43.7, side: 'right', tag: '홍해 건넘 · 바알스본 앞 바다', chip: '홍해', title: '홍해 · 마른 길이 열린 바다', scripture: '출애굽기 14:1~31', now: '수에즈만 북단 일대 (홍해 서쪽 갈래)', nowNote: '건넌 지점은 후보지가 여러 곳입니다', sum: '바로의 군대가 뒤쫓자 이스라엘은 바알스본 앞 바다에서 막혔습니다. 모세가 지팡이를 바다 위로 내밀자 밤새 강한 바람이 불어 바다 가운데 마른 길이 열렸고, 백성은 좌우의 물 사이로 걸어 건넜습니다. 뒤따라 들어온 애굽 군대는 그 길에서 무너졌습니다.', photo: 'assets/geo/r03-redsea.webp', photoAlt: '홍해 연안 샤름엘셰이크의 항구와 푸른 바다', photoCap: '홍해 연안 샤름엘셰이크 · 사진 Tanya Dedyukhina (CC BY 3.0)' },
-        { panel: 0, no: 3, x: 62.9, y: 73.1, side: 'left', tag: '시내산 · 십계명과 언약', chip: '시내산', title: '시내산 · 십계명과 언약의 피', scripture: '출애굽기 19:1~24:18', now: '이집트 시나이반도 남부 제벨 무사 (해발 2,285m)', nowNote: '시내산의 정확한 봉우리는 남부 산악 지대로 봅니다', sum: '출애굽한 지 석째 달 초하루, 이스라엘은 시내 광야에 이르러 산 아래 진을 쳤습니다. 하나님이 산 위에서 십계명을 주시고, 백성은 “여호와의 말씀대로 우리가 다 행하겠나이다” 하며 언약의 피를 뿌려 받았습니다. 이 산 아래에서 성막의 설계와 제사법도 함께 주어집니다.', photo: 'assets/geo/r03-sinai.webp', photoAlt: '시내산(제벨 무사) 능선의 바위 산악 지형', photoCap: '시내산(제벨 무사) · 사진 Gerd Eichmann (CC BY-SA 4.0)' }
+        { panel: 0, no: 1, x: 31.6, y: 26.0, side: 'left', lat: 30.80, lng: 31.80, who: '모세', phase: '출애굽 출발', zoom: 8, tag: '고센 · 라암셋, 출발점', chip: '고센(라암셋)', title: '고센 · 라암셋, 출애굽의 출발점', scripture: '출애굽기 1:8~14 · 12:37', now: '이집트 나일 삼각주 동부 (고센 지방)', nowNote: '라암셋은 삼각주 동부의 궁성 도시', sum: '요셉 이후 애굽에 자리 잡은 이스라엘 자손은 새 왕이 일어난 뒤 노역에 묶입니다. 본문은 그들이 라암셋을 건축하였다고 기록하고, 출애굽의 출발지도 라암셋입니다. 바로가 보낸 뒤 백성은 바로 그 땅에서 나와 숙곳을 향해 걸었습니다.', photo: 'assets/geo/r03-goshen.webp', photoAlt: '이집트 나일 삼각주 — 푸른 농지와 나일강 사이의 도시 항공 사진', photoCap: '이집트 나일 삼각주(데수크) · 사진 Bernard Dupont (CC BY-SA 2.0)' },
+        { panel: 0, no: 2, x: 43.4, y: 43.7, side: 'right', lat: 29.95, lng: 32.62, who: '모세', phase: '홍해 건넘', zoom: 8, tag: '홍해 건넘 · 바알스본 앞 바다', chip: '홍해', title: '홍해 · 마른 길이 열린 바다', scripture: '출애굽기 14:1~31', now: '수에즈만 북단 일대 (홍해 서쪽 갈래)', nowNote: '건넌 지점은 후보지가 여러 곳입니다', sum: '바로의 군대가 뒤쫓자 이스라엘은 바알스본 앞 바다에서 막혔습니다. 모세가 지팡이를 바다 위로 내밀자 밤새 강한 바람이 불어 바다 가운데 마른 길이 열렸고, 백성은 좌우의 물 사이로 걸어 건넜습니다. 뒤따라 들어온 애굽 군대는 그 길에서 무너졌습니다.', photo: 'assets/geo/r03-redsea.webp', photoAlt: '홍해 연안 샤름엘셰이크의 항구와 푸른 바다', photoCap: '홍해 연안 샤름엘셰이크 · 사진 Tanya Dedyukhina (CC BY 3.0)' },
+        { panel: 0, no: 3, x: 62.9, y: 73.1, side: 'left', lat: 28.539, lng: 33.975, who: '모세', phase: '시내산 언약', zoom: 8, tag: '시내산 · 십계명과 언약', chip: '시내산', title: '시내산 · 십계명과 언약의 피', scripture: '출애굽기 19:1~24:18', now: '이집트 시나이반도 남부 제벨 무사 (해발 2,285m)', nowNote: '시내산의 정확한 봉우리는 남부 산악 지대로 봅니다', sum: '출애굽한 지 석째 달 초하루, 이스라엘은 시내 광야에 이르러 산 아래 진을 쳤습니다. 하나님이 산 위에서 십계명을 주시고, 백성은 “여호와의 말씀대로 우리가 다 행하겠나이다” 하며 언약의 피를 뿌려 받았습니다. 이 산 아래에서 성막의 설계와 제사법도 함께 주어집니다.', photo: 'assets/geo/r03-sinai.webp', photoAlt: '시내산(제벨 무사) 능선의 바위 산악 지형', photoCap: '시내산(제벨 무사) · 사진 Gerd Eichmann (CC BY-SA 4.0)' }
       ]
     },
     r04: {
@@ -3367,6 +3460,28 @@
     $('mm-title').textContent = em.title;
     $('mm-sub').textContent = em.sub;
     var pins = em.pins;
+    // 01~03편은 Leaflet 인터랙티브 지도(live), 04~17편은 기존 정적 지도
+    var live = !!(em.live && window.L);
+    $('mm-events').classList.toggle('live', live);
+    $('mm-live').hidden = !live;
+    $('mm-scroll').hidden = live;
+    if (live) {
+      var lsig = mm.mapId + '|live|' + em.pins.length;
+      if (mm.builtSig !== lsig) {
+        mm.builtSig = lsig;
+        $('mm-panels').innerHTML = '';
+        var lch = '';
+        pins.forEach(function (p, i) {
+          lch += '<button type="button" class="mm-chip" data-chip="' + i + '" role="tab" aria-selected="false"><span class="mm-chip-no num">' + p.no + '</span>' + esc(p.chip) + '</button>';
+        });
+        $('mm-chips').innerHTML = lch;
+        $('mm-flow').textContent = em.flow || '';
+        mmLiveBuild(em);
+      }
+      mmSelect(mm.sel || 0, true);
+      return;
+    }
+    if (mmLive.map) mmLiveClear();
     var sig = mm.mapId + '|' + mm.rid + '|' + em.pins.length;
     if (mm.builtSig !== sig) {
       mm.builtSig = sig;
@@ -3429,6 +3544,11 @@
     }
     mmRenderCard(pins[idx]);
     mmLayoutPad();
+    if (isLiveMap()) {
+      mmLiveSyncActive();
+      mmLiveGoTo(idx, !!fromOpen);
+      return;
+    }
     if (fromOpen) {
       requestAnimationFrame(function () {
         requestAnimationFrame(function () { mmScrollToPin(idx, true); });
@@ -3438,12 +3558,170 @@
     }
   }
 
+  /* ============================================================
+     인터랙티브 사건 지도 — 01~03편 (Leaflet + CARTO Voyager 타일)
+     · pinch zoom / drag, 핀 위 말풍선 사진 마커, 사건 순서 오렌지 점선 + 방향 화살표
+     · 탭/칩 → flyTo·panTo + 하단 카드 동기화. 04~17편은 기존 정적 지도 유지.
+     ============================================================ */
+  var mmLive = { map: null, layer: null, cluster: null, route: null, routeHalo: null, markers: [], arrows: [] };
+
+  function isLiveMap() {
+    var em = currentEventMap();
+    return !!(em && em.live && window.L && mmLive.map && !$('mm-live').hidden);
+  }
+
+  function mmLiveClear() {
+    var map = mmLive.map;
+    if (map) {
+      if (mmLive.layer) { try { map.removeLayer(mmLive.layer); } catch (e) {} }
+      if (mmLive.routeHalo) { try { map.removeLayer(mmLive.routeHalo); } catch (e) {} }
+      if (mmLive.route) { try { map.removeLayer(mmLive.route); } catch (e) {} }
+      mmLive.arrows.forEach(function (ar) { try { map.removeLayer(ar.marker); } catch (e) {} });
+    }
+    mmLive.layer = null; mmLive.cluster = null; mmLive.route = null; mmLive.routeHalo = null;
+    mmLive.markers = []; mmLive.arrows = [];
+  }
+
+  function mmBalloonHtml(p) {
+    return '<div class="mmb">' +
+      '<div class="mmb-photo"><img src="' + esc(p.photo) + '" alt="" draggable="false"><span class="mmb-no">' + esc(String(p.no)) + '</span></div>' +
+      '<div class="mmb-cap"><b class="mmb-name">' + esc(p.chip) + '</b><i class="mmb-who">' + esc(p.who || p.phase || '') + '</i></div>' +
+      '<span class="mmb-tail" aria-hidden="true"></span>' +
+    '</div>';
+  }
+
+  function mmLiveBuild(em) {
+    if (!window.L) return;
+    var map = mmLive.map;
+    if (!map) {
+      map = L.map('mm-live-map', {
+        zoomSnap: 0.25, zoomDelta: 0.5, minZoom: 3, maxZoom: 16,
+        zoomControl: true, attributionControl: true, inertia: true
+      });
+      map.attributionControl.setPrefix(false);
+      // 저채도 지형 타일 — 바다·지형·나라 라벨이 잔잔하게 보이는 Esri World Topo Map (키 없이 공개)
+      L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19, maxNativeZoom: 18, detectRetina: true,
+        attribution: '&copy; <a href="https://www.esri.com/en-us/arcgis/products/arcgis-online/basemaps" target="_blank" rel="noopener">Esri</a> &mdash; Esri, USGS, DeLorme, NAVTEQ, TomTom'
+      }).addTo(map);
+      map.on('zoomend moveend', function () { mmLiveSyncArrows(); mmLiveSyncActive(); });
+      mmLive.map = map;
+    }
+    mmLiveClear();
+    map.invalidateSize();
+    var pins = em.pins;
+
+    // 경로 — 사건 순서대로 오렌지 점선 (흰 halo 위에)
+    var pts = pins.map(function (p) { return [p.lat, p.lng]; });
+    mmLive.routeHalo = L.polyline(pts, { color: '#FFFFFF', weight: 7, opacity: .74, dashArray: '1 9', lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
+    mmLive.route = L.polyline(pts, { color: '#E8551A', weight: 3.2, opacity: .96, dashArray: '1 9', lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
+
+    // 진행 방향 화살표 — 1 → 2 → 3 구간 중간에 배치
+    var ARR = '<span class="mm-arr-rot"><svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><path class="mm-arr-halo" d="M3 11 H17.5 M11.5 4.8 L17.8 11 L11.5 17.2"/><path class="mm-arr-line" d="M3 11 H17.5 M11.5 4.8 L17.8 11 L11.5 17.2"/></svg></span>';
+    for (var i = 0; i < pins.length - 1; i++) {
+      var a = pins[i], b = pins[i + 1];
+      var am = L.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], {
+        interactive: false, keyboard: false,
+        icon: L.divIcon({ className: 'mm-arr-icon', iconSize: [22, 22], iconAnchor: [11, 11], html: ARR })
+      }).addTo(map);
+      mmLive.arrows.push({ marker: am, a: [a.lat, a.lng], b: [b.lat, b.lng] });
+    }
+
+    // 말풍선 사진 마커 (선택된 핀은 오렌지 강조)
+    var sel = state.mapModal.sel || 0;
+    var markers = pins.map(function (p, idx) {
+      var m = L.marker([p.lat, p.lng], {
+        icon: L.divIcon({ className: 'mm-balloon-icon' + (idx === sel ? ' active' : ''), html: mmBalloonHtml(p), iconSize: [78, 80], iconAnchor: [39, 80] }),
+        riseOnHover: true, keyboard: false
+      });
+      m.on('click', function () { mmSelect(idx); });
+      return m;
+    });
+    mmLive.markers = markers;
+    if (L.markerClusterGroup) {
+      var cg = L.markerClusterGroup({
+        showCoverageOnHover: false, spiderfyOnMaxZoom: true, zoomToBoundsOnClick: true,
+        maxClusterRadius: em.clusterRadius || 70, disableClusteringAtZoom: 10, animate: true, chunkedLoading: false,
+        iconCreateFunction: function (c) {
+          return L.divIcon({ className: 'mm-cluster-icon', html: '<div class="mm-cluster"><b>' + c.getChildCount() + '</b><i>사건</i></div>', iconSize: [46, 46], iconAnchor: [23, 23] });
+        }
+      });
+      cg.addLayers(markers);
+      cg.addTo(map);
+      mmLive.layer = cg; mmLive.cluster = cg;
+    } else {
+      markers.forEach(function (m) { m.addTo(map); });
+    }
+    mmLiveSyncArrows();
+    mmLiveSyncActive();
+  }
+
+  function mmLiveSyncActive() {
+    var sel = state.mapModal.sel || 0;
+    mmLive.markers.forEach(function (m, i) {
+      var el = m.getElement && m.getElement();
+      if (el) el.classList.toggle('active', i === sel);
+    });
+  }
+
+  function mmLiveSyncArrows() {
+    var map = mmLive.map;
+    if (!map) return;
+    mmLive.arrows.forEach(function (ar) {
+      var el = ar.marker.getElement && ar.marker.getElement();
+      if (!el) return;
+      var p1 = map.latLngToContainerPoint(ar.a), p2 = map.latLngToContainerPoint(ar.b);
+      var dx = p2.x - p1.x, dy = p2.y - p1.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 46) { el.style.display = 'none'; return; }
+      el.style.display = '';
+      var rot = el.querySelector('.mm-arr-rot');
+      if (rot) rot.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + 'deg)';
+    });
+  }
+
+  function mmLiveGoTo(idx, initial) {
+    var em = currentEventMap();
+    var map = mmLive.map;
+    if (!em || !map) return;
+    var p = em.pins[idx];
+    if (!p || p.lat == null) return;
+    if (initial) {
+      var b = L.latLngBounds(em.pins.map(function (q) { return [q.lat, q.lng]; }));
+      var ov = ($('mm-card').offsetHeight || 0) + ($('mm-chips').offsetHeight || 0) + 12;
+      map.invalidateSize();
+      map.fitBounds(b, { paddingTopLeft: L.point(42, 126), paddingBottomRight: L.point(42, ov + 26), maxZoom: 9.25, animate: false });
+      mmLiveSyncArrows();
+      mmLiveSyncActive();
+      return;
+    }
+    // 카드에 가리지 않는 지도 영역(카드 위)의 가운데로 핀이 오게 목표 중심을 살짝 남쪽으로 보정
+    var size = map.getSize();
+    var ov = ($('mm-card').offsetHeight || 0) + ($('mm-chips').offsetHeight || 0);
+    var visH = Math.max(180, size.y - ov);
+    var shiftY = (size.y / 2) - (visH / 2);
+    function shifted(zoom) {
+      var pt = map.project([p.lat, p.lng], zoom);
+      pt.y += shiftY;
+      return map.unproject(pt, zoom);
+    }
+    var el = mmLive.markers[idx] && mmLive.markers[idx].getElement && mmLive.markers[idx].getElement();
+    if (el && el.isConnected) {
+      map.panTo(shifted(map.getZoom()), { animate: true, duration: 0.45 });
+    } else {
+      var z = Math.max(map.getZoom(), p.zoom || 9.5);
+      map.flyTo(shifted(z), z, { duration: 0.7 });
+      setTimeout(function () { mmLiveSyncActive(); }, 750);
+    }
+  }
+
   function mmRenderCard(p) {
     var c = $('mm-card');
     if (!c) return;
     c.innerHTML =
       '<button type="button" class="mm-photo" data-mm-photo aria-label="현장 사진 크게 보기"><img src="' + esc(p.photo) + '" alt="' + esc(p.photoAlt) + '"></button>' +
       '<div class="mm-card-body">' +
+        ((p.who || p.phase) ? '<div class="mm-card-tags">' + (p.who ? '<span class="mm-tag mm-tag-who">' + esc(p.who) + '</span>' : '') + (p.phase ? '<span class="mm-tag">' + esc(p.phase) + '</span>' : '') + '</div>' : '') +
         '<div class="mm-card-head"><span class="mm-no num">' + p.no + '</span><span class="mm-card-title">' + esc(p.title) + '</span><span class="mm-card-ref">' + esc(p.scripture) + '</span></div>' +
         '<p class="mm-card-sum">' + fmt(p.sum) + '</p>' +
         '<div class="mm-card-now"><span class="mm-now-k">현재 지명</span><span class="mm-now-v">' + esc(p.now) + '</span>' +
@@ -3454,8 +3732,10 @@
 
   function mmLayoutPad() {
     var pad = $('mm-pad');
-    if (!pad) return;
-    var h = ($('mm-card').offsetHeight || 0) + ($('mm-chips').offsetHeight || 0) + 36;
+    var ov = ($('mm-card').offsetHeight || 0) + ($('mm-chips').offsetHeight || 0);
+    if ($('mm-live-map')) $('mm-live-map').style.setProperty('--mm-ov', (ov + 8) + 'px');
+    if (!pad || isLiveMap()) return;
+    var h = ov + 36;
     pad.style.height = h + 'px';
   }
 
