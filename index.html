@@ -9,11 +9,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-1330">
+<meta name="app-version" content="20261226-1400">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon3">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon3">
-<link rel="manifest" href="manifest.json?v=icon3">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon4">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon4">
+<link rel="manifest" href="manifest.json?v=icon4">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/bible-docent/AI_GUIDE.md">
 <title>성경 도슨트</title>
@@ -196,18 +196,18 @@
   .top {
     position: sticky; top: 0; z-index: 30;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
-    background: var(--top-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
+    background: var(--ground);
     border-bottom: 1px solid var(--line);
   }
   .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
   .brand-mark {
-    width: 36px; height: 36px; border-radius: 12px; flex: 0 0 auto;
-    background: linear-gradient(155deg, #2A2413, #15151A);
+    width: 36px; height: 36px; border-radius: 10px; flex: 0 0 auto; overflow: hidden;
+    background: #111113;
     border: 1px solid var(--accent-line);
     display: flex; align-items: center; justify-content: center;
   }
-  .brand-mark svg { width: 22px; height: 22px; }
+  .brand-mark img, .brand-mark svg { display: block; width: 100%; height: 100%; object-fit: cover; }
   .brand-text { min-width: 0; }
   .brand-name { font-size: 16.5px; font-weight: 900; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; }
   .brand-sub { font-size: 10px; font-weight: 700; color: var(--faint); letter-spacing: .04em; white-space: nowrap; }
@@ -843,10 +843,11 @@
 
   /* app shell */
   .app-screen { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
-  .top { padding: calc(env(safe-area-inset-top, 0px) + 6px) 16px 6px; gap: 8px; background: var(--top-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+  .top { padding: calc(env(safe-area-inset-top, 0px) + 9px) 16px 9px; gap: 8px; background: var(--ground); border-bottom: 1px solid var(--line); box-shadow: 0 6px 14px -10px rgba(0, 0, 0, .55); }
+  html[data-theme="light"] .top { box-shadow: 0 6px 14px -12px rgba(60, 50, 30, .28); }
   .brand { gap: 8px; }
-  .brand-mark { width: 30px; height: 30px; border-radius: 6px; background: #111113 !important; border: 0; box-shadow: none; }
-  .brand-mark svg { width: 19px; height: 19px; }
+  .brand-mark { width: 32px; height: 32px; border-radius: 8px; background: #111113 !important; border: 0; box-shadow: none; overflow: hidden; }
+  .brand-mark img, .brand-mark svg { width: 100%; height: 100%; }
   .brand-name { font-size: 15px; font-weight: 800; letter-spacing: -.03em; }
   .brand-sub { font-size: 9.5px; font-weight: 500; color: var(--faint); letter-spacing: .05em; }
   .top-actions { gap: 6px; }
@@ -1871,7 +1872,7 @@
 <div id="lock-screen" class="lock-screen">
   <div class="lock-inner">
     <div class="lock-emblem" aria-hidden="true">
-      <img class="lock-emblem-img" src="apple-touch-icon.png?v=icon3" alt="">
+      <img class="lock-emblem-img" src="apple-touch-icon.png?v=icon4" alt="">
     </div>
     <h1 class="lock-title">성경 <b>도슨트</b></h1>
     <div class="lock-kicker">구약·신약 17편 · 시간순 성경 도슨트</div>
@@ -1976,11 +1977,7 @@
   <header class="top">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none">
-          <path d="M32 8v28" stroke="#D6C49C" stroke-width="6" stroke-linecap="round"/>
-          <path d="M20 19h24" stroke="#D6C49C" stroke-width="6" stroke-linecap="round"/>
-          <path d="M9 35c7.4-1.4 15.4 0 23 3.8 7.6-3.8 15.6-5.2 23-3.8v12.6c-7.4-1.4-15.4 0-23 3.8-7.6-3.8-15.6-5.2-23-3.8V35Z" fill="#F4F4F5"/>
-        </svg>
+        <img class="brand-mark-img" src="apple-touch-icon.png?v=icon4" alt="">
       </div>
       <div class="brand-text">
         <div class="brand-name">성경 도슨트</div>
