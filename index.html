@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-1300">
+<meta name="app-version" content="20261226-1330">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon3">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon3">
@@ -1516,6 +1516,7 @@
   #mm-live .mm-pin-tag.side-r { left: 21px; }
   #mm-live .mm-pin-tag.side-l { right: 21px; }
   #mm-live .mm-pin.tag-on .mm-pin-tag, #mm-live .mm-pin.active .mm-pin-tag { display: inline-flex; }
+  #mm-live #mm-pins.measuring .mm-pin-tag { display: inline-flex; }  /* 빌드 때 실제 이름표 폭 측정용(1프레임) */
   #mm-live .mm-pin.active .mm-pin-tag { background: var(--pin); border-color: var(--pin); color: var(--on-pin); }
   #mm-live .mm-callout { position: absolute; left: 0; bottom: 21px; display: none; flex-direction: column; align-items: center; width: 80px; transform: translateX(-50%); }
   #mm-live.map-detail .mm-pin.active .mm-callout { display: flex; }
@@ -1541,6 +1542,10 @@
   html[data-theme="light"] .mm-fit-btn { box-shadow: 0 3px 12px rgba(17, 17, 17, .14); }
   .mm-flow { position: absolute; left: 50%; bottom: calc(var(--mm-ov, 0px) + 8px); transform: translateX(-50%); z-index: 700; max-width: calc(100% - 28px); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .55); background: rgba(26, 30, 34, .62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #F7F4EC; font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; transition: bottom .25s ease; }
   .mm-flow:empty { display: none; }
+  .mm-flow .mmf-tag { display: inline-block; margin-right: 6px; padding: 1px 7px 2px; border-radius: 999px; background: var(--pin); color: var(--on-pin); font-size: 9.5px; font-weight: 800; letter-spacing: 0; vertical-align: 1px; }
+  /* '이 사건만' 필터 중에는 우상단 버튼이 필터 해제(전체 사건 보기)가 된다 */
+  .mm-fit-btn.filter-on { background: var(--pin); border-color: var(--pin); color: var(--on-pin); }
+  .mm-chip.mm-chip-all { border-style: dashed; color: var(--quiet); font-weight: 700; }
   /* 접히는 하단 시트 — 손잡이 바(46px)+카드, 우측 구석 큼직한 화살표 버튼 */
   .mm-events.live .mm-sheet { position: absolute; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom)); z-index: 5; transition: transform .3s cubic-bezier(.22, .8, .24, 1); will-change: transform; }
   .mm-events.live .mm-sheet .mm-card { position: relative; left: auto; right: auto; bottom: auto; margin: 0 10px; border-radius: 0 0 10px 10px; border-top: 0; box-shadow: 0 12px 28px rgba(0, 0, 0, .3); }
@@ -1941,7 +1946,7 @@
 <!-- ============ Google 첫 로그인 — 성함 입력 + 개인정보 수집·이용 동의 게이트 ============ -->
 <div id="profile-consent-modal" class="pc-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pc-title">
   <div class="pc-card">
-    <div class="pc-kicker">Google 로그인 · 마지막 한 단계</div>
+    <div class="pc-kicker">이용 전 필수 동의</div>
     <h2 class="pc-title" id="pc-title">성함을 알려 주세요</h2>
     <p class="pc-sub">원활한 이용과 읽기 현황 확인을 위해 성함을 입력해 주세요.</p>
     <label class="auth-label" for="pc-name">성함</label>
@@ -2337,7 +2342,7 @@
   var USER_PATH = 'bible_docent_users/';          // {userId, nickname, pinSalt, pinHash, createdAt}
   var USER_PROGRESS_PATH = 'bible_docent_progress/'; // {completed, bookmarks, memos, highlights, updatedAt}
 
-  /* PIN — 앱 코드에는 도협·아내의 salt+해시만 둔다(평문 없음). 새 사용자는 bible_docent_users 에 해시를 저장한다.
+  /* PIN — 앱 코드에는 내장 계정(아내)의 salt+해시만 둔다(평문 없음). 새 사용자는 bible_docent_users 에 해시를 저장한다.
      PIN 통과 전에는 진도·본문 문서를 읽지 않는다. */
   var PIN_SALT = 'bible-docent-v1';
 
@@ -2394,7 +2399,7 @@
     bookmarkDirty: false,
     read: { key: '', visited: {} },
     quiz: { open: false, mode: '', items: [], answered: {}, graded: false, passed: false, busy: false, lastSig: '', review: false },
-    mapModal: { open: false, rid: '', mapId: '', sel: 0, builtSig: '', focusPin: -1 }
+    mapModal: { open: false, rid: '', mapId: '', sel: 0, builtSig: '', focusPin: -1, filter: null, focusNo: -1 }
   };
 
   /* ============================================================
@@ -2413,16 +2418,15 @@
 
   /* ============================================================
      사용자 — 이름(아이디) + 비밀번호 로그인 / 회원가입
-     · 도협·아내는 코드의 salt+해시(BUILTIN_USERS), 새 사용자는 bible_docent_users 문서의 salt+해시로 확인한다.
+     · 내장 계정(아내)은 코드의 salt+해시(BUILTIN_USERS), 새 사용자(Google로 병합된 도협 계정 포함)는 bible_docent_users 문서의 salt+해시로 확인한다.
      · 로그인·가입에 성공하면 localStorage 세션(bible_docent_session_v1)을 저장해 다음 접속부터 자동 로그인한다.
      · 비밀번호는 4자리 이상 자유 문자열(숫자·영문). 기존 4자리 PIN 사용자도 그대로 로그인된다.
      ============================================================ */
   var BUILTIN_USERS = {
-    dohyeob: { nickname: '도협', hash: '1b3498496f36ad3f16813e981a22a621e85904a78f29363ff78edbef4507ed48' },
     wife: { nickname: '아내', hash: '7ead7370887ee3fabc83f44986f517261e86704f887b8b32011772d803b295ed' }
   };
-  // 이름(아이디) 입력으로 들어오는 이름을 내부 아이디로 이어 준다.
-  var NAME_ALIASES = { '도협': 'dohyeob', 'dohyeob': 'dohyeob', '아내': 'wife', 'wife': 'wife' };
+  // 이름(아이디) 입력으로 들어오는 이름을 내부 아이디로 이어 준다. (도협 내장 계정은 제거됨 — Google 계정으로 병합)
+  var NAME_ALIASES = { '아내': 'wife', 'wife': 'wife' };
   var MIN_PASSWORD_LEN = 4;
 
   function slugifyUser(raw) {
@@ -2703,7 +2707,7 @@
 
   /* ============================================================
      로그인 · 회원가입 (이름 + 비밀번호)
-     - 이름(아이디)은 내부 uid 로 이어 준다(도협→dohyeob, 아내→wife).
+     - 이름(아이디)은 내부 uid 로 이어 준다(아내→wife). 내장 계정은 wife 뿐이다(도협은 Google 계정으로 병합 — 코드에 내장 안 함).
      - 비밀번호는 4자리 이상 자유 문자열(숫자·영문). 기존 4자리 PIN 도 그대로 로그인된다.
      - 5회 연속 실패하면 그 이름으로 30초 동안 입력을 잠근다.
      ============================================================ */
@@ -4285,7 +4289,7 @@
      · overview: 첫 페이지 "이 시대의 무대" 카드 (탭 → 큰 지도)
      · trans: 본문 인물·무대 전환 지점 카드 (탭 → 큰 지도, 해당 핀 포커스)
      ============================================================ */
-  var MINI_MAPS = {"overview":{"r01":{"base":"b_r01","pins":[{"no":1,"x":678.2,"y":506.8,"label":"에덴","side":"l","hi":false},{"no":2,"x":555.8,"y":33.2,"label":"아라랏산","side":"r","hi":false},{"no":3,"x":561.5,"y":426.7,"label":"시날 평지","side":"l","hi":false}],"minor":[],"route":"M678.2 506.8L561.5 426.7L555.8 33.2","labels":[{"x":392.0,"y":354.5,"text":"메소포타미아","kind":"region"},{"x":369.9,"y":197.0,"text":"유프라테스강","kind":"river"},{"x":551.5,"y":300.8,"text":"티그리스강","kind":"river"}]},"r02":{"base":"b_r02","pins":[{"no":1,"x":873.4,"y":458.2,"label":"우르","side":"l","hi":false},{"no":2,"x":485.7,"y":68.3,"label":"하란","side":"r","hi":false},{"no":3,"x":280.1,"y":377.7,"label":"가나안 · 세겜","side":"l","hi":false},{"no":9,"x":86.6,"y":471.7,"label":"애굽","side":"r","hi":false}],"minor":[{"x":277.6,"y":405.8},{"x":270.2,"y":421.6},{"x":253.2,"y":439.8},{"x":276.8,"y":396.0},{"x":298.7,"y":381.1}],"route":"M873.4 458.2L485.7 68.3L280.1 377.7L270.2 421.6L253.2 439.8L86.6 471.7","labels":[{"x":67.4,"y":267.3,"text":"지중해","kind":"sea"},{"x":670.4,"y":220.9,"text":"메소포타미아","kind":"region"}]},"r03":{"base":"b_r03","pins":[{"no":1,"x":310.2,"y":52.3,"label":"고센","side":"r","hi":false},{"no":2,"x":419.4,"y":183.4,"label":"홍해","side":"l","hi":false},{"no":3,"x":599.8,"y":398.7,"label":"시내산","side":"r","hi":false}],"minor":[],"route":"M310.2 52.3L419.4 183.4L599.8 398.7","labels":[{"x":529.9,"y":244.8,"text":"시내 반도","kind":"region"},{"x":663.1,"y":480.2,"text":"홍해","kind":"sea"},{"x":197.1,"y":36.8,"text":"나일 삼각주","kind":"river"}]}},"trans":{"r01":[{"base":"b_r01","pins":[{"no":1,"x":678.2,"y":506.8,"label":"에덴","side":"l","hi":false},{"no":2,"x":555.8,"y":33.2,"label":"아라랏산","side":"r","hi":true},{"no":3,"x":561.5,"y":426.7,"label":"시날 평지","side":"l","hi":false}],"minor":[],"route":"M678.2 506.8L561.5 426.7L555.8 33.2","labels":[{"x":392.0,"y":354.5,"text":"메소포타미아","kind":"region"},{"x":369.9,"y":197.0,"text":"유프라테스강","kind":"river"},{"x":551.5,"y":300.8,"text":"티그리스강","kind":"river"}],"id":"t_flood","section":"s_flood","afterParagraph":-1,"pin":1,"kicker":"무대 전환 · 홍수 이후","title":"방주가 머문 곳 · 아라랏산"}],"r02":[{"base":"b_t_jacob","pins":[{"no":7,"x":420.2,"y":278.7,"label":"벧엘","side":"l","hi":true},{"no":8,"x":553.0,"y":188.6,"label":"얍복","side":"r","hi":false}],"minor":[{"x":440.5,"y":167.8},{"x":425.2,"y":338.1},{"x":380.1,"y":434.1}],"route":"M420.2 278.7L486.6 243.4L553.0 188.6","labels":[{"x":241.0,"y":477.7,"text":"가나안","kind":"region"},{"x":529.8,"y":427.1,"text":"사해","kind":"sea"}],"id":"t_jacob","section":"s_jacob","afterParagraph":0,"pin":6,"kicker":"인물 전환 · 야곱","title":"야곱의 무대 · 벧엘에서 얍복으로"},{"base":"b_t_joseph","pins":[{"no":6,"x":886.7,"y":245.4,"label":"브엘세바","side":"l","hi":false},{"no":9,"x":242.8,"y":369.0,"label":"애굽","side":"r","hi":true}],"minor":[],"route":"M886.7 245.4L549.9 307.3L242.8 369.0","labels":[{"x":782.9,"y":128.6,"text":"가나안","kind":"region"},{"x":122.0,"y":307.3,"text":"나일 삼각주","kind":"river"}],"id":"t_joseph","section":"s_joseph","afterParagraph":0,"pin":8,"kicker":"무대 전환 · 애굽","title":"요셉의 무대 · 가나안에서 애굽으로"}],"r03":[{"base":"b_r03","pins":[{"no":1,"x":310.2,"y":52.3,"label":"고센","side":"r","hi":false},{"no":2,"x":419.4,"y":183.4,"label":"홍해","side":"l","hi":false},{"no":3,"x":599.8,"y":398.7,"label":"시내산","side":"r","hi":true}],"minor":[],"route":"M310.2 52.3L419.4 183.4L599.8 398.7","labels":[{"x":529.9,"y":244.8,"text":"시내 반도","kind":"region"},{"x":663.1,"y":480.2,"text":"홍해","kind":"sea"}],"id":"t_sinai","section":"s_sinai","afterParagraph":-1,"pin":2,"kicker":"무대 전환 · 시내산","title":"시내 광야 · 시내산 언약"}]}};
+  var MINI_MAPS = {"overview":{"r01":{"base":"b_r01","pins":[{"no":1,"x":678.2,"y":506.8,"label":"에덴","side":"l","hi":false},{"no":2,"x":555.8,"y":33.2,"label":"아라랏산","side":"r","hi":false},{"no":3,"x":561.5,"y":426.7,"label":"시날 평지","side":"l","hi":false}],"minor":[],"route":"M678.2 506.8L561.5 426.7L555.8 33.2","labels":[{"x":392.0,"y":354.5,"text":"메소포타미아","kind":"region"},{"x":369.9,"y":197.0,"text":"유프라테스강","kind":"river"},{"x":551.5,"y":300.8,"text":"티그리스강","kind":"river"}]},"r02":{"base":"b_r02","pins":[{"no":1,"x":873.4,"y":458.2,"label":"우르","side":"l","hi":false},{"no":2,"x":485.7,"y":68.3,"label":"하란","side":"r","hi":false},{"no":3,"x":280.1,"y":377.7,"label":"가나안 · 세겜","side":"l","hi":false},{"no":9,"x":86.6,"y":471.7,"label":"애굽","side":"r","hi":false}],"minor":[{"x":277.6,"y":405.8},{"x":270.2,"y":421.6},{"x":253.2,"y":439.8},{"x":276.8,"y":396.0},{"x":298.7,"y":381.1}],"route":"M873.4 458.2L485.7 68.3L280.1 377.7L270.2 421.6L253.2 439.8L86.6 471.7","labels":[{"x":67.4,"y":267.3,"text":"지중해","kind":"sea"},{"x":670.4,"y":220.9,"text":"메소포타미아","kind":"region"}]},"r03":{"base":"b_r03","pins":[{"no":1,"x":310.2,"y":52.3,"label":"고센","side":"r","hi":false},{"no":2,"x":419.4,"y":183.4,"label":"홍해","side":"l","hi":false},{"no":3,"x":599.8,"y":398.7,"label":"시내산","side":"r","hi":false}],"minor":[],"route":"M310.2 52.3L419.4 183.4L599.8 398.7","labels":[{"x":529.9,"y":244.8,"text":"시내 반도","kind":"region"},{"x":663.1,"y":480.2,"text":"홍해","kind":"sea"},{"x":197.1,"y":36.8,"text":"나일 삼각주","kind":"river"}]}},"trans":{"r01":[{"base":"b_r01","pins":[{"no":1,"x":678.2,"y":506.8,"label":"에덴","side":"l","hi":false},{"no":2,"x":555.8,"y":33.2,"label":"아라랏산","side":"r","hi":true}],"minor":[],"route":"M678.2 506.8L555.8 33.2","labels":[{"x":392.0,"y":354.5,"text":"메소포타미아","kind":"region"},{"x":369.9,"y":197.0,"text":"유프라테스강","kind":"river"},{"x":551.5,"y":300.8,"text":"티그리스강","kind":"river"}],"id":"t_flood","section":"s_flood","afterParagraph":-1,"pin":0,"focusNo":2,"pinNos":[1,2],"label":"홍수 이후 · 방주가 머문 아라랏산","kicker":"무대 전환 · 홍수 이후","title":"방주가 머문 곳 · 아라랏산"},{"base":"b_r01","pins":[{"no":2,"x":555.8,"y":33.2,"label":"아라랏산","side":"r","hi":false},{"no":3,"x":561.5,"y":426.7,"label":"시날 평지","side":"l","hi":true}],"minor":[],"route":"M555.8 33.2L561.5 426.7","labels":[{"x":392.0,"y":354.5,"text":"메소포타미아","kind":"region"},{"x":369.9,"y":197.0,"text":"유프라테스강","kind":"river"},{"x":470.0,"y":250.0,"text":"티그리스강","kind":"river"}],"id":"t_babel","section":"s_babel","afterParagraph":-1,"pin":0,"focusNo":3,"pinNos":[2,3],"label":"바벨탑 · 시날 평지에 모인 사람들","kicker":"무대 전환 · 바벨","title":"시날 평지 · 바벨탑을 쌓은 곳"}],"r02":[{"base":"b_r02","pins":[{"no":1,"x":873.4,"y":458.2,"label":"우르","side":"l","hi":false},{"no":2,"x":485.7,"y":68.3,"label":"하란","side":"r","hi":false},{"no":3,"x":280.1,"y":377.7,"label":"세겜","side":"l","hi":true}],"minor":[],"route":"M873.4 458.2L485.7 68.3L280.1 377.7","labels":[{"x":67.4,"y":267.3,"text":"지중해","kind":"sea"},{"x":670.4,"y":220.9,"text":"메소포타미아","kind":"region"},{"x":210.0,"y":440.0,"text":"가나안","kind":"region"}],"id":"t_call","section":"s_call","afterParagraph":0,"pin":0,"focusNo":3,"pinNos":[1,2,3],"label":"아브람의 이동 · 우르 → 하란 → 세겜","kicker":"무대 전환 · 부르심","title":"아브람의 무대 · 우르에서 가나안으로"},{"base":"b_t_jacob2","pins":[{"no":2,"x":595.1,"y":61.8,"label":"하란","side":"r","hi":false},{"no":8,"x":368.2,"y":441.6,"label":"얍복","side":"r","hi":true}],"minor":[{"x":341.6,"y":459.7}],"route":"M595.1 61.8L500.0 198.4L420.1 327.5L383.5 414.8L341.6 459.7L368.2 441.6","labels":[{"x":255,"y":395,"text":"지중해","kind":"sea"},{"x":650,"y":330,"text":"메소포타미아","kind":"region"},{"x":290,"y":480,"text":"벧엘","kind":"place"}],"id":"t_jacob","section":"s_jacob","afterParagraph":0,"pin":0,"focusNo":8,"pinNos":[2,8],"label":"야곱의 이동 · 하란 → 얍복 (벧엘 경유)","kicker":"인물 전환 · 야곱","title":"야곱의 무대 · 하란에서 얍복으로"},{"base":"b_t_joseph","pins":[{"no":6,"x":886.7,"y":245.4,"label":"브엘세바","side":"l","hi":false},{"no":9,"x":242.8,"y":369.0,"label":"애굽","side":"r","hi":true}],"minor":[],"route":"M886.7 245.4L549.9 307.3L242.8 369.0","labels":[{"x":782.9,"y":128.6,"text":"가나안","kind":"region"},{"x":122.0,"y":307.3,"text":"나일 삼각주","kind":"river"}],"id":"t_joseph","section":"s_joseph","afterParagraph":0,"pin":0,"focusNo":9,"pinNos":[6,9],"label":"요셉의 이동 · 브엘세바 → 애굽","kicker":"무대 전환 · 애굽","title":"요셉의 무대 · 가나안에서 애굽으로"}],"r03":[{"base":"b_r03","pins":[{"no":1,"x":310.2,"y":52.3,"label":"고센","side":"r","hi":false},{"no":2,"x":419.4,"y":183.4,"label":"홍해","side":"l","hi":true}],"minor":[],"route":"M310.2 52.3L419.4 183.4","labels":[{"x":197.1,"y":36.8,"text":"나일 삼각주","kind":"river"},{"x":529.9,"y":244.8,"text":"시내 반도","kind":"region"},{"x":663.1,"y":480.2,"text":"홍해","kind":"sea"}],"id":"t_redsea","section":"s_redsea","afterParagraph":-1,"pin":0,"focusNo":2,"pinNos":[1,2],"label":"출애굽 · 라암셋에서 홍해로","kicker":"무대 전환 · 홍해","title":"출애굽의 무대 · 라암셋에서 홍해로"},{"base":"b_r03","pins":[{"no":2,"x":419.4,"y":183.4,"label":"홍해","side":"l","hi":false},{"no":3,"x":599.8,"y":398.7,"label":"시내산","side":"r","hi":true}],"minor":[],"route":"M419.4 183.4L599.8 398.7","labels":[{"x":560,"y":250,"text":"시내 반도","kind":"region"},{"x":663.1,"y":480.2,"text":"홍해","kind":"sea"}],"id":"t_sinai","section":"s_sinai","afterParagraph":-1,"pin":0,"focusNo":3,"pinNos":[2,3],"label":"시내 광야 · 홍해에서 시내산으로","kicker":"무대 전환 · 시내산","title":"시내 광야 · 홍해에서 시내산으로"}]}};
   function mmNum(v) { return Math.round(v * 10) / 10; }
   function mmParsePts(str) { var n = String(str || '').match(/-?\d+(?:\.\d+)?/g) || []; var out = []; for (var i = 0; i + 1 < n.length; i += 2) out.push([Number(n[i]), Number(n[i + 1])]); return out; }
   /* 유선형(베지어) 경로 — 점 2개면 살짝 휘는 호, 3개 이상이면 Catmull-Rom 곡선 */
@@ -4425,8 +4429,8 @@
       '<span class="ovmm-cap"><span>이 시대의 무대 · 눌러서 크게 보기</span><span class="chev" aria-hidden="true">›</span></span>' +
       '</button>';
   }
-  function transitionMapHtml(tr) {
-    return '<button type="button" class="tr-map" data-tr-map="' + tr.pin + '" aria-label="' + esc(tr.title) + ' 지도 크게 보기">' +
+  function transitionMapHtml(tr, rid) {
+    return '<button type="button" class="tr-map" data-tr-map="' + tr.pin + '" data-tr-id="' + esc(tr.id || '') + '" data-tr-rid="' + esc(rid || '') + '" aria-label="' + esc(tr.title) + ' 지도 크게 보기">' +
       '<span class="trm-head"><span class="trm-kicker">' + esc(tr.kicker) + '</span></span>' +
       '<span class="trm-frame">' + miniMapSvgHtml(tr, { trans: true }) + '</span>' +
       '<span class="trm-cap"><span class="trm-title">' + esc(tr.title) + '</span><span class="trm-more">지도에서 보기 <span class="chev" aria-hidden="true">›</span></span></span>' +
@@ -4471,9 +4475,50 @@
     ]
   };
 
+  /* 전환 미니 지도 필터 — 탭한 미니 지도가 다루는 핀(pinNos)과 그 구간 경로만 큰 지도에 표시한다.
+     필터가 없으면(첫 페이지 개요 지도 · 하단 바 '사건 지도') 그 장 전체 핀과 전체 경로를 그대로 보여 준다. */
   function currentEventMap() {
     var mm = state.mapModal;
-    return (mm && mm.mapId && EVENT_MAPS[mm.mapId]) || null;
+    var em = (mm && mm.mapId && EVENT_MAPS[mm.mapId]) || null;
+    if (!em) return null;
+    var f = mm.filter;
+    if (!f || !f.pinNos || !f.pinNos.length) return em;
+    var byNo = {}, pins = [];
+    (em.pins || []).forEach(function (p) { byNo[p.no] = p; });
+    f.pinNos.forEach(function (no) { if (byNo[no]) pins.push(byNo[no]); });
+    if (!pins.length) return em;
+    var out = {};
+    Object.keys(em).forEach(function (k) { out[k] = em[k]; });
+    out.pins = pins;
+    out.filtered = true;
+    out.allCount = (em.pins || []).length;
+    return out;
+  }
+  function mmFilterSelIndex(pins, focusNo) {
+    if (focusNo != null && focusNo >= 0) {
+      for (var i = 0; i < pins.length; i++) if (Number(pins[i].no) === Number(focusNo)) return i;
+    }
+    return 0;
+  }
+  function mmFilterText(f) { return (f && (f.label || f.title)) || '이 사건만'; }
+  function mmSyncFilterUi(f, em) {
+    var fit = $('mm-fit'), flow = $('mm-flow');
+    if (fit) {
+      fit.textContent = f ? '전체 사건 보기' : '전체 보기';
+      fit.setAttribute('aria-label', f ? '이 사건 필터를 풀고 이 장의 전체 사건 지도 보기' : '전체 보기로 돌아가기');
+      fit.classList.toggle('filter-on', !!f);
+    }
+    if (flow) {
+      if (f) flow.innerHTML = '<span class="mmf-tag">이 사건만</span>' + esc(mmFilterText(f));
+      else flow.textContent = (em && em.flow) || '';
+    }
+  }
+  function mmClearFilter() {
+    var mm = state.mapModal;
+    if (!mm || !mm.filter) return false;
+    mm.filter = null; mm.focusNo = -1; mm.focusPin = -1; mm.sel = 0; mm.builtSig = '';
+    mmRenderEvents();
+    return true;
   }
 
   function openMapModal(opts) {
@@ -4484,11 +4529,14 @@
     var it = state.current;
     var ev = EVENT_MAPS[it.id];
     var fp = (opts && typeof opts.pin === 'number' && opts.pin >= 0) ? opts.pin : -1;
+    var flt = (opts && opts.filter && opts.filter.pinNos && opts.filter.pinNos.length) ? opts.filter : null;
     mm.open = true;
     mm.rid = it.id;
     mm.mapId = it.id;
-    mm.sel = fp >= 0 ? fp : 0;
-    mm.focusPin = fp;
+    mm.filter = flt;
+    mm.focusNo = (flt && opts.focusNo != null && !isNaN(Number(opts.focusNo))) ? Number(opts.focusNo) : -1;
+    mm.sel = flt ? 0 : (fp >= 0 ? fp : 0);
+    mm.focusPin = flt ? -1 : fp;
     mm.builtSig = '';
     mm.cardCollapsed = false;
     $('map-modal').hidden = false;
@@ -4535,7 +4583,7 @@
     mmSetCardCollapsed(!!state.mapModal.cardCollapsed, true);
     $('mm-events').classList.toggle('compact', !!em.compact);
     $('mm-title').textContent = em.title;
-    $('mm-sub').textContent = em.sub;
+    $('mm-sub').textContent = mm.filter ? mmFilterText(mm.filter) : em.sub;
     var pins = em.pins;
     // 01~03편은 일러스트 GPU 지도(live), 04~17편은 기존 정적 지도
     var live = !!em.live;
@@ -4543,7 +4591,7 @@
     $('mm-live').hidden = !live;
     $('mm-scroll').hidden = live;
     if (live) {
-      var lsig = mm.mapId + '|live|' + pins.length;
+      var lsig = mm.mapId + '|live|' + pins.map(function (p) { return p.no; }).join(',') + '|' + (mm.filter ? (mm.filter.id || 'f') : 'all');
       if (mm.builtSig !== lsig) {
         mm.builtSig = lsig;
         $('mm-panels').innerHTML = '';
@@ -4551,12 +4599,17 @@
         pins.forEach(function (p, i) {
           lch += '<button type="button" class="mm-chip" data-chip="' + i + '" role="tab" aria-selected="false"><span class="mm-chip-no num">' + p.no + '</span>' + esc(p.chip) + '</button>';
         });
+        if (mm.filter) lch += '<button type="button" class="mm-chip mm-chip-all" data-chip-all aria-label="이 장의 전체 사건 지도 보기">전체 ' + (em.allCount || '') + '개</button>';
         $('mm-chips').innerHTML = lch;
-        $('mm-flow').textContent = em.flow || '';
+        mmSyncFilterUi(mm.filter, em);
         mmLiveBuild(em);
       }
       mmSetLabelMode(mmLive.mode || 'ancient');
-      if (mm.focusPin >= 0) {
+      if (mm.filter) {
+        var fi = mmFilterSelIndex(pins, mm.focusNo);
+        mm.focusNo = -1;
+        mmSelect(fi, { initial: true });
+      } else if (mm.focusPin >= 0) {
         var fpi = mm.focusPin;
         mm.focusPin = -1;
         mmSelect(fpi, { initial: true, focus: true });
@@ -4633,6 +4686,8 @@
     if (isLiveMap()) {
       if (opts.move === false) { mmUpdateDecor(); return; }
       if (opts.initial) {
+        // 전환 미니 지도로 연 '이 사건만' 모드: 필터된 핀·구간이 모두 들어오는 뷰로 맞춘다
+        if (state.mapModal.filter) { mmSetView(mmFitTarget(pins)); return; }
         mmSetView(opts.focus ? mmPinTarget(p, mmPinZoom(p)) : mmFitTarget(pins));
         return;
       }
@@ -4941,6 +4996,16 @@
         '</span></button>';
     });
     $('mm-pins').innerHTML = h;
+    // 이름표 실제 렌더 폭을 한 번 측정 — 좁은 화면(특히 2~3핀 '이 사건만' 필터 지도)에서 이름표가 불필요하게 숨지 않게
+    var pinHost = $('mm-pins');
+    if (pinHost) {
+      pinHost.classList.add('measuring');
+      qsa('#mm-pins .mm-pin').forEach(function (el, i) {
+        var tg = el.querySelector('.mm-pin-tag');
+        if (tg && tg.offsetWidth && mmLive.pins[i]) mmLive.pins[i].tagW = tg.offsetWidth;
+      });
+      pinHost.classList.remove('measuring');
+    }
     // 지형 지명 (시대 지명 / 현재 지명)
     var defs = [];
     ['ancient', 'modern'].forEach(function (mode) {
@@ -5018,7 +5083,7 @@
     var liveEl = $('mm-live');
     if (liveEl) liveEl.classList.toggle('map-detail', detail);
     function tagRect(gi, sd) {
-      var tw = 24 + String(mmLive.pins[gi].tag).length * 11.5;
+      var tw = mmLive.pins[gi].tagW || (24 + String(mmLive.pins[gi].tag).length * 11.5);
       var qx = scr[gi][0], qy = scr[gi][1];
       return sd === 'r' ? [qx + 21, qy - 12, qx + 21 + tw, qy + 12] : [qx - 21 - tw, qy - 12, qx - 21, qy + 12];
     }
@@ -6283,7 +6348,7 @@
     // 전환 미니 지도 — 인물·무대가 바뀌는 지점(섹션 시작)에만 (01~03편). SEG_SELECTOR 밖의 button 이라 오디오 문장 수에 영향 없음
     var trMaps = (MINI_MAPS.trans && MINI_MAPS.trans[it.id]) || [];
     trMaps.forEach(function (tr) {
-      if (tr.section === s.id && (tr.afterParagraph == null || Number(tr.afterParagraph) < 0)) h += transitionMapHtml(tr);
+      if (tr.section === s.id && (tr.afterParagraph == null || Number(tr.afterParagraph) < 0)) h += transitionMapHtml(tr, it.id);
     });
     var paras = s.paragraphs || [];
     var imgs = s.images || [];
@@ -6307,7 +6372,7 @@
         if ((tn.afterParagraph == null ? 0 : Number(tn.afterParagraph)) === i) h += nativeTreeHtml(tn);
       });
       trMaps.forEach(function (tr) {
-        if (tr.section === s.id && tr.afterParagraph != null && Number(tr.afterParagraph) === i) h += transitionMapHtml(tr);
+        if (tr.section === s.id && tr.afterParagraph != null && Number(tr.afterParagraph) === i) h += transitionMapHtml(tr, it.id);
       });
     }
     tbls.forEach(function (tb) {
@@ -8327,7 +8392,11 @@
     });
     $('mm-close').addEventListener('click', closeMapModal);
     $('mm-back').addEventListener('click', closeMapModal);
-    $('mm-fit').addEventListener('click', function () { mmLiveFitAll(true); });
+    $('mm-fit').addEventListener('click', function () {
+      // '이 사건만' 필터 상태에서는 먼저 필터를 풀어 이 장의 전체 사건 지도로 돌아간다
+      if (mmClearFilter()) return;
+      mmLiveFitAll(true);
+    });
     $('mm-zoom-in').addEventListener('click', function () { if (isLiveMap()) { var v = mmVis(); mmZoomAt(v.cx, v.cy, mmV.s * 1.6, 240); } });
     $('mm-zoom-out').addEventListener('click', function () { if (isLiveMap()) { var v = mmVis(); mmZoomAt(v.cx, v.cy, mmV.s / 1.6, 240); } });
     $('mm-sheet-toggle').addEventListener('click', function (e) { e.stopPropagation(); mmSetCardCollapsed(!state.mapModal.cardCollapsed); });
@@ -8362,6 +8431,8 @@
     });
     mmLiveBind();
     $('mm-chips').addEventListener('click', function (e) {
+      var all = e.target.closest ? e.target.closest('.mm-chip[data-chip-all]') : null;
+      if (all) { mmClearFilter(); return; }
       var b = e.target.closest ? e.target.closest('.mm-chip') : null;
       if (b) mmSelect(Number(b.getAttribute('data-chip')));
     });
@@ -8425,7 +8496,19 @@
       var doneCta = e.target.closest ? e.target.closest('[data-done-cta]') : null;
       if (doneCta) { e.preventDefault(); openDoneModal(); return; }
       var trBtn = e.target.closest ? e.target.closest('.tr-map[data-tr-map]') : null;
-      if (trBtn) { e.preventDefault(); openMapModal({ pin: Number(trBtn.getAttribute('data-tr-map')) }); return; }
+      if (trBtn) {
+        e.preventDefault();
+        var trRid = trBtn.getAttribute('data-tr-rid') || (state.current && state.current.id) || '';
+        var trId = trBtn.getAttribute('data-tr-id') || '';
+        var trDef = null;
+        ((MINI_MAPS.trans && MINI_MAPS.trans[trRid]) || []).forEach(function (t) { if (t.id === trId) trDef = t; });
+        if (trDef && trDef.pinNos && trDef.pinNos.length) {
+          openMapModal({ pin: Number(trBtn.getAttribute('data-tr-map')), focusNo: trDef.focusNo, filter: { id: trDef.id, label: trDef.label || trDef.title, pinNos: trDef.pinNos } });
+        } else {
+          openMapModal({ pin: Number(trBtn.getAttribute('data-tr-map')) });
+        }
+        return;
+      }
       var mmBtn = e.target.closest ? e.target.closest('.ov-mini-map[data-mini-map]') : null;
       if (mmBtn) { e.preventDefault(); openMapModal(); return; }
       var fn = e.target.closest ? e.target.closest('.fn[data-ref]') : null;
