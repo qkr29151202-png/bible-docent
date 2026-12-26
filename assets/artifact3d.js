@@ -3,6 +3,10 @@
    · 카드 DOM 의 data-artifact-id 로 모델을 고른다.
        cyrus   → r10 '고레스 칙령' (assets/models/cyrus_cylinder.glb, British Museum BM 90920, CC BY 4.0 artfletch)
        lachish → r09 '히스기야의 개혁' (assets/models/lachish_relief.glb, British Museum 라기스 공성 부조, CC0)
+       teldan  → r06 '사울의 통치와 몰락' (assets/models/teldan.glb, 이스라엘 박물관 텔 단 비석, CC BY 4.0 Moshe Caine)
+       obelisk → r08 '이사야와 미가' (assets/models/obelisk.glb, British Museum BM 118885 검은 오벨리스크, CC BY 4.0 Nate Loper)
+       nero_corinth   → r15 '예루살렘 체포와 가이사랴의 변론' (assets/models/nero_corinth.glb, 고린도 고고학 박물관 S-1088, CC BY 4.0 Moshe Caine)
+       barkokhba_coin → r12 '십자가 죽음과 장사' (assets/models/barkokhba_coin.glb, 핀란드 문화유산청 RKHY01PR:1, CC BY 4.0 Museovirasto)
    · Three.js r170 + GLTFLoader + DRACOLoader 전부 로컬 번들(외부 CDN 0)
    · index.html 이 .ar-card[data-ar3d] 가 렌더될 때만 동적 import → mount(host)
    ============================================================ */
@@ -165,6 +169,74 @@ const ARTIFACTS = {
     defaultDesc: {
       mini: '앗수르 왕 살만에셀 3세가 이스라엘 왕 예후에게 조공을 받은 장면을 새긴 검은 오벨리스크입니다. 앗수르가 북왕국을 압박하던 세력을 보여 주는 유물로, 예후의 조공 장면이 열왕기하 9~10장의 인물과 연결됩니다.',
       modal: '앗수르 왕 살만에셀 3세가 이스라엘 왕 예후에게 조공을 받은 장면을 새긴 검은 오벨리스크입니다. 앗수르가 북왕국을 압박하던 세력을 보여 주는 유물로, 예후의 조공 장면이 열왕기하 9~10장의 인물과 연결됩니다.'
+    }
+  },
+
+  nero_corinth: {
+    id: 'nero_corinth',
+    title: '네로의 초상',
+    dim: '고린도 고고학 박물관 S-1088 · 서기 60년경',
+    aria: '네로의 초상 인터랙티브 3D',
+    credit: '고린도 고고학 박물관 S-1088 · 3D Scan: Moshe Caine (CC BY 4.0)',
+    model: './models/nero_corinth.glb',
+    defaultName: '네로의 초상',
+    fov: 32,
+    /* 얼굴 +Z: 청년 네로의 정면을 살짝 돌린 초기 뷰 */
+    init: { yaw: -0.1, pitch: 0.08, zoom: 1 },
+    pitchMin: -0.7, pitchMax: 1.05, zoomMin: 0.8, zoomMax: 3.2,
+    rotY: 0.0075, rotX: 0.005, velMax: 7,
+    fit: { w: 1.04, h: 1.04, zPad: 0.55 },
+    fitSize: [3.516, 4.2, 2.31],
+    exposure: 1.08, roughness: 0.86,
+    hotspots: [
+      { id: 1, label: '청년 네로의 초상', name: '청년 네로의 초상 (서기 60년경)',
+        pos: [-0.3, 0.45, 0.9088], n: [-0.409, 0.068, 0.91],
+        view: { yaw: -0.422, pitch: 0.068, zoom: 1.35, target: [-0.3, 0.45, 0.9088] },
+        short: '고린도 율리우스 바실리카 출토 대리석 초상 · 서기 60년경',
+        long: '고린도 율리우스 바실리카에서 출토된 네로 황제의 대리석 초상 머리입니다(서기 60년경, 고린도 고고학 박물관 S-1088). 발굴 당시에는 티베리우스로 보기도 했으나 이후 네로의 초상으로 주로 다뤄집니다. 사도행전 25~28장에서 바울이 항소해 서게 되는 황제 네로(재위 54~68년)의 시대를 보여 줍니다.' },
+      { id: 2, label: '머리 위 베일', name: '머리 위 베일 — 세 겹으로 올라간 천',
+        pos: [0.0, 1.8, 0.2224], n: [0.122, 0.76, 0.639],
+        view: { yaw: 0.189, pitch: 0.863, zoom: 1.35, target: [0.0, 1.8, 0.2224] },
+        short: '머리카락 위로 세 겹으로 층진 베일 · 로마 초상 조각',
+        long: '머리카락 위로 천(베일)이 세 겹으로 층을 이루며 올라가고, 맨 위 겹은 가운데에서 오메가(Ω) 모양으로 접혀 있습니다. 같은 시기 로마 초상 조각에서 볼 수 있는 베일을 쓴 머리 형식입니다.' }
+    ],
+    defaultDesc: {
+      mini: '고린도 율리우스 바실리카에서 출토된 네로 황제의 대리석 초상 머리입니다(서기 60년경, 고린도 고고학 박물관 S-1088). 사도행전 25~28장에서 바울이 항소해 서게 되는 황제 네로(재위 54~68년)의 시대를 보여 줍니다.',
+      modal: '고린도 율리우스 바실리카에서 출토된 네로 황제의 대리석 초상 머리입니다(서기 60년경, 고린도 고고학 박물관 S-1088). 사도행전 25~28장에서 바울이 항소해 서게 되는 황제 네로(재위 54~68년)의 시대를 보여 줍니다.'
+    }
+  },
+
+  barkokhba_coin: {
+    id: 'barkokhba_coin',
+    title: '바르 코크바 청동 주화',
+    dim: '핀란드 문화유산청 RKHY01PR:1 · 서기 132~136년',
+    aria: '바르 코크바 청동 주화 인터랙티브 3D',
+    credit: 'Museovirasto · Finnish Heritage Agency RKHY01PR:1 · 3D Scan: Museovirasto (CC BY 4.0)',
+    model: './models/barkokhba_coin.glb',
+    defaultName: '바르 코크바 청동 주화',
+    fov: 32,
+    /* 앞면(대추야자) +Z, 뒷면(포도잎) -Z: 앞면을 살짝 돌린 초기 뷰 */
+    init: { yaw: 0.12, pitch: 0.12, zoom: 1 },
+    pitchMin: -0.9, pitchMax: 0.9, zoomMin: 0.8, zoomMax: 3.0,
+    rotY: 0.0075, rotX: 0.005, velMax: 7,
+    fit: { w: 1.04, h: 1.04, zPad: 0.55 },
+    fitSize: [4.2, 4.011, 0.499],
+    exposure: 1.15, roughness: 0.7,
+    hotspots: [
+      { id: 1, label: '대추야자 나무 · ‘시몬’', name: '앞면 — 일곱 가지 대추야자 나무와 ‘시몬’ 명문',
+        pos: [0.0, 0.25, 0.12], n: [0.021, 0.161, 0.987],
+        view: { yaw: 0.021, pitch: 0.162, zoom: 1.35, target: [0.0, 0.25, 0.12] },
+        short: '앞면 — 일곱 가지 대추야자와 열매 두 송이 · 고대 히브리 문자 ‘시몬’',
+        long: '주화 앞면입니다. 일곱 가지를 뻗은 대추야자 나무와 열매 두 송이가 새겨져 있고, 둘레에 고대 히브리 문자로 ‘시몬’이라는 명문이 있습니다. 바르 코크바 반란(서기 132~136년) 때 유대에서 주조된 청동 주화입니다.' },
+      { id: 2, label: '포도 잎 · ‘예루살렘의 자유’', name: '뒷면 — 덩굴 포도잎과 ‘예루살렘의 자유’ 명문',
+        pos: [0.0, 0.15, -0.2202], n: [0.021, 0.008, -1.0],
+        view: { yaw: 3.121, pitch: 0.008, zoom: 1.35, target: [0.0, 0.15, -0.2202] },
+        short: '뒷면 — 덩굴 위 포도잎과 ‘예루살렘의 자유’(לחרות ירושלים) 명문',
+        long: '주화 뒷면입니다. 덩굴 위에 얹힌 포도잎이 양각되어 있고, 둘레에 고대 히브리 문자로 ‘예루살렘의 자유를 위하여’라는 명문이 새겨져 있습니다. 반란 정권이 주조해 ‘예루살렘의 자유’를 내건 주화입니다.' }
+    ],
+    defaultDesc: {
+      mini: '바르 코크바 반란(서기 132~136년) 때 유대에서 주조된 청동 주화입니다. 앞면에는 일곱 가지 대추야자 나무와 ‘시몬’, 뒷면에는 포도 잎과 ‘예루살렘의 자유’ 명문이 새겨져 있습니다. 신약 시대가 끝난 뒤 로마 지배에 맞서 일어난 유대 반란을 보여 주는 유물입니다.',
+      modal: '바르 코크바 반란(서기 132~136년) 때 유대에서 주조된 청동 주화입니다. 앞면에는 일곱 가지 대추야자 나무와 ‘시몬’, 뒷면에는 포도 잎과 ‘예루살렘의 자유’ 명문이 새겨져 있습니다. 신약 시대가 끝난 뒤 로마 지배에 맞서 일어난 유대 반란을 보여 주는 유물입니다.'
     }
   }
 };

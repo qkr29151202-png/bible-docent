@@ -1,21 +1,21 @@
 {
  "name": "성경 도슨트 오프라인 매니페스트",
- "version": "20261227-0220",
- "generatedAt": "2026-12-27T02:15:24+09:00",
- "totalBytes": 195093127,
- "count": 421,
+ "version": "20261227-0240",
+ "generatedAt": "2026-12-27T02:42:47+09:00",
+ "totalBytes": 196366155,
+ "count": 423,
  "shell": {
   "count": 23,
-  "bytes": 3820299
+  "bytes": 3828495
  },
  "media": {
-  "count": 398,
-  "bytes": 191272828
+  "count": 400,
+  "bytes": 192537660
  },
  "files": [
   {
    "url": "index.html",
-   "bytes": 821158,
+   "bytes": 823025,
    "kind": "shell"
   },
   {
@@ -50,7 +50,7 @@
   },
   {
    "url": "assets/artifact3d.js",
-   "bytes": 46948,
+   "bytes": 53277,
    "kind": "shell"
   },
   {
@@ -2079,6 +2079,11 @@
    "kind": "media"
   },
   {
+   "url": "assets/models/barkokhba_coin.glb",
+   "bytes": 927080,
+   "kind": "media"
+  },
+  {
    "url": "assets/models/cyrus_cylinder.glb",
    "bytes": 2840376,
    "kind": "media"
@@ -2086,6 +2091,11 @@
   {
    "url": "assets/models/lachish_relief.glb",
    "bytes": 2958612,
+   "kind": "media"
+  },
+  {
+   "url": "assets/models/nero_corinth.glb",
+   "bytes": 337752,
    "kind": "media"
   },
   {
