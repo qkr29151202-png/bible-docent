@@ -11,6 +11,7 @@ seed*.json
 !assets/maps/*.webp
 # 공개 출처 명화·유물 이미지(Wikimedia Commons PD/CC BY-SA)도 리포에 둔다
 !assets/art/*.webp
+!assets/terrain/*.webp
 # 로컬 작업 사본(콘텐츠 JSON)은 커밋하지 않는다 — Firestore bible_docent_items 에만 둔다
 *.local.json
 # 성경 도슨트 낭독 오디오(자체 콘텐츠, 성우 ko-kr-storyteller-9)는 저장소에 두고 GitHub Pages 로 서빙한다

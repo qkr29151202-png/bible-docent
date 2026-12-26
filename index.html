@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-2142">
+<meta name="app-version" content="20261226-2205">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon4">
@@ -2600,6 +2600,23 @@
     <div class="ar3d-m-desc" data-ar-desc aria-live="polite"><b class="ar3d-m-hsname" data-ar-hsname></b><span class="ar-desc-txt" data-ar-desctxt></span></div>
     <div class="ar3d-m-chips" data-ar-chips role="tablist" aria-label="고레스 원통 기록 구역"></div>
     <div class="ar3d-m-foot" data-ar3d-foot>British Museum BM 90920 · 3D Scan: artfletch (CC BY 4.0)</div>
+  </div>
+</div>
+
+<!-- ============ 성지 3D 위성 지형 — 크게 보기 (r02 텔 베에르셰바 파일럿 · assets/terrain3d.js) ============ -->
+<div id="t3d-modal" class="ar3d-modal" hidden role="dialog" aria-modal="true" aria-label="텔 베에르셰바 인터랙티브 3D 위성 지형 — 크게 보기">
+  <div id="t3d-m-stage" class="ar3d-m-stage">
+    <div class="ar3d-m-hint">한 손가락으로 회전 · 두 손가락으로 확대 · 휠 줌</div>
+    <div class="ar-hs-layer" data-t3d-hslayer="modal" aria-hidden="true"></div>
+  </div>
+  <div class="ar3d-m-top">
+    <div class="ar3d-m-title"><span class="ar-dot"></span><b data-t3d-title>텔 베에르셰바</b><span class="ar3d-m-dim" data-t3d-dim></span></div>
+    <button id="t3d-close" class="ar3d-m-close" type="button" aria-label="닫기">✕</button>
+  </div>
+  <div class="ar3d-m-panel">
+    <div class="ar3d-m-desc" data-t3d-desc aria-live="polite"><b class="ar3d-m-hsname" data-t3d-hsname></b><span class="ar-desc-txt" data-t3d-desctxt></span></div>
+    <div class="ar3d-m-chips" data-t3d-chips role="tablist" aria-label="텔 베에르셰바 주요 지점"></div>
+    <div class="ar3d-m-foot" data-t3d-foot>위성: Esri World Imagery (Maxar · Earthstar Geographics) · 고도: AWS Terrarium DEM (SRTM)</div>
   </div>
 </div>
 
@@ -5782,6 +5799,7 @@
     if (!state.viewerOpen && $('viewer').hidden) return;
     creation3dTeardown();
     artifact3dTeardown();
+    terrain3dTeardown();
     closeMapModal();
     closeRefModal();
     closeDoneModal();
@@ -5883,6 +5901,7 @@
     readAfterRender();
     syncCreation3d();
     syncArtifact3d();
+    syncTerrain3d();
   }
   // 흰 종이 흑백/단색 선화만 다크 모드 반전 대상(.img-scan)으로 표시.
   // 채도(max-min) 있는 컬러 픽셀 비율이 일정 이상(>12%)이거나 색기 있는 픽셀(tint>12)이 많으면
@@ -6582,6 +6601,64 @@
     }
     _ar3dLoading.then(function (m) { if (m) go(m); });
   }
+  /* ============================================================
+     성지 3D 위성 지형 카드 — 파일럿 (assets/terrain3d.js 지연 로드)
+     · beersheba — r02 '족장 시대' s_joseph 문단 3 뒤, 기존 정적 사진 r02-beersheba 자리 대체
+     · 지형 데이터·핀·문구는 assets/terrain/beersheba.json (+ beersheba.webp)
+     · 본문·EVENT_MAPS·audioSegs 는 건드리지 않고 카드 DOM 만 끼워 넣는다.
+     ============================================================ */
+  var _t3dModule = null;
+  var _t3dLoading = null;
+  var T3D_CARDS = {
+    beersheba: {
+      item: 'r02', id: 'beersheba',
+      kicker: '텔 베에르셰바 · 3D 위성 지형',
+      aria: '텔 베에르셰바 인터랙티브 3D 위성 지형',
+      expandAria: '텔 베에르셰바 3D 위성 지형 크게 보기',
+      credit: '위성: Esri World Imagery (Maxar · Earthstar Geographics) · 고도: AWS Terrarium DEM (SRTM)',
+      chips: '텔 베에르셰바 주요 지점'
+    }
+  };
+  function terrain3dCardHtml(key) {
+    var c = T3D_CARDS[key || 'beersheba'];
+    var svg = '<svg class="ar-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 2.4h4v4M13.6 2.4 8.4 7.6M6.4 13.6h-4v-4M2.4 13.6l5.2-5.2"/></svg>';
+    var h = '<div class="ar-card t3d-card" data-t3d="' + c.item + '" data-terrain-id="' + c.id + '" aria-label="' + c.aria + '">';
+    h += '<div class="ar-stage" data-t3d-stage aria-label="' + c.aria + ' — 드래그로 회전">';
+    h += '<canvas class="ar-canvas" data-t3d-canvas aria-hidden="true"></canvas>';
+    h += '<div class="ar-veil" aria-hidden="true"></div>';
+    h += '<div class="ar-hs-layer" data-t3d-hslayer="mini" aria-hidden="true"></div>';
+    h += '<div class="ar-topbar"><span class="ar-kicker"><span class="ar-dot"></span>' + c.kicker + '</span>' +
+      '<button type="button" class="ar-expand" data-t3d-expand aria-label="' + c.expandAria + '">' + svg + '3D 크게 보기</button></div>';
+    h += '<div class="ar-load" data-t3d-load>3D 지형 불러오는 중…</div>';
+    h += '<div class="ar-hint" data-t3d-hint><span class="ar-hint-txt">드래그로 회전 · 두 손가락 확대</span></div>';
+    h += '</div>';
+    h += '<div class="ar-desc" data-t3d-desc aria-live="polite"><span class="ar-desc-txt" data-t3d-desctxt></span></div>';
+    h += '<div class="ar-chips" data-t3d-chips role="tablist" aria-label="' + c.chips + '"></div>';
+    h += '<div class="ar-foot"><span class="ar-credit">' + c.credit + '</span></div>';
+    h += '</div>';
+    return h;
+  }
+  function terrain3dTeardown() {
+    if (_t3dModule && _t3dModule.unmountCard) { try { _t3dModule.unmountCard(); } catch (e) {} }
+  }
+  function syncTerrain3d() {
+    terrain3dTeardown();
+    var host = document.querySelector('#v-content .ar-card[data-t3d]');
+    if (!host || !state.current) return;
+    if (host.getAttribute('data-t3d') !== state.current.id) return;
+    var go = function (mod) {
+      if (!document.body.contains(host)) return;
+      try { mod.mount(host, { version: APP_VERSION }); } catch (e) {}
+    };
+    if (_t3dModule) { go(_t3dModule); return; }
+    if (!_t3dLoading) {
+      _t3dLoading = import('./assets/terrain3d.js?v=' + encodeURIComponent(APP_VERSION)).then(function (m) {
+        _t3dModule = m;
+        return m;
+      }).catch(function () { _t3dLoading = null; return null; });
+    }
+    _t3dLoading.then(function (m) { if (m) go(m); });
+  }
   // 천지창조 3D 모달을 열면 유물 3D 모달은 닫는다(둘 다 전체 화면이라 겹치지 않게)
   document.addEventListener('click', function (e) {
     if (e.target && e.target.closest && e.target.closest('[data-cr-expand]')) {
@@ -6625,6 +6702,11 @@
                       (it.id === 'r08' && im.id === 'r08-obelisk') ? 'obelisk' : '';
         if (ar3dKey) {
           if ((im.afterParagraph == null ? 0 : im.afterParagraph) === i) h += artifact3dCardHtml(ar3dKey);
+          return;
+        }
+        // r02 텔 베에르셰바 — 정적 사진을 3D 위성 지형 카드로 대체(파일럿, 중복 표시 금지)
+        if (it.id === 'r02' && im.id === 'r02-beersheba') {
+          if ((im.afterParagraph == null ? 0 : im.afterParagraph) === i) h += terrain3dCardHtml('beersheba');
           return;
         }
         if ((im.afterParagraph == null ? 0 : im.afterParagraph) === i) {
