@@ -446,9 +446,9 @@ function createApp(host) {
           col += vec3(0.0045, 0.0085, 0.0320) * wisp * band * (0.30 + 0.70 * n2) * uGalaxy;
           col += vec3(0.0700, 0.0450, 0.0165) * smoothstep(0.54, 0.96, n2) * band * (0.35 + 0.65 * wisp) * uGalaxy * 0.85;
           col += vec3(0.0120, 0.0080, 0.0200) * (1.0 - band) * smoothstep(0.48, 0.94, n) * (0.5 + 0.5 * n2) * uGalaxy;
-          // 0일 혼돈 — 깊은 어둠 속 옅은 금빛 안개
-          float ab = smoothstep(0.42, 0.95, n) * (0.55 + 0.45 * sin(uTime * 0.14 + d.x * 3.0 + d.y * 2.0));
-          col += vec3(0.030, 0.020, 0.008) * ab * uAbyss;
+          // 0일 혼돈 — 빛 없는 흑암, 아주 어두운 먹빛 심연의 미세한 일렁임만 (반짝이는 입자 없음)
+          float ab = smoothstep(0.38, 0.95, n) * (0.55 + 0.45 * sin(uTime * 0.12 + d.x * 2.4 + d.y * 1.7));
+          col += vec3(0.0024, 0.0032, 0.0056) * ab * (0.55 + 0.45 * n2) * uAbyss;
           gl_FragColor = vec4(col, 1.0);
         }`
     });
@@ -1281,11 +1281,12 @@ function createApp(host) {
     U.uCosmos.value = ss(3.30, 4.02, u);
     U.uLife.value = ss(4.25, 5.00, u);
     U.uHalo.value = ss(4.35, 5.00, u);
-    U.uNebula.value = Math.max(1 - ss(0.05, 1.05, u), 0.62 * ss(0.55, 1.0, u) * (1 - ss(1.10, 1.65, u)));
+    // 금빛 먼지·반짝이는 입자는 0일(혼돈)엔 없다 — 1일 '빛'을 누르는 순간부터 나타나 2일로 가며 사라진다
+    U.uNebula.value = 0.85 * ss(0.50, 1.0, u) * (1 - ss(1.10, 1.65, u));
     // 1일 빛의 코어 — 0→1에서 타오르고, 1→2로 갈 때 물 구체가 어루며 사라진다
     const uCore = ss(0.45, 0.95, u) * (1 - ss(1.15, 1.72, u));
     U.uCore.value = uCore;
-    let gal = 0.35 + (0.12 - 0.35) * ss(0.35, 1.35, u);
+    let gal = 0.16 + (0.12 - 0.16) * ss(0.35, 1.35, u);
     gal = gal + (1.0 - gal) * ss(3.15, 4.02, u);
     U.uGalaxy.value = gal;
     U.uAbyss.value = 1 - ss(0.05, 1.1, u);
@@ -1338,6 +1339,7 @@ function createApp(host) {
 
     // 생명 입자
     gl.life.visible = U.uLife.value > 0.003;
+    gl.dust.visible = U.uNebula.value > 0.003;
 
     // 빛의 폭발
     if (burstT >= 0) {
@@ -1548,6 +1550,7 @@ function createApp(host) {
         hasGL: !!gl, contextLost: contextLost, burst: burstT,
         sphereScale: gl ? Math.round(gl.sphere.scale.x * 1000) / 1000 : 0,
         uCore: gl ? Math.round(gl.U.uCore.value * 1000) / 1000 : 0,
+        uNebula: gl ? Math.round(gl.U.uNebula.value * 1000) / 1000 : 0,
         vyaw: Math.round(cam.vyaw * 1000) / 1000, vpitch: Math.round(cam.vpitch * 1000) / 1000,
         dragging: dragging, ptrs: ptrs.size
       };

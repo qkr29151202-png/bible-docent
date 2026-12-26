@@ -240,7 +240,7 @@
 - **위치**: `r01` 전체 모드 첫 본문 섹션(`s_creation`, 도슨트 01 '창조')의 `.keyline` 바로 아래, 첫 `p.para` 직전에 16:10 카드(`.cr-card`)를 끼워 넣는다(`creation3dCardHtml()` → `renderSectionCard()` 안에서 `it.id === 'r01' && s.id === 's_creation'` 일 때만). **본문·유물 이미지·EVENT_MAPS·audioSegs 는 건드리지 않는다.** 카드 DOM 은 `SEG_SELECTOR`/`HL_SELECTOR` 밖이고 `.tts-sent`·`[data-tts]`·`.para`·`.keyline` 을 만들지 않아 읽어주기 문장 수·형광펜 앵커에 영향 0.
 - **파일**: `assets/creation3d.js`(ES 모듈, 지연 로드) · `assets/vendor/three.module.min.js`(three r170 MIT, `three-LICENSE.txt`·`README.txt`) · `index.html` 의 `.cr-*`/`.cr3d-*` CSS · `#cr3d-modal` 마크업 · `syncCreation3d()`/`creation3dTeardown()` 훅(`renderViewer()` 끝에서 재마운트, `closeViewer()` 에서 정리). 모듈은 `#v-content .cr-card[data-cr3d]` 가 렌더될 때만 `import('./assets/creation3d.js?v=<APP_VERSION>')` → 초기 로딩 0.
 - **6단계** (`CR_STAGES`, 무사견 자막·팩트는 개역한글(1961) 창세기 1:1~2:3):
-  - `0 혼돈` “땅이 혼돈하고 공허하며” · 창세기 1:2 — 매트 블랙 심연 + 금빛 성운 입자(dust) + `탭하여 첫째 날 보기` 안내(관찰자 시점 — “창조 시작” 같은 안내 문구 금지). **행성 구체 없음**.
+  - `0 혼돈` “땅이 혼돈하고 공허하며” · 창세기 1:2 — **빛 없는 흑암**: 아주 어두운 먹빛 심연의 미세한 일렁임(배경 셰이더)만 + `탭하여 첫째 날 보기` 안내(관찰자 시점 — “창조 시작” 같은 안내 문구 금지). **행성 구체 없음, 금빛 성운·반짝이는 입자(dust) 없음**(`uNebula=0`, `dust.visible=false`). 금빛 먼지 입자는 **1일 ‘빛’을 누르는 순간부터** `uNebula` 0→0.85 로 나타났다가 2일로 가며 사라진다.
   - `1일 빛` “빛이 있으라” · 창세기 1:3~5 — **행성 구체 없이** 심연 중심의 황금/백금빛 빛의 코어(`coreGlow`·`coreRays`·`coreStreak`) + 사방으로 터지는 폭발 파티클(520)·충격파 링. 탭/칩 진입 시 `burstT=0` → `uBurst` 로 폭발.
   - `2일 궁창` “물 가운데 궁창이 있어” · 창세기 1:6~8 — 빛에서 물 구체가 뭉쳐 드러남(`sphere.scale` `ss(1.35,1.98,u)`), 사파이어 바다 + 프레넬 대기 셸(`atmoShell`) + 프레넬 샴페인 림. **궤도선·링 없음**.
   - `3일 땅과 바다` “뭍이 드러나라” · 창세기 1:9~13 — 프래그먼트 셰이더에서 3D 심플렉스 fbm 4옥타브로 대륙을 픽셀 단위 무한 해상도로 실시간 생성(텍스처 0KB). 해안선은 `fwidth(h)` 화면공간 미분으로 픽셀 폭 안티앨리어싱(확대해도 계단/도트 없음) + 금빛 해안선(`coast`)·에메랄드/올리브 식생·금빛 스윕.
