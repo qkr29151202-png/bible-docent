@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-2002">
+<meta name="app-version" content="20261226-2022">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon4">
@@ -1996,6 +1996,43 @@
   .cr3d-m-chips .cr-chip { height: 34px; padding: 0 13px; font-size: 12px; letter-spacing: -.01em; border-color: rgba(233, 214, 170, .16); }
   .cr3d-m-chips .cr-chip.on { border-color: rgba(255, 240, 205, .5); }
 
+  /* ============================================================
+     고레스 원통 인터랙티브 3D — r10 '고레스 칙령' 섹션 전용 (매트 블랙 #0c0d10 + 샴페인 골드 #d6b36a)
+     ============================================================ */
+  .ar-card { --ar-gold: #d6b36a; --ar-gold-hi: #f0d9ab; --ar-ink: #f6f0e1; --ar-black: #0c0d10; position: relative; margin: 18px 0 24px; border-radius: 10px; border: 1px solid rgba(214, 179, 106, .34); background: var(--ar-black); overflow: hidden; box-shadow: 0 0 0 1px rgba(214, 179, 106, .06), 0 20px 42px -20px rgba(0, 0, 0, .65); }
+  .ar-stage { position: relative; aspect-ratio: 16 / 10; width: 100%; background: radial-gradient(80% 90% at 50% 46%, #17181d 0%, #0c0d10 56%, #050506 100%); overflow: hidden; cursor: grab; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+  .ar-stage:active { cursor: grabbing; }
+  .ar-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y; }
+  .ar-veil { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 50% 42%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, .50) 100%), linear-gradient(to top, rgba(5, 5, 6, .78) 0%, rgba(5, 5, 6, .16) 24%, rgba(5, 5, 6, 0) 42%); }
+  .ar-topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 0 12px; pointer-events: none; }
+  .ar-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 700; letter-spacing: .09em; color: var(--ar-gold); text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+  .ar-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ar-gold); box-shadow: 0 0 8px rgba(214, 179, 106, .9); flex: 0 0 auto; }
+  .ar-expand { pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(214, 179, 106, .40); background: rgba(10, 10, 12, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ar-gold-hi); font-size: 10.5px; font-weight: 700; letter-spacing: -.01em; transition: transform .15s ease, background .2s ease; }
+  .ar-expand:active { transform: scale(.96); background: rgba(30, 26, 18, .7); }
+  .ar-expand .ar-ico { width: 12px; height: 12px; display: block; }
+  .ar-hint { position: absolute; left: 50%; bottom: 11px; z-index: 3; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5.5px; border-radius: 999px; background: rgba(7, 7, 9, .56); border: 1px solid rgba(214, 179, 106, .20); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); pointer-events: none; transition: opacity .5s ease; white-space: nowrap; }
+  .ar-hint.ar-hint-off { opacity: 0; }
+  .ar-hint-txt { font-size: 11px; font-weight: 600; letter-spacing: .01em; color: var(--ar-ink); }
+  .ar-load { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: rgba(233, 224, 205, .6); pointer-events: none; }
+  .ar-load[hidden] { display: none !important; }
+  .ar-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px 8px; border-top: 1px solid rgba(214, 179, 106, .13); background: linear-gradient(180deg, #0c0d10, #08090b); }
+  .ar-credit { font-size: 9.5px; font-weight: 600; letter-spacing: .01em; color: rgba(214, 179, 106, .72); line-height: 1.35; }
+
+  /* 고레스 원통 크게 보기 모달 — 전체 화면 */
+  .ar3d-modal { --ar-gold: #d6b36a; --ar-gold-hi: #f0d9ab; position: fixed; inset: 0; z-index: 110; background: radial-gradient(90% 70% at 50% 42%, #16171c 0%, #0c0d10 58%, #040405 100%); color: #f5efe2; display: flex; flex-direction: column; }
+  .ar3d-modal[hidden] { display: none !important; }
+  .ar3d-modal.open { animation: crModalIn .3s ease both; }
+  .ar3d-m-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; background: transparent; }
+  .ar3d-m-stage:active { cursor: grabbing; }
+  .ar3d-m-stage .ar-canvas { touch-action: none; }
+  .ar3d-m-top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 0 16px; pointer-events: none; }
+  .ar3d-m-title { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: var(--ar-gold); text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+  .ar3d-m-title b { font-weight: 800; letter-spacing: .06em; }
+  .ar3d-m-dim { font-weight: 600; letter-spacing: .02em; color: rgba(233, 220, 194, .5); font-size: 10.5px; }
+  .ar3d-m-close { pointer-events: auto; width: 38px; height: 38px; border-radius: 50%; background: rgba(18, 18, 22, .55); border: 1px solid rgba(233, 214, 170, .24); color: #f3ebd9; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .ar3d-m-hint { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 54px); transform: translateX(-50%); z-index: 3; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; color: rgba(233, 224, 205, .58); white-space: nowrap; pointer-events: none; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+  .ar3d-m-foot { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); z-index: 5; text-align: center; font-size: 9.5px; font-weight: 600; letter-spacing: .02em; color: rgba(214, 179, 106, .72); pointer-events: none; }
+
 </style>
 </head>
 <body>
@@ -2517,6 +2554,18 @@
       <button type="button" class="cr-chip" data-cr-stage-btn="5" aria-pressed="false">5·6일</button>
     </div>
   </div>
+</div>
+
+<!-- ============ 고레스 원통 인터랙티브 3D — 크게 보기 (r10 전용) ============ -->
+<div id="ar3d-modal" class="ar3d-modal" hidden role="dialog" aria-modal="true" aria-label="고레스 원통 인터랙티브 3D — 크게 보기">
+  <div id="ar3d-m-stage" class="ar3d-m-stage">
+    <div class="ar3d-m-hint">한 손가락으로 360° 회전 · 두 손가락으로 확대 · 휠 줌</div>
+  </div>
+  <div class="ar3d-m-top">
+    <div class="ar3d-m-title"><span class="ar-dot"></span><b>고레스 원통</b><span class="ar3d-m-dim">대영박물관 BM 90920</span></div>
+    <button id="ar3d-close" class="ar3d-m-close" type="button" aria-label="닫기">✕</button>
+  </div>
+  <div class="ar3d-m-foot">British Museum BM 90920 · 3D Scan: artfletch (CC BY 4.0)</div>
 </div>
 
 <div id="toast" class="toast" hidden></div>
@@ -5697,6 +5746,7 @@
   function closeViewer(silent) {
     if (!state.viewerOpen && $('viewer').hidden) return;
     creation3dTeardown();
+    artifact3dTeardown();
     closeMapModal();
     closeRefModal();
     closeDoneModal();
@@ -5797,6 +5847,7 @@
     refreshSegHighlightAfterRender();
     readAfterRender();
     syncCreation3d();
+    syncArtifact3d();
   }
   // 흰 종이 흑백/단색 선화만 다크 모드 반전 대상(.img-scan)으로 표시.
   // 채도(max-min) 있는 컬러 픽셀 비율이 일정 이상(>12%)이거나 색기 있는 픽셀(tint>12)이 많으면
@@ -6441,6 +6492,55 @@
     _cr3dLoading.then(function (m) { if (m) go(m); });
   }
 
+  /* ============================================================
+     고레스 원통 인터랙티브 3D — r10 '고레스 칙령'(s_edict) 섹션 전용 (assets/artifact3d.js 지연 로드)
+     · 기존 고레스 실린더 정적 사진(r10-cyrus) 자리를 3D 카드로 대체한다(중복 표시 금지).
+     · 본문·EVENT_MAPS·audioSegs 는 건드리지 않고 카드 DOM 만 끼워 넣는다. SEG_SELECTOR 밖 → 읽어주기·형광펜 영향 0.
+     ============================================================ */
+  var _ar3dModule = null;
+  var _ar3dLoading = null;
+  function artifact3dCardHtml() {
+    var svg = '<svg class="ar-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 2.4h4v4M13.6 2.4 8.4 7.6M6.4 13.6h-4v-4M2.4 13.6l5.2-5.2"/></svg>';
+    var h = '<div class="ar-card" data-ar3d="r10" aria-label="고레스 원통 인터랙티브 3D">';
+    h += '<div class="ar-stage" data-ar-stage aria-label="고레스 원통 인터랙티브 3D — 드래그로 회전">';
+    h += '<canvas class="ar-canvas" data-ar-canvas aria-hidden="true"></canvas>';
+    h += '<div class="ar-veil" aria-hidden="true"></div>';
+    h += '<div class="ar-topbar"><span class="ar-kicker"><span class="ar-dot"></span>고레스 원통 · 인터랙티브 3D</span>' +
+      '<button type="button" class="ar-expand" data-ar-expand aria-label="고레스 원통 3D 크게 보기">' + svg + '3D 크게 보기</button></div>';
+    h += '<div class="ar-load" data-ar-load>3D 불러오는 중…</div>';
+    h += '<div class="ar-hint" data-ar-hint><span class="ar-hint-txt">드래그로 회전 · 두 손가락 확대</span></div>';
+    h += '</div>';
+    h += '<div class="ar-foot"><span class="ar-credit">British Museum BM 90920 · 3D Scan: artfletch (CC BY 4.0)</span></div>';
+    h += '</div>';
+    return h;
+  }
+  function artifact3dTeardown() {
+    if (_ar3dModule && _ar3dModule.unmountCard) { try { _ar3dModule.unmountCard(); } catch (e) {} }
+  }
+  function syncArtifact3d() {
+    artifact3dTeardown();
+    var host = document.querySelector('#v-content .ar-card[data-ar3d]');
+    if (!host || !state.current || state.current.id !== 'r10') return;
+    var go = function (mod) {
+      if (!document.body.contains(host)) return;
+      try { mod.mount(host, { version: APP_VERSION }); } catch (e) {}
+    };
+    if (_ar3dModule) { go(_ar3dModule); return; }
+    if (!_ar3dLoading) {
+      _ar3dLoading = import('./assets/artifact3d.js?v=' + encodeURIComponent(APP_VERSION)).then(function (m) {
+        _ar3dModule = m;
+        return m;
+      }).catch(function () { _ar3dLoading = null; return null; });
+    }
+    _ar3dLoading.then(function (m) { if (m) go(m); });
+  }
+  // 천지창조 3D 모달을 열면 고레스 원통 모달은 닫는다(둘 다 전체 화면이라 겹치지 않게)
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('[data-cr-expand]')) {
+      if (_ar3dModule && _ar3dModule.closeModal) { try { _ar3dModule.closeModal(); } catch (err) {} }
+    }
+  }, true);
+
   function renderSectionCard(it, sIdx, idx) {
     var s = it.sections[sIdx];
     var no = s.no;
@@ -6454,6 +6554,8 @@
     if (s.keyLine) h += '<div class="keyline"><span class="kl-mark">핵심</span><span data-tts data-raw="' + richAttr(s.keyLine) + '">' + fmt(s.keyLine) + '</span></div>';
     // 천지창조 인터랙티브 3D — r01 첫 본문 섹션(창조) 상단, 핵심 요약 바로 아래
     if (it.id === 'r01' && s.id === 's_creation') h += creation3dCardHtml();
+    // 고레스 원통 인터랙티브 3D — r10 '고레스 칙령'(s_edict) 상단, 핵심 요약 바로 아래 (기존 정적 사진 r10-cyrus 대체)
+    if (it.id === 'r10' && s.id === 's_edict') h += artifact3dCardHtml();
     // 전환 미니 지도 — 지역·무대가 바뀌는 사건(섹션당 최대 1개). SEG_SELECTOR 밖의 button 이라 오디오 문장 수에 영향 없음
     var trMaps = (MINI_MAPS.trans && MINI_MAPS.trans[it.id]) || [];
     trMaps.forEach(function (tr) {
@@ -6467,6 +6569,8 @@
     for (var i = 0; i < paras.length; i++) {
       h += '<p class="para" data-tts data-raw="' + richAttr(paras[i]) + '">' + fmt(paras[i]) + '</p>';
       imgs.forEach(function (im) {
+        // r10 고레스 실린더 정적 사진은 인터랙티브 3D 카드(.ar-card)로 대체 — 중복 표시 금지
+        if (it.id === 'r10' && im.id === 'r10-cyrus') return;
         if ((im.afterParagraph == null ? 0 : im.afterParagraph) === i) {
           h += figureHtml(it, im.id, { caption: im.caption, note: true });
         }
