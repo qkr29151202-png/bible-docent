@@ -1,21 +1,21 @@
 {
  "name": "성경 도슨트 오프라인 매니페스트",
- "version": "20261227-0100",
- "generatedAt": "2026-12-27T01:09:46+09:00",
- "totalBytes": 194644224,
+ "version": "20261227-0220",
+ "generatedAt": "2026-12-27T02:15:24+09:00",
+ "totalBytes": 195093127,
  "count": 421,
  "shell": {
   "count": 23,
-  "bytes": 3764879
+  "bytes": 3820299
  },
  "media": {
   "count": 398,
-  "bytes": 190879345
+  "bytes": 191272828
  },
  "files": [
   {
    "url": "index.html",
-   "bytes": 765738,
+   "bytes": 821158,
    "kind": "shell"
   },
   {
@@ -1635,7 +1635,7 @@
   },
   {
    "url": "assets/terrain/caesarea.json",
-   "bytes": 40097,
+   "bytes": 40089,
    "kind": "media"
   },
   {
@@ -1675,7 +1675,7 @@
   },
   {
    "url": "assets/terrain/euphrates.json",
-   "bytes": 40499,
+   "bytes": 40528,
    "kind": "media"
   },
   {
@@ -1805,7 +1805,7 @@
   },
   {
    "url": "assets/terrain/photos/caesarea-2.webp",
-   "bytes": 127234,
+   "bytes": 332798,
    "kind": "media"
   },
   {
@@ -1865,7 +1865,7 @@
   },
   {
    "url": "assets/terrain/photos/euphrates-2.webp",
-   "bytes": 113584,
+   "bytes": 301482,
    "kind": "media"
   },
   {
