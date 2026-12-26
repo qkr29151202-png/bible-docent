@@ -16,7 +16,7 @@
 - `index.html` — 단일 파일 앱(CSS·JS 인라인). Firestore REST만 사용.
 - `manifest.json`, `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png`
 - `assets/geo/r01-map.webp`(900×1818, Sémhur `Near East topographic map` 크롭·저채도 보정), `r01-eden.webp`(이라크 남부 메소포타미아 습지, Taisir Mahdi), `r01-ararat.webp`(튀르키예 아그리산, Mdegirmenci38), `r01-babel.webp`(바빌론 유적, Osama Shukir Muhammed Amin) — 모두 Wikimedia Commons CC BY-SA 4.0, 지도 팝업 캡션에 출처 표기.
-- `assets/art/*.webp` — 01~10편 명화·유물 이미지 30장(편당 3장: 대표 1 + 본문 2, 1500px long-edge webp q80, 총 ~15MB). 19세기 이전 명화·판화(PD-old)와 Wikimedia Commons CC BY-SA 4.0 박물관 사진만 사용. `it.images[]` 는 `{ id, data: 'assets/art/<id>.webp', alt, caption, note }`, `sections[].images[]` 는 `{ id, afterParagraph, caption }`. `renderDiagramsCard`(요약 4/5 `그림으로 다시 보기`)는 `it.images` 전부를 `img_timeline`·`cross.imageId` 만 빼고 보여 주고, 본문에서는 `afterParagraph` 뒤에 끼워집니다. 그림은 `data-art="1"` 로 표시되어 다크 모드 자동 반전(`img-scan`)에서 제외됩니다. 매니페스트·다운로드·변환·패치: `.work-docent/art_manifest.py` → `fetch_art.py` → `convert_art.py` → `patch_art_and_text.py`(재빌드 후 필수 실행).
+- `assets/art/*.webp` — 01~17편 **고고학 유물·비문·유적·성경 무대 지형 사진 51장**(편당 3장: 대표 1 + 본문 2, 1500px long-edge webp q80, 총 ~15MB). **2026-12-26 전면 교체**: 구스타브 도레 삽화 14장·상상화 명화 38장을 걷어내고 공인 박물관 소장 유물(대영·루브르·이스라엘·페르가몬·델포이·이스탄불·카이로 등)·공인 박물관 모형(이스라엘 박물관 제2성전 모형)·공개 유적 사진과 비논쟁적 성경 무대 지형 사진으로 교체(PD 명화 3장만 유지: r01-adam·r13-pentecost·r17-horsemen). Wikimedia Commons PD/CC0/CC BY/CC BY-SA 사진만, 원본 가로 ≥1,000px(예외 r04-paran-wadi 1000px·r14-gallio 953px·r16-john-epistle-page 1150px). 유사과학·사이비·사설 재현물(방주 발견 사진·홍해 전차 바퀴·야발 알-라우즈·팀나 성막 모형 등)은 금지하고, 지도 팝업(`assets/geo/`)과 같은 파일은 피했다. `it.images[]` 는 `{ id, data: 'assets/art/<id>.webp', alt, caption, note }`, `sections[].images[]` 는 `{ id, afterParagraph, caption }`. `renderDiagramsCard`(요약 4/5 `그림으로 다시 보기`)는 `it.images` 전부를 `img_timeline`·`cross.imageId` 만 빼고 보여 주고, 본문에서는 `afterParagraph` 뒤에 끼워집니다. 그림은 `data-art="1"` 로 표시되어 다크 모드 자동 반전(`img-scan`)에서 제외됩니다. 매니페스트·다운로드·변환·패치: `.work-docent/art_manifest.py` → `fetch_art_arch.py`(→ `art_src2/`) → `convert`(PIL 1500px webp) → `patch_art_arch.py`(재빌드 후 `attach()` 가 매니페스트를 그대로 반영하므로 필수 실행 불필요 — build_r01~r17·content_build.py 모두 `art_attach.attach` 사용). 백업: `art_manifest_pre_arch.py`·`art_src/`·`art_work/`.
 - `scripts/docent_quick.py` — `get / push / catalog / progress / users` CLI
 
 ## 2. Firestore 스키마 (fitness-log-bf1c3)
@@ -209,3 +209,29 @@
 - **배포**: 새 MP3 32개(`rNN-summary.mp3`·`rNN-full.mp3`, 변경 16편)를 `repos/bible-docent/assets/audio/`에 덮어쓰고, `index.html`의 `AUDIO_TRACKS[rNN].chapters` 16편을 새 `sync.json` 챕터 초로 갱신 + `app-version` `20261226-1652`. Firestore `bible_docent_items/rNN.audioSegs`는 16편만 `updateMask=['audioSegs']`로 PATCH(다른 필드 해시 17/17 동일 확인, r05는 기존값 유지). 로컬 `rXX_docent.json`은 스키마상 `audioSegs`를 두지 않고(빌드 산출물) Firestore 문서가 `rXX_docent.json` + `audioSegs` 구조를 유지한다.
 - **검증**: 34개 MP3 ffprobe(24kHz·mono·64kbps·길이==sync, 평균 −19~−24dB) · `verify_all.py` 34/34 + Firestore 무결성 · 스크립트가 현재 `rXX_docent.json`에서 새로 뽑은 대본과 17/17 일치 · Firestore `audioSegs` 카드별 길이 == doc 문장 수 17/17 · Playwright `tmp/docent_audio_modern/test_audio_modern.py` **70/70** (17편×2모드 DOM `.tts-sent` 수 == audioSegs, r01 재생·MediaSession·문장 탭 점프·슬라이더 시크 하이라이트·새로고침 이어듣기·복원 재생, r04/r08/r12/r17 요약 재생) · `tmp/docent_archaic_smoke/test_smoke.py` **43/43** · `tmp/docent_mediasession/test_mediasession.py` **55/55** (버전 상수만 20261226-1652로 갱신).
 - 작업 파일: `.work-docent/audio/gen_modern.log`, `regen_jobs.json`, `work/rNN/{script_*.txt,blocks.json,sync.json,*.mp3}`, `work_pre_modernize/`(이전 대본·sink·mp3 백업), `live_pre_modernize/`(이전 문서 백업).
+
+## 13. 2026-12-26 18:45 — 본문 이미지 전면 교체: 명화·도레 51장 → 고고학 유물·비문·유적·성경 지형 실사 51장 (v20261226-1845)
+- **교체 범위**: 17편 × 3장 = 51장 중 **구스타브 도레 14장 전부 + 상상화·서양명화 27장 = 41장을 새 실사로 교체**(41개 파일 신규, 10장 유지: 명화 3 — 미켈란젤로 창조(r01-adam)·엘 그레코 오순절(r13-pentecost)·뒤러 네 기사(r17-horsemen), 유물·유적 7 — 텔 단 비석(r06-teldan)·검은 오벨리스크(r08-obelisk)·이슈타르 문(r09-ishtar)·라기스 부조(r09-lachish)·고레스 실린더(r10-cyrus)·에라스도 비문(r14-erastus)·로마 콜로세움/포룸(r15-rome)). **도레 잔존 0장.**
+- **편별 구성(모두 Wikimedia Commons PD/CC0/CC BY/CC BY-SA, 사진 credits·소장처·시기 캡션 기재)**:
+  - r01: 길가메시 홍수 점토판(대영 ME K 3375, BC 7세기) · 미켈란젤로 아담의 창조 · 이라크 남부 유프라테스강
+  - r02: 우르 지구라트 · 마리 궁전 벽화 《짐리림의 즉위》(루브르) · 텔 베에르셰바(브엘세바) 발굴 터
+  - r03: 메르넵타(이스라엘) 석비(카이로 JE 31408) · 홍해 누웨이바 해안 · 무사산(제벨 무사)
+  - r04: 느보산 전망 · 친 계곡 아인 아브다트 · 바란 계곡(나할 파란)
+  - r05: 텔 에스-술탄(여리고) 발굴 주거지 · 요단강 야르데니트 · 아마르나 서신(므깃도 왕 비리디아, 대영 EA 245)
+  - r06: 텔 단 비석 · 엘라 골짜기 · 다윗성 기혼 샘
+  - r07: 이스라엘 박물관 예루살렘 성전 모형(헤롯 제2성전) · 성전산 항공 전경 · 텔 메깃도 항공 전경
+  - r08: 메사 석비(루브르 AO 5066) · 갈멜산 · 검은 오벨리스크
+  - r09: 이슈타르 문 · 라기스 부조 · 실로암 비문(이스탄불 고고학 박물관)
+  - r10: 고레스 실린더 · 페르세폴리스 · 예후드(유다) 은화
+  - r11: 갈릴리 호수(감라에서) · 요단강 알-마그타스 · 가버나움 회당 유적
+  - r12: 티투스 개선문 메노라 부조 · 가야바 납골함(이스라엘 박물관) · 본디오 빌라도 비문(이스라엘 박물관)
+  - r13: 엘 그레코 오순절 · 테오도토스 비문(이스라엘 박물관) · 가이사랴 마리티마 항구
+  - r14: 갈리오 비문(델포이 박물관, 파란 상자 안 ΓΑΛΛΙΩΝ) · 고린도 비마(재판석) · 에라스도 비문
+  - r15: 아피아 가도 · 로마 콜로세움/포룸 · 에베소 대극장
+  - r16: 시내산 사본(대영도서관) · 카파도키아 에르지예스산 · 시내산 사본 요한일서/이서 면
+  - r17: 밧모섬 스칼라 전경 · 계시의 동굴 예배당 · 뒤러 네 기사
+- **엄격 기준**: 위키·블로그 등 비공인 출처·유사과학(방주 '발견'·홍해 전차 바퀴·야발 알-라우즈)·사이비·특정 교파 색채의 사설 재현물/테마파크(팀나 성막 모형 등) 금지. 사진 캡션은 유물 명칭·연대·소장처·출토지·라이선스만 담백하게 사실대로 적고, 해석·사견·단정적 비약은 넣지 않았다("~로 지목·전해집니다"로 한정). 지도 팝업 `assets/geo/` 사진과 같은 파일을 피해 별도 고화질 Commons 파일을 골랐다(예: r03-sinai·r03-redsea·r04-nebo·r04-kadesh·r05-jericho·r06-elah·r06-jerusalem·r07-Temple Mount·r07-megiddo·r08-carmel·r11-capernaum·r11-jordan·r13-caesarea·r14-athens·r16-cappadocia·r17-patmos 모두 다른 원본).
+- **파일·스크립트**: 새 매니페스트 `.work-docent/art_manifest.py`(keep=True 10장 + 신규 41장), 다운로드 `fetch_art_arch.py` → `art_src2/<id>.jpg`(Commons `Special:FilePath/<파일>?width=1920`, 1900px 이하 원본은 원본 크기), 변환(PIL RGB→1500px long edge WEBP q80) → `repos/bible-docent/assets/art/<id>.webp` 51개, 옛 webp 41개 삭제. `art_attach.REMAP={}`(배치는 매니페스트 `after`), `patch_art_arch.py` 가 17편 `rXX_docent.json` 의 `images`·`sections[].images` 만 교체(텍스트·refs·glossary·quiz 등 전 필드 동일 assert). `content_build.py`·`build_r02~r17.py` 도 `art_attach.attach` 를 쓰므로 재빌드 시 자동 반영. 백업 `art_manifest_pre_arch.py`·`art_src/`·`art_work/`·`AI_GUIDE_pre_arch.md`.
+- **Firestore**: 17편 모두 `bible_docent_items/rNN` PATCH `updateMask=['images','sections']` — 다른 필드 전부 보존(`audioSegs` 포함, 라이브 대조 17/17 에서 차이는 `audioSegs` 뿐 = 로컬 JSON 에 없는 라이브 전용 필드). 라이브 images 51 · 본문 이미지 34(편당 2) · 누락 파일 0.
+- **해상도**: 신규 41장 중 세로형(최장변 1500 기준) r01-gilgamesh 1392×1500·r05-amarna-megiddo 1239×1500·r08-mesha-stele 967×1500, 원본 소형 r04-paran-wadi 1000×750·r14-gallio-inscription 953×1007·r16-john-epistle-page 1150×1150 — 그 외 전부 가로 ≥1500px.
+- **검증**: 로컬·라이브 HTTP 200 + Playwright 17편 전수 이미지 로드(`naturalWidth>0`)·콘솔 오류 0·overflow 0 · 라이트/다크 스크린샷.
