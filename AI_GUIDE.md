@@ -31,11 +31,14 @@
 
 ### `bible_docent_users/<uid>` — 새 사용자 인증 레코드
 ```
-{ userId, nickname, pinAlgo: 'sha256', pinSalt, pinHash, createdAt, updatedAt }
+{ userId, name, nickname, pinAlgo: 'sha256', pinSalt, pinHash, authProvider: 'password', createdAt, updatedAt }
+{ userId: 'g_<firebaseUid>', name, nickname, email, authProvider: 'google', googleUid, createdAt, updatedAt }
 ```
-- 도협(`dohyeob`, PIN 0523)·아내(`wife`, PIN 0926)는 코드의 `BUILTIN_USERS`(salt `bible-docent-v1` + SHA-256 해시)로 확인하며 문서가 없어도 된다. 로그인 이름칸에는 `도협`·`아내`(또는 `dohyeob`·`wife`)를 넣으면 `NAME_ALIASES`/`resolveLoginUser` 가 내부 uid 로 이어 준다.
-- 새 사용자는 로그인 화면 **회원가입** 탭 → 이름(아이디, → `slugifyUser` 로 uid) + 비밀번호 4자리 이상(숫자·영문 자유, `pinSalt`+SHA-256 그대로) → `bible_docent_users/<uid>` + `bible_docent_progress/<uid>` 생성 → 바로 로그인.
-- 로그인·가입 성공 시 `localStorage['bible_docent_session_v1'] = {userId, nickname, at}` 저장 → 다음 접속은 자동 로그인. 오늘 탭 아래 **로그아웃**(`lockNow`)은 세션 삭제 후 로그인 화면으로. `?user=<이름>` 는 로그인 이름칸만 미리 채운다.
+- 도협(`dohyeob`, PIN 0523)·아내(`wife`, PIN 0926)는 코드의 `BUILTIN_USERS`(salt `bible-docent-v1` + SHA-256 해시)로 확인하며 문서가 없어도 된다. 로그인 아이디칸에는 `도협`·`아내`(또는 `dohyeob`·`wife`)를 넣으면 `NAME_ALIASES`/`resolveLoginUser` 가 내부 uid 로 이어 준다. 기존 Firestore 계정 `한진영`·`진퐁`(userId = nickname)도 그대로 로그인된다.
+- 로그인 화면은 **로그인** 탭(`아이디` + `비밀번호`)과 **회원가입** 탭(`아이디` → uid(`slugifyUser`, 한글·영문·숫자 2~20자 `._-`) + `이름`(앱에 표시될 이름 → `name`·`nickname`) + 비밀번호 4자리 이상 + 비밀번호 확인)으로 나뉜다. 가입 시 `bible_docent_users/<uid>` + `bible_docent_progress/<uid>` 생성 → 바로 로그인. 앱 표시(`○○으로 로그인됨`)는 `name || nickname`.
+- **Google 간편 로그인**: 로그인 카드 아래 `Google로 계속하기` 버튼 → 클릭할 때만 Firebase Auth compat SDK(`firesbasejs/10.12.2`)를 지연 로드 → `signInWithPopup`, 팝업 차단 시 `signInWithRedirect` + `getRedirectResult`(sessionStorage `bible_docent_google_redirect_v1` 플래그). 성공 시 uid = `g_<firebase uid>` 로 `bible_docent_users` 프로필을 자동 생성(이미 있으면 읽기만)하고 `authProvider:'google'` 을 남긴다. 카톡 등 인앱 브라우저에서는 Google 이 로그인을 막으므로 버튼이 `window.bdOpenBrowserGuide('google')` 로 Safari/Chrome 안내 시트를 띄운다. 콘솔에서 Google provider 가 꺼져 있으면(`auth/operation-not-allowed`·`auth/configuration-not-found`·`auth/unauthorized-domain`) `준비 중입니다 (관리자 설정 필요)` 안내를 띄운다.
+  - **콘솔 설정**: https://console.firebase.google.com/project/fitness-log-bf1c3/authentication/providers → Google 사용 설정, 승인된 도메인에 `qkr29151202-png.github.io` 추가. FIREBASE 설정의 `authDomain` = `fitness-log-bf1c3.firebaseapp.com`.
+- 로그인·가입 성공 시 `localStorage['bible_docent_session_v1'] = {userId, nickname, provider, at}` 저장 → 다음 접속은 자동 로그인. 오늘 탭 아래 **로그아웃**(`lockNow`)은 세션 삭제 후 로그인 화면으로(Google 세션이면 `signOut`). `?user=<아이디>` 는 로그인 아이디칸만 미리 채운다.
 - `bible_docent_users` 문서에는 개인 진도가 없다. 로그인 전에는 진도 문서를 읽지 않는다.
 
 ### `bible_docent_progress/<uid>`
@@ -120,7 +123,10 @@
 7. `app-version` 올려 `main`·`gh-pages` 푸시.
 
 ## 5. 앱 내부 구조 빠른 지도
-- **사용자**: `slugifyUser` · `readUserPref()`(`?user=` 값만) · `resolveLoginUser` · `isBuiltinUser` · `BUILTIN_USERS{dohyeob,wife}` · `readSession/writeSession/clearSession`(`bible_docent_session_v1`) · `handleLoginSubmit()` · `handleSignupSubmit()` · `setAuthTab()` · `prefillLoginName()` · `autoLoginFromSession()` · `lockNow()`(로그아웃) · `progressDocPath()` = `bible_docent_progress/<uid>` · `failStorageKey()` = `bible_docent_login_fail_v1_<uid>`.
+- **사용자**: `slugifyUser` · `readUserPref()`(`?user=` 값만) · `resolveLoginUser` · `isBuiltinUser` · `BUILTIN_USERS{dohyeob,wife}` · `readSession/writeSession/clearSession`(`bible_docent_session_v1`, `{userId, nickname, provider, at}`) · `handleLoginSubmit()` · `handleSignupSubmit()` · `setAuthTab()` · `prefillLoginName()` · `autoLoginFromSession()` · `lockNow()`(로그아웃) · `progressDocPath()` = `bible_docent_progress/<uid>` · `failStorageKey()` = `bible_docent_login_fail_v1_<uid>`.
+- **Google 로그인**: `handleGoogleButton()` · `loadFirebaseAuthSdk()`(클릭 시 지연 로드, `firebase-app-compat.js` + `firebase-auth-compat.js` 10.12.2) · `completeGoogleLogin(user)`(uid `g_<uid>` 프로필 자동 생성/로드) · `finishGoogleRedirect()`(init 에서 `getRedirectResult`) · `googleErrorText(code)` · `isInAppBrowserUA()` · `window.bdOpenBrowserGuide('google')`(설치 스크립트 IIFE 가 노출).
+- **첫 진입 코치마크**: `#coach-mark`(반투명 0.72 + blur) — 본문 뷰어 첫 진입 시 **하루 1회**(`localStorage['bible_docent_coach_v1'] = 'YYYY-MM-DD'`, 날짜가 바뀌면 다시 1회). `COACH_TARGETS`(tts-btn 오디오 듣기 / memo-btn 내 메모 / v-map-btn 사건 지도 / ref-all-btn 성경 원문·출처 / done-btn 통독 완료) 위치를 `layoutCoach()` 가 `getBoundingClientRect()` 로 계산해 샴페인 골드 말풍선 + 아래 화살표 SVG 를 2줄(행 0/1)로 배치. `openCoach()`/`closeCoach(save)`/`maybeShowCoach()`(openRecipe 280ms 뒤)/`coachDoneToday()`. 오버레이 아무 곳·`확인했어요 · 시작하기`·Esc 로 닫고 날짜를 저장. 뷰어 헤더 `#v-help-btn`(?) 으로 다시 보기 가능.
+- **하단 플로팅 바(터치 확대)**: `#v-bottom` 알약 바 높이 56px·폭 `min(366px, 100vw-24px)`, 버튼 `.v-ico-btn`/`.nav-btn`/`.done-btn` 40×44px(370px 이하에선 36px 미디어쿼리), 아이콘 SVG 21~22px. `.v-ref-btn` 11.5px.
 - **로그인 잠금**: 비밀번호 5회 연속 실패 30초 잠금(이름별 `bible_docent_login_fail_v1_<uid>`). Face ID(WebAuthn)는 2026-12-26 로그인/회원가입 개편 때 제거됐다.
 - **마지막 페이지 통독 체크 버튼**: `renderCard()` 가 `idx === total - 1` 카드 끝에 `doneCtaHtml(it)`(`button.done-cta[data-done-cta]`)을 붙이고, `#v-content` 클릭 위임에서 `openDoneModal()` 을 연다. 미완료는 단색 주황 `#E8551A` 슬림 1줄(높이 44px·radius 12px) `통독 체크 · 퀴즈 풀기`, 완료한 편은 투명·테두리 톤으로 `통독 완료 ✓ · 다시 풀기`(2독 이상은 `N독 완료 ✓ · 다시 풀기`). 문구는 `doneCtaLabel(c)` 하나로 렌더·갱신을 공유한다.
 - **홈 추가(앱 설치)**: standalone 이면 `#lock-install`(로그인 화면 폼 위 큰 주황 CTA ‘홈 화면에 앱 추가하고 편하게 보기’)·`#install-banner`(로그인 후 상단 슬림 배너 ‘앱으로 설치하면 훨씬 편해요 · 홈 화면에 추가 ›’)·`#install-modal` 모두 `hidden` 으로 100% 숨김. 일반 브라우저에서만 보이고, 카톡 등 인앱이면 로그인 카드는 ‘카톡 밖(Safari / Chrome)으로 열어야 홈에 추가돼요’ + `Chrome으로 바로 열기`(`#lock-install-chrome`, Android intent / iOS `googlechromes://`) · `Safari 여는 법 보기`(`#lock-install-safari`)로 바뀌고 배너 문구도 바뀐다. 클릭 시 `beforeinstallprompt` → `.prompt()`, 그 밖에는 `#install-modal` 안내 시트. iOS 인앱 안내(나침반 아이콘)·iOS Safari 안내(공유 버튼→홈 화면에 추가 행)에는 `.install-fig` 인라인 SVG 미니 아이폰 일러스트(`iosInAppSvg`·`iosSafariShareSvg`·`iosSafariSheetSvg`)가 들어가 주황 원으로 누를 곳을 표시한다.
@@ -154,3 +160,4 @@
 - **기존 `bible-recipe` 와 데이터·문서 완전 분리**: `bible_recipe_*` 컬렉션·`localStorage` 키(`bible_recipe_*`)·저장소·도메인을 건드리지 않는다.
 - **브랜딩**: 앱 이름은 `성경 도슨트`. 기존 책 유래 용어(통성경·통트랙·통포인트·십자가 복음 레시피·레시피·p32~39 쪽수 표기)를 화면에 내보내지 않는다.
 - 라이트(`data-theme="light"`)/다크(기본, 스페이스 그레이 `#26262A` 계열) 1px 미니멀 톤 유지. 새 CSS 는 `:root` 토큰만 사용.
+- **색 규칙**: 쨍한 주황(`#E8551A`·`#C9430F`·`#FF7A3D`·`#F0721A`) 금지. 주요 CTA·배지 배경은 `var(--accent)`+`var(--on-accent)`(다크 `#D2BE94`/`#111113`, 라이트 `#1F2A44`/`#FFFFFF`), 지도 핀·경로·클러스터·말풍선은 `--pin`/`--pin-soft`/`--on-pin`(다크 `#D9BD8E`/`#141416`, 라이트 `#1F2A44`/`#FFFFFF`). Leaflet 경로색은 `pinCssColor()` 로 `--pin` 을 읽는다.
