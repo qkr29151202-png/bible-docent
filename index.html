@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-1120">
+<meta name="app-version" content="20261226-1145">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon3">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon3">
@@ -2274,9 +2274,14 @@
   var LS_FAIL = 'bible_docent_login_fail_v1';
   var LS_SESSION = 'bible_docent_session_v1';
   var LS_COACH = 'bible_docent_coach_v1';
-  var LS_GOOGLE_PENDING = 'bible_docent_google_redirect_v1';
   var FIREBASE_SDK_BASE = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var GOOGLE_UID_PREFIX = 'g_';
+  /* 직접 Google OAuth 2.0 Implicit Flow — fitness-log-bf1c3 프로젝트의 Web OAuth 클라이언트 ID */
+  var SS_GOOGLE_OAUTH = 'bd_google_oauth';
+  var GOOGLE_OAUTH_CLIENT_ID = '374604669814-2jishnuq9lmbue167lhin411tme19nep.apps.googleusercontent.com';
+  var GOOGLE_OAUTH_AUTH_URI = 'https://accounts.google.com/o/oauth2/v2/auth';
+  var GOOGLE_OAUTH_SCOPE = 'openid email profile';
+  var GOOGLE_OAUTH_TTL_MS = 10 * 60 * 1000;
   var VER_RELOAD_KEY = 'bible_docent_ver_reload_v1';
   var VER_COOLDOWN_MS = 30000;
   var MAX_FAILS = 5;
@@ -2955,10 +2960,17 @@
   }
 
   /* ============================================================
-     Google 간편 로그인 — Firebase Authentication (compat SDK 지연 로드)
-     · 버튼을 누를 때만 SDK 를 내려받아 첫 화면 로딩을 가볍게 유지한다.
+     Google 간편 로그인 — 직접 Google OAuth 2.0 Implicit Flow (id_token)
+     · iOS Safari '크로스 사이트 추적 방지'·홈 화면 PWA 팝업 차단을 피하려고
+       Firebase signInWithPopup / signInWithRedirect(firebaseapp.com 핸들러 경유)를 쓰지 않는다.
+     · 클릭 → nonce·state 를 sessionStorage['bd_google_oauth'] 에 저장 → 같은 창에서
+       accounts.google.com/o/oauth2/v2/auth 로 이동 → #id_token=... 으로 돌아오면
+       해시를 즉시 지우고 signInWithCredential(idToken) 로 Firebase 세션을 만든 뒤
+       기존 completeGoogleLogin(user) 로 Firestore 프로필·진도를 이어 간다.
      · 프로필·진도는 기존 Firestore REST(bible_docent_users / bible_docent_progress)를 그대로 쓴다.
      · Google 계정의 uid 는 'g_' 접두어를 붙여 기존 아이디(한글 포함)와 충돌하지 않게 한다.
+     · Google Cloud OAuth 클라이언트(Web)의 '승인된 리다이렉트 URI' 에
+       https://qkr29151202-png.github.io/bible-docent/ 가 있어야 한다.
      ============================================================ */
   var firebaseAuthSdkPromise = null;
   function isInAppBrowserUA() {
@@ -2998,27 +3010,33 @@
       case 'auth/unauthorized-domain':
         return '이 주소에서는 Google 로그인이 아직 준비되지 않았어요 (관리자 설정 필요). 아이디와 비밀번호로 로그인해 주세요.';
       case 'auth/disallowed-useragent':
+      case 'disallowed_useragent':
         return '이 브라우저에서는 Google 로그인이 막혀 있어요. Safari나 Chrome에서 열어 주세요.';
-      case 'auth/popup-closed-by-user':
-      case 'auth/cancelled-popup-request':
-        return 'Google 로그인 창을 닫았어요. 다시 시도하려면 ‘Google로 계속하기’를 눌러 주세요.';
       case 'auth/network-request-failed':
         return 'Google 로그인에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
       case 'auth/account-exists-with-different-credential':
         return '이미 다른 방법으로 가입된 이메일이에요. 아이디와 비밀번호로 로그인해 주세요.';
-      case 'auth/popup-blocked':
-        return '브라우저가 Google 로그인 창을 막았어요. 다시 눌러 보거나 아이디와 비밀번호로 로그인해 주세요.';
       case 'auth/web-storage-unsupported':
         return '브라우저 저장 공간이 막혀 Google 로그인을 유지할 수 없어요. 아이디와 비밀번호로 로그인해 주세요.';
-      case 'auth/redirect-cancelled-by-user':
-        return 'Google 로그인을 취소했어요. 다시 시도하려면 ‘Google로 계속하기’를 눌러 주세요.';
-      case 'auth/redirect-operation-pending':
-        return 'Google 로그인을 확인하는 중이에요. 잠시만 기다려 주세요.';
       case 'auth/timeout':
         return 'Google 로그인 시간이 초과됐어요. 잠시 후 다시 시도해 주세요.';
+      case 'auth/invalid-credential':
+      case 'auth/invalid-idp-response':
+        return 'Google 로그인 정보를 확인하지 못했어요. 다시 시도해 주세요.';
       default:
         return 'Google 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.';
     }
+  }
+  /* Google 이 #error=... 로 돌려보낸 OAuth 오류 코드 */
+  function googleOAuthErrorText(code) {
+    var c = String(code || '');
+    if (c === 'access_denied') return 'Google 로그인을 취소했어요. 다시 시도하려면 ‘Google로 계속하기’를 눌러 주세요.';
+    if (c === 'disallowed_useragent') return '이 브라우저에서는 Google 로그인이 막혀 있어요. Safari나 Chrome에서 열어 주세요.';
+    if (c === 'invalid_request' || c === 'invalid_client' || c === 'unauthorized_client' || c === 'redirect_uri_mismatch') {
+      return 'Google 로그인 설정에 문제가 있어요 (관리자 설정 필요). 아이디와 비밀번호로 로그인해 주세요.';
+    }
+    if (c === 'account_inactive' || c === 'deleted_user') return '사용할 수 없는 Google 계정이에요. 다른 계정으로 시도해 주세요.';
+    return 'Google 로그인을 마치지 못했어요. 다시 시도하거나 아이디와 비밀번호로 로그인해 주세요.';
   }
   function setGoogleBusy(b) {
     state.googleBusy = !!b;
@@ -3049,23 +3067,53 @@
   var GOOGLE_FLOW_TIMEOUT_MS = 15000;
   var googleFlow = { kind: '', startedAt: 0, timer: null };
   var googleCompleting = null;
-  var googleAuthUnsub = null;
-  var googleRetryTimer = null;
 
-  function makeGoogleProvider(fb) {
-    var provider = new fb.auth.GoogleAuthProvider();
-    try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
-    return provider;
+  function googleRedirectUri() { return location.origin + location.pathname; }
+  function googleRandomHex(byteLen) {
+    var a = new Uint8Array(byteLen || 32);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
   }
-  function ensureGoogleAuthWatcher(auth) {
-    if (googleAuthUnsub || !auth || typeof auth.onAuthStateChanged !== 'function') return;
+  function saveGoogleOAuthState(obj) {
+    try { sessionStorage.setItem(SS_GOOGLE_OAUTH, JSON.stringify(obj)); } catch (e) {}
+  }
+  function readGoogleOAuthState() {
     try {
-      googleAuthUnsub = auth.onAuthStateChanged(function (user) {
-        // 팝업/리다이렉트 복귀 뒤 이미 인증된 유저가 있으면 즉시 로그인 완료
-        if (!user || state.authed) return;
-        completeGoogleLogin(user);
-      });
-    } catch (e) {}
+      var o = JSON.parse(sessionStorage.getItem(SS_GOOGLE_OAUTH) || 'null');
+      return (o && typeof o === 'object') ? o : null;
+    } catch (e) { return null; }
+  }
+  function clearGoogleOAuthState() { try { sessionStorage.removeItem(SS_GOOGLE_OAUTH); } catch (e) {} }
+  /* JWT(id_token) payload 를 base64url → UTF-8 JSON 으로 읽는다 (서명 검증은 Firebase signInWithCredential 이 한다) */
+  function decodeGoogleJwtPayload(token) {
+    try {
+      var parts = String(token || '').split('.');
+      if (parts.length < 2) return null;
+      var b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var raw = atob(b64);
+      var json = decodeURIComponent(Array.prototype.map.call(raw, function (c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      var o = JSON.parse(json);
+      return (o && typeof o === 'object') ? o : null;
+    } catch (e) { return null; }
+  }
+  /* location.hash 를 key=value 맵으로 (Google OAuth 는 #id_token=...&state=... 로 돌아온다) */
+  function readGoogleOAuthHash() {
+    var h = String(window.location.hash || '');
+    if (h.length < 2) return null;
+    var out = {}, any = false;
+    h.slice(1).split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('=');
+      var k = i < 0 ? kv : kv.slice(0, i);
+      var v = i < 0 ? '' : kv.slice(i + 1);
+      try { k = decodeURIComponent(k); v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) {}
+      if (k) { out[k] = v; any = true; }
+    });
+    return any ? out : null;
   }
   function prepareGoogleAuth(fb) {
     var auth = fb.auth();
@@ -3075,8 +3123,7 @@
         p = auth.setPersistence(fb.auth.Auth.Persistence.LOCAL).catch(function () {});
       }
     } catch (e) { p = Promise.resolve(); }
-    return p.then(function () { ensureGoogleAuthWatcher(auth); return auth; },
-      function () { ensureGoogleAuthWatcher(auth); return auth; });
+    return p.then(function () { return auth; }, function () { return auth; });
   }
   function restoreGoogleIdle() {
     if (googleFlow.timer) { clearTimeout(googleFlow.timer); googleFlow.timer = null; }
@@ -3086,7 +3133,7 @@
   }
   function beginGoogleFlow(kind) {
     if (googleFlow.timer) { clearTimeout(googleFlow.timer); googleFlow.timer = null; }
-    googleFlow.kind = kind || 'popup';
+    googleFlow.kind = kind || 'oauth';
     googleFlow.startedAt = Date.now();
     var startedAt = googleFlow.startedAt;
     setGoogleBusy(true);
@@ -3102,24 +3149,25 @@
   function googleFlowFailed(code) {
     restoreGoogleIdle();
     var c = String(code || '');
-    setGoogleMsg(googleErrorText(c), c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request');
+    setGoogleMsg(c.indexOf('auth/') === 0 ? googleErrorText(c) : googleOAuthErrorText(c), c === 'access_denied');
   }
-  function handleGoogleLoginError(err) {
-    googleFlowFailed((err && err.code) || '');
-  }
-  function googlePopupStuckMsg() {
-    return 'Google 로그인을 마치지 못했어요. 다시 시도하거나 아이디와 비밀번호로 가입해 로그인해 주세요. (iPhone은 설정 > Safari > ‘크로스 사이트 추적 방지’가 켜져 있으면 Google 로그인이 막힐 수 있어요)';
-  }
-  function googleRedirectMissingMsg() {
-    return 'Google 로그인 결과를 받지 못했어요. iPhone 설정 > Safari > ‘크로스 사이트 추적 방지’를 끄거나, 아이디와 비밀번호로 가입해 로그인해 주세요.';
-  }
-  function startGoogleRedirect(fb, auth) {
-    try { sessionStorage.setItem(LS_GOOGLE_PENDING, '1'); } catch (e) {}
-    googleFlow.kind = 'redirect';
-    return auth.signInWithRedirect(makeGoogleProvider(fb)).catch(function (err2) {
-      try { sessionStorage.removeItem(LS_GOOGLE_PENDING); } catch (e) {}
-      googleFlowFailed((err2 && err2.code) || '');
-    });
+  /* 같은 창에서 Google OAuth 동의 화면으로 이동 (팝업·firebaseapp.com 핸들러 없음) */
+  function startGoogleOAuth() {
+    var redirectUri = googleRedirectUri();
+    var nonce = googleRandomHex(16);
+    var stateToken = googleRandomHex(16);
+    saveGoogleOAuthState({ state: stateToken, nonce: nonce, redirectUri: redirectUri, at: Date.now() });
+    var q = [
+      'client_id=' + encodeURIComponent(GOOGLE_OAUTH_CLIENT_ID),
+      'redirect_uri=' + encodeURIComponent(redirectUri),
+      'response_type=id_token',
+      'scope=' + encodeURIComponent(GOOGLE_OAUTH_SCOPE),
+      'nonce=' + encodeURIComponent(nonce),
+      'state=' + encodeURIComponent(stateToken),
+      'prompt=' + encodeURIComponent('select_account')
+    ].join('&');
+    beginGoogleFlow('oauth');
+    window.location.assign(GOOGLE_OAUTH_AUTH_URI + '?' + q);
   }
   function handleGoogleButton() {
     if (state.busy || state.googleBusy) return;
@@ -3129,37 +3177,17 @@
       setGoogleMsg('카톡 밖(Safari / Chrome)으로 열어야 Google 로그인이 돼요.');
       return;
     }
-    beginGoogleFlow('popup');
-    var flowAt = googleFlow.startedAt;
     try {
-      loadFirebaseAuthSdk().then(function (fb) {
-        return prepareGoogleAuth(fb).then(function (auth) {
-          if (state.authed || !state.googleBusy || googleFlow.startedAt !== flowAt) return null;
-          return auth.signInWithPopup(makeGoogleProvider(fb)).then(function (result) {
-            if (result && result.user) return completeGoogleLogin(result.user);
-            return null;
-          }, function (err) {
-            var code = (err && err.code) || '';
-            if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
-              return startGoogleRedirect(fb, auth);
-            }
-            handleGoogleLoginError(err);
-            return null;
-          });
-        });
-      }, function () {
-        googleFlowFailed('auth/network-request-failed');
-      }).then(null, function (e) {
-        googleFlowFailed((e && e.code) || '');
-      });
+      startGoogleOAuth();
     } catch (e) {
-      googleFlowFailed((e && e.code) || '');
+      googleFlowFailed('');
     }
   }
   function completeGoogleLogin(user) {
     var uid = googleAccountUid(user);
     if (!uid) { restoreGoogleIdle(); setGoogleMsg(googleErrorText('')); return Promise.resolve(); }
-    if (googleCompleting) return googleCompleting;   // onAuthStateChanged 와 팝업 결과가 겹쳐도 한 번만
+    if (googleCompleting) return googleCompleting;   // 중복 호출은 한 번만
+    if (state.authed) return Promise.resolve();
     var disp = googleDisplayName(user);
     if ($('lock-sub')) $('lock-sub').textContent = 'Google 계정 확인 중…';
     var p = fsGet(userDocPath(uid)).then(function (doc) {
@@ -3201,31 +3229,86 @@
     });
     return p;
   }
-  function finishGoogleRedirect() {
-    var pending = false;
-    try { pending = sessionStorage.getItem(LS_GOOGLE_PENDING) === '1'; } catch (e) {}
-    if (!pending) return false;
-    // 복귀 즉시 플래그 제거 — 다음 접속 때 'Google 로그인 중…'에 갇히지 않게 한다
-    try { sessionStorage.removeItem(LS_GOOGLE_PENDING); } catch (e) {}
-    beginGoogleFlow('redirect');
+  function googleOAuthLoginFailed(msg, isInfo) {
+    restoreGoogleIdle();
+    prefillLoginName();
+    setAuthTab('login');
+    setGoogleMsg(msg, isInfo);
+  }
+  /* init 에서 호출 — #id_token=... (또는 #error=...) 로 돌아왔으면 처리하고 true 를 돌려준다 */
+  function handleGoogleOAuthReturn() {
+    var p = readGoogleOAuthHash();
+    if (!p || (!('id_token' in p) && !('error' in p))) return false;
+    // 토큰이 주소창·방문 기록에 남지 않게 즉시 해시를 지운다 (처리 전에 저장된 nonce/state 를 먼저 읽어 둔다)
+    var saved = readGoogleOAuthState();
+    clearGoogleOAuthState();
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+
+    if ('error' in p && !p.id_token) {
+      var code = String(p.error || '');
+      if (saved && saved.state && p.state && String(p.state) !== String(saved.state)) {
+        googleOAuthLoginFailed('Google 로그인 확인 값이 맞지 않아요. 다시 시도해 주세요.');
+        return true;
+      }
+      googleOAuthLoginFailed(googleOAuthErrorText(code), code === 'access_denied');
+      return true;
+    }
+
+    var idToken = String(p.id_token || '');
+    var state = String(p.state || '');
+    if (!saved || !saved.state || !saved.nonce) {
+      googleOAuthLoginFailed('Google 로그인 확인 정보를 찾지 못했어요. 다시 ‘Google로 계속하기’를 눌러 주세요.');
+      return true;
+    }
+    if (!state || state !== saved.state) {
+      googleOAuthLoginFailed('Google 로그인 확인 값이 맞지 않아요. 다시 시도해 주세요.');
+      return true;
+    }
+    if (Date.now() - (Number(saved.at) || 0) > GOOGLE_OAUTH_TTL_MS) {
+      googleOAuthLoginFailed('Google 로그인 시간이 오래 지났어요. 다시 시도해 주세요.');
+      return true;
+    }
+    var payload = decodeGoogleJwtPayload(idToken);
+    if (!payload || !payload.sub) {
+      googleOAuthLoginFailed('Google 로그인 정보를 확인하지 못했어요. 다시 시도해 주세요.');
+      return true;
+    }
+    if (payload.nonce !== saved.nonce) {
+      googleOAuthLoginFailed('Google 로그인 확인 값이 맞지 않아요. 다시 시도해 주세요.');
+      return true;
+    }
+    if (payload.aud && String(payload.aud) !== GOOGLE_OAUTH_CLIENT_ID) {
+      googleOAuthLoginFailed('Google 로그인 설정에 문제가 있어요 (관리자 설정 필요). 아이디와 비밀번호로 로그인해 주세요.');
+      return true;
+    }
+    if (payload.exp && Date.now() > Number(payload.exp) * 1000) {
+      googleOAuthLoginFailed('Google 로그인 유효 시간이 지났어요. 다시 시도해 주세요.');
+      return true;
+    }
+
+    beginGoogleFlow('oauth');
     var flowAt = googleFlow.startedAt;
     if ($('lock-sub')) $('lock-sub').textContent = 'Google 로그인 확인 중…';
     loadFirebaseAuthSdk().then(function (fb) {
       return prepareGoogleAuth(fb).then(function (auth) {
-        return auth.getRedirectResult().then(function (res) {
+        if (googleFlow.startedAt !== flowAt || state.authed) return null;
+        var cred;
+        try { cred = fb.auth.GoogleAuthProvider.credential(idToken); } catch (e) {
+          restoreGoogleIdle();
+          setGoogleMsg('Google 로그인 정보를 확인하지 못했어요. 다시 시도해 주세요.');
+          return null;
+        }
+        return auth.signInWithCredential(cred).then(function (res) {
           if (googleFlow.startedAt !== flowAt || state.authed) return null;
           if (res && res.user) return completeGoogleLogin(res.user);
-          var cur = null;
-          try { cur = auth.currentUser; } catch (e) {}
-          if (cur) return completeGoogleLogin(cur);
           restoreGoogleIdle();
-          setGoogleMsg(googleRedirectMissingMsg());
+          setGoogleMsg('Google 로그인 결과를 받지 못했어요. 다시 시도해 주세요.');
           return null;
         }, function (err) {
           if (googleFlow.startedAt !== flowAt || state.authed) return null;
           var code = (err && err.code) || '';
           restoreGoogleIdle();
-          setGoogleMsg(code ? googleErrorText(code) : googleRedirectMissingMsg());
+          setGoogleMsg(code ? googleErrorText(code) : 'Google 계정으로 로그인하지 못했어요. 잠시 후 다시 시도해 주세요.');
           return null;
         });
       });
@@ -3236,36 +3319,9 @@
     }).then(null, function () {
       if (googleFlow.startedAt !== flowAt || state.authed) return;
       restoreGoogleIdle();
-      setGoogleMsg(googleRedirectMissingMsg());
+      setGoogleMsg('Google 계정으로 로그인하지 못했어요. 잠시 후 다시 시도해 주세요.');
     });
     return true;
-  }
-  /* iOS Safari / PWA 가 팝업·리다이렉트에서 돌아왔을 때 — 이미 인증된 유저가 있으면 즉시 완료,
-     없으면(ITP 차단 등) 무한 대기 대신 안내를 띄우고 버튼을 원복한다 */
-  function resumeGoogleOnReturn() {
-    if (state.authed) return;
-    var lock = $('lock-screen');
-    if (!lock || lock.hidden) return;
-    if (!state.googleBusy && !googleCompleting) return;
-    var kind = googleFlow.kind || 'popup';
-    var flowAt = googleFlow.startedAt;
-    loadFirebaseAuthSdk().then(function (fb) {
-      var auth = null;
-      try { auth = fb.auth(); } catch (e) {}
-      if (!auth) return;
-      try { if (auth.currentUser) { completeGoogleLogin(auth.currentUser); return; } } catch (e) {}
-      if (kind !== 'popup') return;   // 리다이렉트 복귀는 getRedirectResult 결과가 처리(타임아웃 포함)
-      if (googleRetryTimer) { clearTimeout(googleRetryTimer); googleRetryTimer = null; }
-      googleRetryTimer = setTimeout(function () {
-        googleRetryTimer = null;
-        if (state.authed || googleFlow.startedAt !== flowAt) return;
-        if (!state.googleBusy) return;
-        try { if (auth.currentUser) { completeGoogleLogin(auth.currentUser); return; } } catch (e) {}
-        if (!state.googleBusy) return;
-        restoreGoogleIdle();
-        setGoogleMsg(googlePopupStuckMsg());
-      }, 2500);
-    }).catch(function () {});
   }
 
   /* ============================================================
@@ -7747,12 +7803,8 @@
     if ($('v-help-btn')) $('v-help-btn').addEventListener('click', function () { openCoach(); });
     if ($('coach-mark')) $('coach-mark').addEventListener('click', function () { closeCoach(true); });
     window.addEventListener('resize', function () { if (coachOpen()) layoutCoach(); });
-    // iOS Safari / PWA — Google 로그인 창·리다이렉트에서 돌아왔을 때 즉시 상태 확인
-    window.addEventListener('pageshow', function () { resumeGoogleOnReturn(); });
-    window.addEventListener('focus', function () { resumeGoogleOnReturn(); });
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') resumeGoogleOnReturn();
-    });
+    // 뒤로 가기로 Google 동의 화면에서 돌아온 경우(bfcache) 버튼 상태를 원복
+    window.addEventListener('pageshow', function (e) { if (e.persisted) restoreGoogleIdle(); });
     // 코치마크가 떠 있는 동안 — 하단 바(오버레이 위로 올라온 스포트라이트) 탭은 버튼을 실행하지 않고 안내만 닫는다
     var coachBarWrap = document.querySelector('.v-bottom-wrap');
     if (coachBarWrap) coachBarWrap.addEventListener('click', function (e) {
@@ -8085,8 +8137,8 @@
       if (document.visibilityState === 'hidden') saveAudioPosOnHide();
     });
     var sess = readSession();
-    if (finishGoogleRedirect()) {
-      // Google 로그인 리다이렉트에서 돌아온 결과를 처리 중
+    if (handleGoogleOAuthReturn()) {
+      // Google OAuth(id_token) 리다이렉트에서 돌아온 결과를 처리 중
     } else if (sess) {
       if ($('lock-sub')) $('lock-sub').textContent = '자동 로그인 중…';
       autoLoginFromSession(sess);
