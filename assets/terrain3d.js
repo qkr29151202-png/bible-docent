@@ -84,6 +84,7 @@ function createApp(host, opts, cfg) {
   let dragging = false, dragZone = null;
   let lastX = 0, lastY = 0, lastT = 0, moved = 0;
   let pinchD0 = 0, pinchZoom0 = 1;
+  let pinchMid0 = null;             // 모달 두 손가락 이동(패닝)·핀치 중심점
   const ptrs = new Map();
   let rcTween = null;
   let hsTween = null;
@@ -314,7 +315,7 @@ function createApp(host, opts, cfg) {
       : '드래그로 회전 · 번호를 누르면 현장 사진';
     if (modalHintEl) modalHintEl.textContent = viewMode === 'photo'
       ? '두 손가락 확대 · 두 번 탭 확대 · [3D 지형]으로 되돌아가기'
-      : '한 손가락으로 회전 · 두 손가락으로 확대 · 번호를 누르면 현장 사진';
+      : '한 손가락 회전 · 두 손가락 이동/확대 · 핀 탭 시 현장 사진';
   }
 
   function setViewMode(mode) {
@@ -491,8 +492,10 @@ function createApp(host, opts, cfg) {
     geo.computeBoundingSphere();
 
     const mat = new THREE.MeshStandardMaterial({
-      color: 0xffffff, roughness: 1.0, metalness: 0.0, side: THREE.FrontSide
+      color: 0xffffff, roughness: 1.0, metalness: 0.0, side: THREE.FrontSide, transparent: true
     });
+    mat.alphaMap = makeEdgeFadeTexture();
+    mat.needsUpdate = true;
     const mesh = new THREE.Mesh(geo, mat);
     mesh.frustumCulled = false;
 
@@ -640,6 +643,56 @@ function createApp(host, opts, cfg) {
     gl._pos.set(tgt.x + d * cp * sy, tgt.y + d * sp, tgt.z + d * cp * cy);
     gl.camera.position.copy(gl._pos);
     gl.camera.lookAt(tgt);
+  }
+  // 두 손가락 드래그(패닝): 시점이 바라보는 지점(target)을 지형 크기의 ±48% 안에서만 이동
+  const PAN_LIMIT = 0.48;
+  function clampTarget() {
+    if (!gl) return;
+    const mx = gl.size.x * PAN_LIMIT, mz = gl.size.z * PAN_LIMIT, my = Math.max(0.5, gl.size.y * 2);
+    cam.tx = clamp(cam.tx, -mx, mx);
+    cam.tz = clamp(cam.tz, -mz, mz);
+    cam.ty = clamp(cam.ty, -my, my);
+  }
+  function panByPixels(dx, dy) {
+    if (!gl) return;
+    const fit = fitDistance(gl.camera.aspect);
+    const d = fit / clamp(cam.zoom, ZOOM_MIN, ZOOM_MAX);
+    const k = (2 * d * Math.tan(THREE.MathUtils.degToRad(FOV) / 2)) / Math.max(1, height);
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    const rx = cy, rz = -sy;                       // 카메라 오른쪽 (단위벡터)
+    const ux = -sp * sy, uy = cp, uz = -sp * cy;  // 카메라 위쪽 (단위벡터)
+    cam.tx += (-dx * k) * rx + (dy * k) * ux;
+    cam.ty += (dy * k) * uy;
+    cam.tz += (-dx * k) * rz + (dy * k) * uz;
+    clampTarget();
+  }
+  // 지형 외곽 11% 구간이 배경(#0c0d10)으로 스르륵 사라지도록 알파 마스크(가장자리 0 → 안쪽 1)
+  function makeEdgeFadeTexture() {
+    const N = 128, BAND = 0.11;
+    const cv = document.createElement('canvas');
+    cv.width = N; cv.height = N;
+    const ctx = cv.getContext('2d');
+    const im = ctx.createImageData(N, N);
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const u = (x + 0.5) / N, v = (y + 0.5) / N;
+        const e = Math.min(u, 1 - u, v, 1 - v);
+        let t = clamp(e / BAND, 0, 1);
+        t = t * t * (3 - 2 * t);
+        const a = Math.round(t * 255);
+        const i = (y * N + x) * 4;
+        im.data[i] = a; im.data[i + 1] = a; im.data[i + 2] = a; im.data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(im, 0, 0);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+    return tex;
   }
   function renderNow() {
     if (!gl || disposed || contextLost) return;
@@ -816,7 +869,7 @@ function createApp(host, opts, cfg) {
     modal.hidden = true;
     modal.classList.remove('open');
     unbindGestures();
-    ptrs.clear(); dragging = false;
+    ptrs.clear(); dragging = false; pinchMid0 = null;
     pptr.clear(); pDrag = null; pPinch = null;
     if (miniStage && canvas && canvas.parentNode !== miniStage) miniStage.insertBefore(canvas, miniStage.firstChild);
     unbindModalContent();
@@ -894,6 +947,7 @@ function createApp(host, opts, cfg) {
       const a = Array.from(ptrs.values());
       pinchD0 = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1;
       pinchZoom0 = cam.zoom;
+      pinchMid0 = { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 };
     }
   }
   function t3Move(e, zone) {
@@ -904,6 +958,11 @@ function createApp(host, opts, cfg) {
       const a = Array.from(ptrs.values());
       const d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1;
       cam.zoom = clamp(pinchZoom0 * (d / pinchD0), ZOOM_MIN, ZOOM_MAX);
+      if (pinchMid0) {
+        const mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2;
+        panByPixels(mx - pinchMid0.x, my - pinchMid0.y);
+        pinchMid0.x = mx; pinchMid0.y = my;
+      }
       cam.v.yaw = 0; cam.v.pitch = 0;
       requestRender();
       return;
@@ -925,6 +984,7 @@ function createApp(host, opts, cfg) {
   }
   function t3Up(e, zone) {
     if (ptrs.has(e.pointerId)) ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) pinchMid0 = null;
     if (ptrs.size === 1 && dragging) {
       const rest = Array.from(ptrs.values())[0];
       lastX = rest.x; lastY = rest.y; lastT = nowTs(e);

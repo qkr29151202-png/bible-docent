@@ -104,9 +104,23 @@ function createApp(host, opts) {
     }
     const availH = Math.max(100, ch - padT - padB);
     const r = Math.min(cw / iw, availH / ih);
-    f.style.width = Math.round(iw * r) + 'px';
-    f.style.height = Math.round(ih * r) + 'px';
-    f.style.top = Math.round(padT + availH * 0.5) + 'px';
+    // .ph-frame(= .ph-hs 핀 좌표계)을 실제 <img> 렌더 크기·위치와 1:1로 맞춘다 — 레터박스는 프레임 밖 여백이 된다
+    f.style.width = (iw * r).toFixed(2) + 'px';
+    f.style.height = (ih * r).toFixed(2) + 'px';
+    f.style.top = (padT + availH * 0.5).toFixed(2) + 'px';
+    f.style.aspectRatio = iw + ' / ' + ih;
+  }
+
+  /* 스테이지·모달 뷰의 크기가 바뀌면(회전·전체 보기 전환·주소창 접힘 등) 프레임을 다시 실측해 핀 좌표를 고정 */
+  let ro = null;
+  function observeSize() {
+    if (ro || typeof ResizeObserver === 'undefined') return;
+    ro = new ResizeObserver(function () {
+      if (disposed || !loaded) return;
+      layout('mini'); applyTransform('mini', true);
+      if (modalOpen) { layout('modal'); applyTransform('modal', true); }
+    });
+    try { if (viewEl) ro.observe(viewEl); if (mView) ro.observe(mView); } catch (e) {}
   }
 
   function applyTransform(key, instant) {
@@ -451,6 +465,7 @@ function createApp(host, opts) {
   if (modal) modal.addEventListener('click', onModalClick);
   if (closeBtn) closeBtn.addEventListener('click', onCloseClick);
   window.addEventListener('resize', onResize);
+  observeSize();
 
   if (typeof IntersectionObserver !== 'undefined') {
     const io = new IntersectionObserver(function (entries) {
@@ -469,6 +484,7 @@ function createApp(host, opts) {
     if (modal) modal.removeEventListener('click', onModalClick);
     if (closeBtn) closeBtn.removeEventListener('click', onCloseClick);
     window.removeEventListener('resize', onResize);
+    if (ro) { try { ro.disconnect(); } catch (e) {} ro = null; }
     unbindGestures();
   }
 
