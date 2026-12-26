@@ -527,6 +527,8 @@ function createApp(host, opts) {
     syncSceneToggleUI();
     bindGestures();
     setPanelLock(true);
+    // 핀을 아직 안 골랐으면 1번 핀을 선택해 모달 이름·설명이 서로 맞게
+    if (!selected && pins.length) selected = pins[0].id;
     const pin = findPin(selected) || pins[0];
     const afterImg = function () {
       if (disposed || !modalOpen) return;
