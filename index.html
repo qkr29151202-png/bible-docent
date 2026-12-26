@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261227-0015">
+<meta name="app-version" content="20261227-0027">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon4">
@@ -2109,8 +2109,8 @@
   .ph-expand:active { transform: scale(.96); background: rgba(30, 26, 18, .7); }
   .ph-expand .ar-ico { width: 12px; height: 12px; display: block; }
   /* [↺ 전체] — 핀을 눌러 확대(포커스)한 상태일 때만 보이는 전체 보기 복귀 버튼 */
-  .ph-reset { pointer-events: auto; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(240, 217, 171, .74); background: rgba(214, 179, 106, .28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fbeed0; font-size: 11px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; transition: transform .15s ease, background .2s ease; }
-  .ph-reset:active { transform: scale(.96); background: rgba(214, 179, 106, .42); }
+  .ph-reset { pointer-events: auto; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid #d6b36a; background: #101012; -webkit-backdrop-filter: none; backdrop-filter: none; color: #f6e6c2; font-size: 11px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; box-shadow: 0 2px 10px rgba(0, 0, 0, .5); transition: transform .15s ease, background .2s ease; }
+  .ph-reset:active { transform: scale(.96); background: #2a2316; }
   .ph-reset[hidden] { display: none !important; }
   .ph-reset-ico { font-size: 13px; line-height: 1; font-weight: 700; }
   .ph-topbar .ph-reset { margin-left: auto; }
@@ -2172,15 +2172,15 @@
   /* 동시 뷰: 3D 지형 안내 알약을 3D 영역 맨 위(현장 사진 스트립 바로 아래)로 올려 핀 1·2 와 겹치지 않게 */
   .ar3d-modal.t3d-split-on .ar3d-m-hint { top: 8px; bottom: auto; }
   /* 3D 지형·유물 [↺ 전체] 리셋 버튼 (핀 선택·회전·확대 상태일 때만 표시) */
-  .ar-reset { pointer-events: auto; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(240, 217, 171, .74); background: rgba(214, 179, 106, .28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fbeed0; font-size: 11px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; transition: transform .15s ease, background .2s ease; }
-  .ar-reset:active { transform: scale(.96); background: rgba(214, 179, 106, .42); }
+  .ar-reset { pointer-events: auto; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid #d6b36a; background: #101012; -webkit-backdrop-filter: none; backdrop-filter: none; color: #f6e6c2; font-size: 11px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; box-shadow: 0 2px 10px rgba(0, 0, 0, .5); transition: transform .15s ease, background .2s ease; }
+  .ar-reset:active { transform: scale(.96); background: #2a2316; }
   .ar-reset[hidden] { display: none !important; }
   .ar-reset-ico { font-size: 13px; line-height: 1; font-weight: 700; }
   .ar-topbar .ar-reset { margin-left: auto; }
   .ar3d-m-top .ar-reset { margin-left: auto; height: 34px; padding: 0 13px; font-size: 12px; }
   @media (max-width: 360px) { .ar-topbar .ar-reset { padding: 0 8px; font-size: 10px; } }
-  html[data-theme="light"] .ar-card .ar-reset { background: rgba(140, 107, 45, .16); border-color: rgba(140, 107, 45, .58); color: #6d5220; backdrop-filter: none; -webkit-backdrop-filter: none; }
-  html[data-theme="light"] .ar-card .ar-reset:active { background: rgba(140, 107, 45, .26); }
+  html[data-theme="light"] .ar-card .ar-reset { background: #fcfaf6; border-color: #a9854a; color: #4a3512; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 2px 8px rgba(60, 50, 25, .28); }
+  html[data-theme="light"] .ar-card .ar-reset:active { background: #efe5cf; }
   .t3d-m-back { position: absolute; left: 50%; top: var(--t3d-mtop); transform: translateX(-50%); z-index: 7; display: none; align-items: center; height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(214, 179, 106, .42); background: rgba(8, 8, 10, .68); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #f0d9ab; font-size: 12px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
   .ar3d-modal.t3d-photo-only .t3d-m-back { display: inline-flex; }
 
@@ -2231,8 +2231,8 @@
   html[data-theme="light"] .ph-card .ph-dot { background: #8c6b2d; }
   html[data-theme="light"] .ph-card .ph-expand { background: rgba(252, 250, 246, .88); border-color: rgba(140, 107, 45, .4); color: #8c6b2d; }
   html[data-theme="light"] .ph-card .ph-expand:active { background: rgba(140, 107, 45, .14); }
-  html[data-theme="light"] .ph-card .ph-reset { background: rgba(140, 107, 45, .16); border-color: rgba(140, 107, 45, .58); color: #6d5220; backdrop-filter: none; -webkit-backdrop-filter: none; }
-  html[data-theme="light"] .ph-card .ph-reset:active { background: rgba(140, 107, 45, .26); }
+  html[data-theme="light"] .ph-card .ph-reset { background: #fcfaf6; border-color: #a9854a; color: #4a3512; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 2px 8px rgba(60, 50, 25, .28); }
+  html[data-theme="light"] .ph-card .ph-reset:active { background: #efe5cf; }
   html[data-theme="light"] .ph-card .ph-load { color: #6b665c; }
   html[data-theme="light"] .ph-card .ph-desc { background: transparent; }
   html[data-theme="light"] .ph-card .ph-name { color: #8c6b2d; }
