@@ -9,11 +9,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-0930">
+<meta name="app-version" content="20261226-0945">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon2">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon2">
-<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon3">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon3">
+<link rel="manifest" href="manifest.json?v=icon3">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
@@ -21,7 +21,7 @@
 <title>성경 도슨트</title>
 <style>
   /* ============================================================
-     성경 도슨트 — 창세기 1~11장 원역사 무사견 도슨트 (PWA)
+     성경 도슨트 — 구약·신약 17편 시간순 성경 도슨트 (PWA)
      앱 껍데기 코드. 도슨트 본문은 Firestore(bible_docent_*)에서만 읽는다.
      ============================================================ */
   :root {
@@ -1682,61 +1682,116 @@
   .ref-item-title { font-size: 12px; line-height: 1.55; color: var(--quiet); word-break: keep-all; }
   .ref-item-chev { flex: 0 0 auto; color: var(--faint); font-size: 16px; line-height: 1.3; }
   .mm-card-sum .fn { font-size: .7em; }
+  /* ============================================================
+     로그인 · 회원가입 (이름 + 비밀번호)
+     ============================================================ */
+  .lock-emblem { width: 84px; height: 84px; margin-bottom: 18px; padding: 0; border-radius: 22%; background: transparent !important; border: 0; box-shadow: none; overflow: hidden; }
+  .lock-emblem-img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 22%; box-shadow: 0 14px 30px rgba(0, 0, 0, .42); }
+  .auth-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 10px; background: var(--fill); }
+  .auth-tab { flex: 1 1 0; height: 38px; border: 0; border-radius: 7px; background: transparent; font-size: 13.5px; font-weight: 700; color: var(--quiet); letter-spacing: -.01em; cursor: pointer; }
+  .auth-tab.active { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+  html[data-theme="light"] .auth-tab.active { box-shadow: 0 1px 3px rgba(0, 0, 0, .10); }
+  .auth-form { text-align: left; }
+  .auth-label { display: block; margin: 12px 2px 6px; font-size: 11.5px; font-weight: 600; color: var(--quiet); letter-spacing: .02em; }
+  .auth-form .auth-label:first-of-type { margin-top: 0; }
+  .auth-input { width: 100%; height: 48px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--ground-2); padding: 0 14px; font-size: 15px; font-weight: 500; color: var(--text); letter-spacing: -.01em; }
+  .auth-input::placeholder { color: var(--faint); font-weight: 400; }
+  .auth-input:focus { border-color: var(--accent); outline: none; }
+  .auth-input:disabled { opacity: .45; }
+  .auth-form .primary-btn { width: 100%; margin-top: 8px; }
+  .lock-install { margin-top: 12px; display: flex; justify-content: center; }
+  .settings-user { font-size: 11.5px; font-weight: 600; color: var(--faint); letter-spacing: -.01em; }
+
+  /* ============================================================
+     마지막 페이지 — 통독 체크(퀴즈) 유도 버튼
+     ============================================================ */
+  .done-cta {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    width: 100%; margin: 20px 0 8px; padding: 19px 16px; border: 0; border-radius: 14px;
+    background: linear-gradient(180deg, #FF8A2B 0%, #EB5E0B 100%);
+    color: #FFFFFF; text-align: center; cursor: pointer;
+    box-shadow: 0 10px 26px rgba(235, 94, 11, .34);
+    transition: transform .08s ease, box-shadow .15s ease;
+  }
+  .done-cta:active { transform: scale(.985); }
+  .done-cta-main { font-size: 17px; font-weight: 900; letter-spacing: -.02em; line-height: 1.3; }
+  .done-cta-sub { font-size: 11.5px; font-weight: 600; letter-spacing: -.01em; opacity: .92; }
+  .done-cta.is-done { background: linear-gradient(180deg, #FFA24A 0%, #F0721A 100%); box-shadow: 0 8px 20px rgba(240, 114, 26, .26); }
+
+  /* ============================================================
+     홈 화면에 추가(앱 설치) 버튼 · 안내 시트
+     ============================================================ */
+  .install-btn { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; height: 30px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); color: var(--text); font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; cursor: pointer; }
+  .install-btn:active { background: var(--fill); }
+  .install-btn .install-ico { display: inline-flex; align-items: center; }
+  .install-btn .install-ico svg { width: 12px; height: 12px; display: block; }
+  .install-btn .install-btn-label { font-size: 11.5px; font-weight: 700; color: var(--text); }
+  .toc-head { align-items: center; }
+  .toc-head-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .toc-head-right > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .install-sheet { text-align: left; }
+  .install-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .install-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.02em; color: var(--text); }
+  .install-sub { margin-top: 3px; font-size: 11px; font-weight: 600; color: var(--faint); letter-spacing: .02em; }
+  .install-close { flex: 0 0 auto; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--fill); color: var(--quiet); font-size: 12.5px; }
+  .install-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .install-steps li { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--ground-2); font-size: 13px; font-weight: 500; line-height: 1.55; color: var(--text); word-break: keep-all; }
+  .install-steps li b { font-weight: 800; }
+  .install-step-num { flex: 0 0 20px; width: 20px; height: 20px; margin-top: 1px; border-radius: 999px; display: grid; place-items: center; background: var(--text); color: var(--ground); font-family: var(--font-num); font-size: 10.5px; font-weight: 700; line-height: 1; }
+  .install-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px; margin: 0 2px; border-radius: 5px; background: var(--fill-2); color: var(--text); font-size: 11px; font-weight: 700; line-height: 1; vertical-align: 1px; }
+  .install-ico { display: inline-flex; width: 15px; height: 15px; vertical-align: -2px; margin: 0 1px; }
+  .install-ico svg { width: 15px; height: 15px; display: block; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .install-note { margin: 10px 2px 0; font-size: 11.5px; line-height: 1.6; color: var(--faint); word-break: keep-all; }
+  .install-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .install-big-btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 48px; border: 0; border-radius: 10px; font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; text-decoration: none; cursor: pointer; }
+  .install-big-btn.primary { background: var(--text); color: var(--ground); }
+  .install-big-btn.ghost { border: 1px solid var(--line-strong); background: transparent; color: var(--text); }
+  .install-big-btn:active { opacity: .85; }
+
 </style>
 </head>
 <body>
-<!-- ============ LOCK SCREEN ============ -->
+<!-- ============ LOGIN / SIGNUP SCREEN ============ -->
 <div id="lock-screen" class="lock-screen">
   <div class="lock-inner">
     <div class="lock-emblem" aria-hidden="true">
-      <svg viewBox="0 0 64 64" fill="none">
-        <path d="M32 10v30" stroke="#D6C49C" stroke-width="5" stroke-linecap="round"/>
-        <path d="M21 20h22" stroke="#D6C49C" stroke-width="5" stroke-linecap="round"/>
-        <path d="M10 36c7-1.4 14.6 0 22 3.6 7.4-3.6 15-5 22-3.6v12.4c-7-1.4-14.6 0-22 3.6-7.4-3.6-15-5-22-3.6V36Z" fill="#F4F4F5"/>
-        <path d="M32 39.6V52" stroke="#A89468" stroke-width="2"/>
-      </svg>
+      <img class="lock-emblem-img" src="apple-touch-icon.png?v=icon3" alt="">
     </div>
     <h1 class="lock-title">성경 <b>도슨트</b></h1>
-    <div class="lock-kicker">창세기 1~11장 · 원역사 무사견 도슨트</div>
-    <p class="lock-sub" id="lock-sub">도협 · PIN을 입력하면 열려요</p>
+    <div class="lock-kicker">구약·신약 17편 · 시간순 성경 도슨트</div>
+    <p class="lock-sub" id="lock-sub">이름과 비밀번호로 로그인하거나 새로 가입하세요</p>
     <div class="lock-card">
-      <form id="lock-form" autocomplete="off" novalidate>
-        <label class="pin-label" for="pin-input" id="pin-label">도협 PIN 4자리</label>
-        <input id="pin-input" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="pin-error lockout-msg">
-        <div id="pin-error" class="form-msg error" role="alert"></div>
-        <div id="lockout-msg" class="form-msg error" role="alert"></div>
-        <button id="pin-submit" class="primary-btn" type="submit">잠금 해제</button>
+      <div class="auth-tabs" role="tablist" aria-label="로그인 또는 회원가입">
+        <button type="button" class="auth-tab active" id="auth-tab-login" data-auth-tab="login" role="tab" aria-selected="true">로그인</button>
+        <button type="button" class="auth-tab" id="auth-tab-signup" data-auth-tab="signup" role="tab" aria-selected="false">회원가입</button>
+      </div>
+      <form id="login-form" class="auth-form" autocomplete="off" novalidate>
+        <label class="auth-label" for="login-name">이름 (아이디)</label>
+        <input id="login-name" class="auth-input" type="text" maxlength="40" placeholder="예: 홍길동" autocomplete="username" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <label class="auth-label" for="login-password">비밀번호</label>
+        <input id="login-password" class="auth-input" type="password" maxlength="64" placeholder="비밀번호" autocomplete="current-password">
+        <div id="login-error" class="form-msg error" role="alert"></div>
+        <button id="login-submit" class="primary-btn" type="submit">로그인</button>
       </form>
-      <form id="new-user-form" class="new-user-form" autocomplete="off" novalidate hidden>
-        <label for="new-nick">닉네임</label>
-        <input id="new-nick" type="text" maxlength="20" placeholder="예: 홍길동" autocomplete="off" autocorrect="off" spellcheck="false">
-        <label for="new-pin">PIN 4자리</label>
-        <input id="new-pin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off">
-        <label for="new-pin2">PIN 4자리 한 번 더</label>
-        <input id="new-pin2" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off">
-        <div id="new-user-err" class="form-msg error" role="alert"></div>
-        <button id="new-user-submit" class="primary-btn" type="submit">내 도슨트 시작하기</button>
-        <button id="new-user-cancel" class="ghost-btn" type="button">돌아가기</button>
+      <form id="signup-form" class="auth-form" autocomplete="off" novalidate hidden>
+        <label class="auth-label" for="signup-name">이름 (아이디)</label>
+        <input id="signup-name" class="auth-input" type="text" maxlength="20" placeholder="예: 홍길동" autocomplete="username" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <label class="auth-label" for="signup-password">비밀번호 (4자리 이상)</label>
+        <input id="signup-password" class="auth-input" type="password" maxlength="64" placeholder="숫자·영문 모두 가능" autocomplete="new-password">
+        <label class="auth-label" for="signup-password2">비밀번호 확인</label>
+        <input id="signup-password2" class="auth-input" type="password" maxlength="64" placeholder="비밀번호 한 번 더" autocomplete="new-password">
+        <div id="signup-error" class="form-msg error" role="alert"></div>
+        <button id="signup-submit" class="primary-btn" type="submit">가입하고 시작하기</button>
       </form>
-      <button id="faceid-unlock-btn" class="faceid-btn" type="button" hidden>
-        <span id="faceid-unlock-label">Face ID로 열기</span>
-      </button>
-      <div id="faceid-msg" class="form-msg info" hidden></div>
     </div>
-    <div class="lock-links" id="lock-links">
-      <button id="lock-new-link" class="lock-link" type="button">처음이신가요? 새 사용자로 시작</button>
-      <span class="lock-link-sep" aria-hidden="true">·</span>
-      <button id="lock-other-link" class="lock-link" type="button">다른 닉네임으로 열기</button>
+    <div class="lock-install">
+      <button type="button" class="install-btn" data-install-btn hidden aria-label="홈 화면에 추가 (앱 설치)"><span class="install-ico" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="1.3" width="5.6" height="9.4" rx="1.2"/><path d="M5.2 8.7h1.6"/><path d="M6 3.6v2.5M4.75 4.85h2.5"/></svg></span><span class="install-btn-label">홈 추가</span></button>
     </div>
-    <form id="open-user-form" class="lock-inline-form" autocomplete="off" hidden>
-      <input id="open-user-input" type="text" maxlength="40" placeholder="닉네임 (예: wife)" aria-label="열어 볼 닉네임">
-      <button type="submit">열기</button>
-    </form>
-    <div class="lock-foot" id="lock-foot">성경 도슨트 · 창세기 1~11장 원역사</div>
+    <div class="lock-foot" id="lock-foot">구약·신약 17편 · 사견 없는 성경 해설</div>
   </div>
 </div>
 
-<!-- ============ APP ============ -->
+<!-- ============ APP ============ --><!-- ============ APP ============ -->
 <div id="app-screen" class="app-screen" hidden>
   <header class="top">
     <div class="brand">
@@ -1749,7 +1804,7 @@
       </div>
       <div class="brand-text">
         <div class="brand-name">성경 도슨트</div>
-        <div class="brand-sub">원역사 · 창세기 1~11장</div>
+        <div class="brand-sub">구약·신약 17편 · 시간순</div>
       </div>
     </div>
     <div class="top-actions">
@@ -1776,7 +1831,7 @@
         <span class="pc-count"><b id="progress-done">0</b>/ <span id="progress-total">1</span> 완료 · <span id="progress-pct">0%</span></span>
       </div>
       <div class="pc-bar"><i id="progress-bar" style="width:0%"></i></div>
-      <div class="pc-foot"><span id="progress-track">코스 · 원역사</span><span class="pct" id="progress-pct2">0%</span></div>
+      <div class="pc-foot"><span id="progress-track">구약·신약 17편 · 시간순</span><span class="pct" id="progress-pct2">0%</span></div>
     </div>
 
     <div class="hero-card" id="hero-card">
@@ -1799,8 +1854,8 @@
     <div id="next-card-wrap"></div>
 
     <div class="settings-row">
-      <button id="faceid-toggle-btn" class="link-btn" type="button" hidden>Face ID 잠금 켜기</button>
-      <button id="lock-now-btn" class="link-btn" type="button">잠그기</button>
+      <span class="settings-user" id="settings-user"></span>
+      <button id="lock-now-btn" class="link-btn" type="button">로그아웃</button>
     </div>
   </section>
 
@@ -1808,7 +1863,10 @@
   <section id="panel-toc" class="panel" hidden>
     <div class="toc-head">
       <h2>목차</h2>
-      <span id="toc-sum">구약 · 원역사 시리즈</span>
+      <div class="toc-head-right">
+        <span id="toc-sum">구약·신약 17편 · 시간순 성경 도슨트</span>
+        <button type="button" class="install-btn" data-install-btn hidden aria-label="홈 화면에 추가 (앱 설치)"><span class="install-ico" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="1.3" width="5.6" height="9.4" rx="1.2"/><path d="M5.2 8.7h1.6"/><path d="M6 3.6v2.5M4.75 4.85h2.5"/></svg></span><span class="install-btn-label">홈 추가</span></button>
+      </div>
     </div>
     <div id="toc-list"></div>
   </section>
@@ -2026,6 +2084,15 @@
   </div>
 </div>
 
+<!-- ============ 홈 화면에 추가 안내 시트 ============ -->
+<div id="install-modal" class="sheet-modal" hidden>
+  <div class="sheet-backdrop" id="install-backdrop"></div>
+  <div class="sheet install-sheet" role="dialog" aria-modal="true" aria-label="홈 화면에 추가 안내">
+    <div class="sheet-grab"></div>
+    <div id="install-body"></div>
+  </div>
+</div>
+
 <div id="toast" class="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -2054,8 +2121,8 @@
 
   var LS_THEME = 'bible_docent_theme_v1';
   var LS_FS = 'bible_docent_fontsize_v1';
-  var LS_FAIL = 'bible_docent_pin_fail_v1';
-  var LS_WEBAUTHN = 'bible_docent_webauthn_v1';
+  var LS_FAIL = 'bible_docent_login_fail_v1';
+  var LS_SESSION = 'bible_docent_session_v1';
   var VER_RELOAD_KEY = 'bible_docent_ver_reload_v1';
   var VER_COOLDOWN_MS = 30000;
   var MAX_FAILS = 5;
@@ -2064,15 +2131,14 @@
 
   var state = {
     authed: false,
-    user: 'dohyeob',
-    nickname: '도협',
+    user: '',
+    nickname: '',
     userDoc: null,
     userDocBusy: null,
     userReady: false,
+    authTab: 'login',
     busy: false,
-    faceIdBusy: false,
-    platformAuth: false,
-    faceIdAutoTried: false,
+    lockTimer: null,
     catalog: null,
     progress: null,
     items: {},
@@ -2113,13 +2179,19 @@
   function todayIso() { return new Date().toISOString(); }
 
   /* ============================================================
-     사용자 — 기본 도협, ?user=닉네임 으로 각 사용자 공간.
-     도협·아내는 코드의 salt+해시, 새 사용자는 bible_docent_users 문서의 salt+해시로 PIN 을 확인한다.
+     사용자 — 이름(아이디) + 비밀번호 로그인 / 회원가입
+     · 도협·아내는 코드의 salt+해시(BUILTIN_USERS), 새 사용자는 bible_docent_users 문서의 salt+해시로 확인한다.
+     · 로그인·가입에 성공하면 localStorage 세션(bible_docent_session_v1)을 저장해 다음 접속부터 자동 로그인한다.
+     · 비밀번호는 4자리 이상 자유 문자열(숫자·영문). 기존 4자리 PIN 사용자도 그대로 로그인된다.
      ============================================================ */
   var BUILTIN_USERS = {
     dohyeob: { nickname: '도협', hash: '1b3498496f36ad3f16813e981a22a621e85904a78f29363ff78edbef4507ed48' },
     wife: { nickname: '아내', hash: '7ead7370887ee3fabc83f44986f517261e86704f887b8b32011772d803b295ed' }
   };
+  // 이름(아이디) 입력으로 들어오는 이름을 내부 아이디로 이어 준다.
+  var NAME_ALIASES = { '도협': 'dohyeob', 'dohyeob': 'dohyeob', '아내': 'wife', 'wife': 'wife' };
+  var MIN_PASSWORD_LEN = 4;
+
   function slugifyUser(raw) {
     var s = String(raw == null ? '' : raw);
     try { if (s.normalize) s = s.normalize('NFC'); } catch (e) {}
@@ -2127,27 +2199,47 @@
   }
   function readUserPref() {
     try {
-      var u = slugifyUser(new URLSearchParams(location.search).get('user') || '');
-      return u || 'dohyeob';
-    } catch (e) { return 'dohyeob'; }
+      return slugifyUser(new URLSearchParams(location.search).get('user') || '');
+    } catch (e) { return ''; }
   }
   function isBuiltinUser(u) { return !!(u && BUILTIN_USERS[u]); }
+  function resolveLoginUser(raw) {
+    var slug = slugifyUser(raw);
+    if (!slug) return '';
+    if (NAME_ALIASES[slug]) return NAME_ALIASES[slug];
+    if (BUILTIN_USERS[slug]) return slug;
+    var keys = Object.keys(BUILTIN_USERS);
+    for (var i = 0; i < keys.length; i++) {
+      if (slugifyUser(BUILTIN_USERS[keys[i]].nickname) === slug) return keys[i];
+    }
+    return slug;
+  }
   function userLabel() { return state.nickname || (BUILTIN_USERS[state.user] ? BUILTIN_USERS[state.user].nickname : state.user); }
   function progressDocPath() { return USER_PROGRESS_PATH + state.user; }
   function userDocPath(uid) { return USER_PATH + (uid || state.user); }
-  function faceIdStorageKey() { return LS_WEBAUTHN + '_' + state.user; }
-  function failStorageKey() { return LS_FAIL + '_' + state.user; }
+  function failStorageKey(uid) { return LS_FAIL + '_' + (uid || 'anon'); }
   function updateProfileUI() {
     var lbl = userLabel();
-    var sub = $('lock-sub');
-    if (sub) sub.textContent = lbl + ' · PIN을 입력하면 열려요';
-    var pl = $('pin-label');
-    if (pl) pl.textContent = lbl + ' PIN 4자리';
-    var foot = $('lock-foot');
-    if (foot) foot.textContent = '성경 도슨트 · 창세기 1~11장 원역사';
+    var su = $('settings-user');
+    if (su) su.textContent = lbl ? (lbl + '으로 로그인됨') : '';
     var lock = $('lock-screen');
-    if (lock) lock.setAttribute('data-user', state.user);
+    if (lock) lock.setAttribute('data-user', state.user || '');
   }
+
+  /* 로그인 세션 (localStorage) — 다음 접속부터 자동 로그인 */
+  function readSession() {
+    try {
+      var s = JSON.parse(localStorage.getItem(LS_SESSION) || 'null');
+      if (!s || typeof s !== 'object' || !s.userId) return null;
+      var uid = slugifyUser(s.userId);
+      if (!uid) return null;
+      return { userId: uid, nickname: s.nickname || '' };
+    } catch (e) { return null; }
+  }
+  function writeSession(uid, nickname) {
+    try { localStorage.setItem(LS_SESSION, JSON.stringify({ userId: uid, nickname: nickname || '', at: todayIso() })); } catch (e) {}
+  }
+  function clearSession() { try { localStorage.removeItem(LS_SESSION); } catch (e) {} }
 
   /* ============================================================
      문장 각주 Ref. — 본문 문자열의 [[n]] 마커를 위첨자 버튼으로 바꾼다.
@@ -2377,315 +2469,195 @@
   }
 
   /* ============================================================
-     Face ID (WebAuthn 플랫폼 생체인증) — trust-ledger 와 같은 구조
+     로그인 · 회원가입 (이름 + 비밀번호)
+     - 이름(아이디)은 내부 uid 로 이어 준다(도협→dohyeob, 아내→wife).
+     - 비밀번호는 4자리 이상 자유 문자열(숫자·영문). 기존 4자리 PIN 도 그대로 로그인된다.
+     - 5회 연속 실패하면 그 이름으로 30초 동안 입력을 잠근다.
      ============================================================ */
-  function bufToB64u(buf) {
-    var bytes = (buf instanceof Uint8Array) ? buf : new Uint8Array(buf);
-    var s = '';
-    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
-    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  }
-  function b64uToBuf(str) {
-    var s = String(str).replace(/-/g, '+').replace(/_/g, '/');
-    while (s.length % 4) s += '=';
-    var bin = atob(s);
-    var out = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-    return out.buffer;
-  }
-  function randomBytes(n) {
-    var buf = new Uint8Array(n);
-    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
-    else for (var i = 0; i < n; i++) buf[i] = Math.floor(Math.random() * 256);
-    return buf.buffer;
-  }
-  function webauthnSupported() {
-    return new Promise(function (resolve) {
-      if (!window.PublicKeyCredential || !navigator.credentials ||
-        typeof window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable !== 'function') {
-        return resolve(false);
-      }
-      try {
-        window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
-          .then(function (ok) { resolve(!!ok); })
-          .catch(function () { resolve(false); });
-      } catch (e) { resolve(false); }
-    });
-  }
-  function readFaceIdSave() {
-    try {
-      var s = JSON.parse(localStorage.getItem(faceIdStorageKey()) || 'null');
-      if (!s || typeof s !== 'object' || !s.credId || typeof s.credId !== 'string') return null;
-      return s;
-    } catch (e) { return null; }
-  }
-  function writeFaceIdSave(obj) { try { localStorage.setItem(faceIdStorageKey(), JSON.stringify(obj)); } catch (e) {} }
-  function clearFaceIdSave() { try { localStorage.removeItem(faceIdStorageKey()); } catch (e) {} }
-  function setFaceIdMsg(text) {
-    var el = $('faceid-msg');
-    if (!el) return;
-    el.textContent = text || '';
-    el.hidden = !text;
-  }
-  function updateFaceIdUI() {
-    var saved = readFaceIdSave();
-    var unlockBtn = $('faceid-unlock-btn');
-    if (unlockBtn) {
-      var canUnlock = state.platformAuth && !state.authed && !!saved && $('lock-form') && !$('lock-form').hidden;
-      unlockBtn.hidden = !canUnlock;
-      unlockBtn.disabled = state.faceIdBusy || state.busy;
-      var lbl = $('faceid-unlock-label');
-      if (lbl) lbl.textContent = state.faceIdBusy ? 'Face ID 확인 중…' : 'Face ID로 열기';
-    }
-    var toggle = $('faceid-toggle-btn');
-    if (toggle) {
-      var canToggle = state.platformAuth && state.authed;
-      toggle.hidden = !canToggle;
-      if (canToggle) {
-        toggle.textContent = saved ? 'Face ID 잠금 끄기' : 'Face ID 잠금 켜기';
-        toggle.classList.toggle('on', !!saved);
-        toggle.setAttribute('aria-pressed', saved ? 'true' : 'false');
-        toggle.disabled = state.faceIdBusy;
-      }
-    }
-  }
-  function enableFaceId() {
-    if (state.faceIdBusy || !state.authed) return;
-    if (!state.platformAuth) { showToast('이 기기에서는 Face ID 잠금을 쓸 수 없어요'); return; }
-    state.faceIdBusy = true;
-    updateFaceIdUI();
-    var pk = {
-      challenge: randomBytes(32),
-      rp: { id: location.hostname, name: '성경 도슨트' },
-      user: { id: randomBytes(16), name: state.user, displayName: '성경 도슨트 · ' + userLabel() },
-      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
-      timeout: 60000, attestation: 'none'
-    };
-    navigator.credentials.create({ publicKey: pk }).then(function (cred) {
-      if (!cred || !cred.rawId) throw new Error('empty credential');
-      writeFaceIdSave({ credId: bufToB64u(cred.rawId), createdAt: todayIso() });
-      state.faceIdBusy = false;
-      updateFaceIdUI();
-      showToast('Face ID로 열기를 켰어요');
-    }).catch(function (err) {
-      state.faceIdBusy = false;
-      updateFaceIdUI();
-      var nm = (err && err.name) || '';
-      if (nm === 'NotAllowedError' || nm === 'AbortError') showToast('Face ID 등록을 취소했어요');
-      else showToast('Face ID를 켜지 못했어요. 다시 시도해 주세요.');
-    });
-  }
-  function disableFaceId() {
-    if (state.faceIdBusy) return;
-    clearFaceIdSave();
-    updateFaceIdUI();
-    showToast('Face ID로 열기를 껐어요');
-  }
-  function toggleFaceId() {
-    if (state.faceIdBusy || !state.authed) return;
-    if (readFaceIdSave()) disableFaceId(); else enableFaceId();
-  }
-  function unlockWithFaceId(src) {
-    var auto = src === 'auto';
-    if (state.busy || state.faceIdBusy) return;
-    var saved = readFaceIdSave();
-    if (!state.platformAuth || !saved) return;
-    var credIdBuf;
-    try { credIdBuf = b64uToBuf(saved.credId); } catch (e) { clearFaceIdSave(); updateFaceIdUI(); return; }
-    state.faceIdBusy = true;
-    if (!auto) setFaceIdMsg('');
-    $('pin-error').textContent = '';
-    setBusy(true);
-    updateFaceIdUI();
-    var pk = {
-      challenge: randomBytes(32),
-      rpId: location.hostname,
-      allowCredentials: [{ type: 'public-key', id: credIdBuf, transports: ['internal'] }],
-      userVerification: 'required', timeout: 60000
-    };
-    navigator.credentials.get({ publicKey: pk }).then(function (assertion) {
-      if (!assertion || assertion.type !== 'public-key' || !assertion.rawId) throw { name: 'InvalidAssertion' };
-      if (bufToB64u(assertion.rawId) !== saved.credId) throw { name: 'CredentialMismatch' };
-      var ad = assertion.response && assertion.response.authenticatorData;
-      if (ad && ad.byteLength > 32) {
-        var flags = new Uint8Array(ad)[32];
-        if (!(flags & 0x04)) throw { name: 'UserNotVerified' };
-      }
-      return loadData().then(function () {
-        state.faceIdBusy = false;
-        setBusy(false);
-        setFaceIdMsg('');
-        $('pin-input').value = '';
-        enterApp();
-      }).catch(function () {
-        state.faceIdBusy = false; setBusy(false); updateFaceIdUI();
-        $('pin-error').textContent = '데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
-      });
-    }).catch(function (err) {
-      state.faceIdBusy = false;
-      setBusy(false);
-      updateFaceIdUI();
-      if (auto) return;
-      var nm = (err && err.name) || '';
-      var msg = 'Face ID 확인이 취소됐어요. PIN을 입력해 주세요.';
-      if (nm === 'NotFoundError' || nm === 'CredentialMismatch') msg = '이 기기에 등록된 Face ID를 찾을 수 없어요. PIN으로 열어 주세요.';
-      else if (nm && nm !== 'NotAllowedError' && nm !== 'AbortError') msg = 'Face ID를 확인하지 못했어요. PIN을 입력해 주세요.';
-      setFaceIdMsg(msg);
-      try { $('pin-input').focus(); } catch (e) {}
-    });
-  }
-  function maybeAutoFaceId() {
-    if (state.faceIdAutoTried) return;
-    if (!state.userReady) return;
-    state.faceIdAutoTried = true;
-    if (state.platformAuth && !state.authed && readFaceIdSave() && !$('lock-form').hidden) unlockWithFaceId('auto');
-  }
+  var LOCK_SUB_DEFAULT = '이름과 비밀번호로 로그인하거나 새로 가입하세요';
 
-  /* ============================================================
-     PIN 실패 횟수 · 30초 잠금
-     ============================================================ */
-  function readFailState() {
+  function currentLoginUid() {
+    var name = $('login-name') ? ($('login-name').value || '') : '';
+    return resolveLoginUser(name) || 'anon';
+  }
+  function readFailState(uid) {
     try {
-      var s = JSON.parse(localStorage.getItem(failStorageKey()) || '{}') || {};
+      var s = JSON.parse(localStorage.getItem(failStorageKey(uid)) || '{}') || {};
       var fails = Number(s.fails) || 0;
       var until = Number(s.until) || 0;
       if (until && Date.now() >= until) { fails = 0; until = 0; }
       return { fails: fails, until: until };
     } catch (e) { return { fails: 0, until: 0 }; }
   }
-  function writeFailState(s) { try { localStorage.setItem(failStorageKey(), JSON.stringify(s)); } catch (e) {} }
-  function clearFailState() { try { localStorage.removeItem(failStorageKey()); } catch (e) {} }
-  function lockRemainingSec() {
-    var s = readFailState();
+  function writeFailState(uid, s) { try { localStorage.setItem(failStorageKey(uid), JSON.stringify(s)); } catch (e) {} }
+  function clearFailState(uid) { try { localStorage.removeItem(failStorageKey(uid)); } catch (e) {} }
+  function lockRemainingSec(uid) {
+    var s = readFailState(uid);
     return s.until ? Math.max(0, Math.ceil((s.until - Date.now()) / 1000)) : 0;
   }
-  function registerPinFail() {
-    var s = readFailState();
+  function registerLoginFail(uid) {
+    var s = readFailState(uid);
     if (s.until && Date.now() < s.until) return s;
     s.fails = (s.fails || 0) + 1;
     if (s.fails >= MAX_FAILS) { s.fails = 0; s.until = Date.now() + LOCK_SECONDS * 1000; }
-    writeFailState(s);
+    writeFailState(uid, s);
     return s;
   }
-  function pinFailMessage() {
-    var s = readFailState();
-    var remain = lockRemainingSec();
-    if (remain > 0) return 'PIN을 ' + MAX_FAILS + '회 연속 틀려서 ' + remain + '초 동안 입력할 수 없어요.';
-    var left = MAX_FAILS - (s.fails || 0);
-    return 'PIN이 맞지 않아요. ' + left + '번 더 틀리면 ' + LOCK_SECONDS + '초 동안 잠겨요.';
+  function loginFailMessage(uid) {
+    var remain = lockRemainingSec(uid);
+    if (remain > 0) return '비밀번호를 ' + MAX_FAILS + '회 연속 틀려서 ' + remain + '초 동안 입력할 수 없어요.';
+    var s = readFailState(uid);
+    var left = Math.max(1, MAX_FAILS - (s.fails || 0));
+    return '이름 또는 비밀번호가 맞지 않아요. ' + left + '번 더 틀리면 ' + LOCK_SECONDS + '초 동안 잠겨요.';
   }
-  function onPinFail() {
-    registerPinFail();
-    $('pin-error').textContent = pinFailMessage();
-    $('pin-input').value = '';
-    updateLockoutUI();
-    if (lockRemainingSec() <= 0) { try { $('pin-input').focus(); } catch (e) {} }
-  }
-  function updateLockoutUI() {
-    var remain = lockRemainingSec();
+  function refreshLoginLockState() {
+    var uid = currentLoginUid();
+    var remain = lockRemainingSec(uid);
     var locked = remain > 0;
-    var pinInput = $('pin-input'), pinBtn = $('pin-submit');
-    if (pinInput) pinInput.disabled = locked || state.busy;
-    if (pinBtn) pinBtn.disabled = locked || state.busy;
-    var msg = $('lockout-msg');
-    if (msg) msg.textContent = locked ? '너무 많이 틀렸어요. ' + remain + '초 후 다시 시도할 수 있어요.' : '';
+    var nameInput = $('login-name'), pwInput = $('login-password'), btn = $('login-submit');
+    if (nameInput) nameInput.disabled = !!state.busy;
+    if (pwInput) pwInput.disabled = locked || !!state.busy;
+    if (btn) btn.disabled = locked || !!state.busy;
+    var err = $('login-error');
+    if (!err) return;
+    if (locked) err.textContent = '너무 많이 틀렸어요. ' + remain + '초 후 다시 시도할 수 있어요.';
+    else if (err.textContent.indexOf('너무 많이 틀렸어요') === 0) err.textContent = '';
     if (locked && !state.lockTimer) {
       state.lockTimer = setInterval(function () {
-        if (lockRemainingSec() <= 0) {
+        var r = lockRemainingSec(currentLoginUid());
+        var e2 = $('login-error');
+        if (r <= 0) {
           clearInterval(state.lockTimer); state.lockTimer = null;
-          $('lockout-msg').textContent = '';
-          updateLockoutUI();
-          return;
+          if (e2 && e2.textContent.indexOf('너무 많이 틀렸어요') === 0) e2.textContent = '';
+          refreshLoginLockState();
+        } else if (e2) {
+          e2.textContent = '너무 많이 틀렸어요. ' + r + '초 후 다시 시도할 수 있어요.';
         }
-        $('lockout-msg').textContent = '너무 많이 틀렸어요. ' + lockRemainingSec() + '초 후 다시 시도할 수 있어요.';
       }, 250);
     }
   }
   function setBusy(b) {
     state.busy = !!b;
-    updateLockoutUI();
-    updateFaceIdUI();
-    var pinBtn = $('pin-submit');
-    if (pinBtn) pinBtn.textContent = b ? '확인 중…' : '잠금 해제';
-  }
-  function handlePinSubmit(ev) {
-    if (ev) ev.preventDefault();
-    if (state.busy || lockRemainingSec() > 0) { updateLockoutUI(); return; }
-    var pin = ($('pin-input').value || '').trim();
-    if (!/^\d{4}$/.test(pin)) {
-      $('pin-error').textContent = '숫자 4자리 PIN을 입력해 주세요.';
-      return;
+    if (state.authTab === 'signup') {
+      ['signup-name', 'signup-password', 'signup-password2', 'signup-submit'].forEach(function (id) {
+        if ($(id)) $(id).disabled = !!b;
+      });
+      if ($('signup-submit')) $('signup-submit').textContent = b ? '가입 중…' : '가입하고 시작하기';
+    } else {
+      if ($('login-submit')) $('login-submit').textContent = b ? '확인 중…' : '로그인';
+      if (b) {
+        if ($('login-name')) $('login-name').disabled = true;
+        if ($('login-password')) $('login-password').disabled = true;
+        if ($('login-submit')) $('login-submit').disabled = true;
+      } else {
+        refreshLoginLockState();
+      }
     }
-    $('pin-error').textContent = '';
+  }
+  function setAuthTab(tab) {
+    state.authTab = tab === 'signup' ? 'signup' : 'login';
+    var isSignup = state.authTab === 'signup';
+    state.busy = false;
+    if (state.lockTimer) { clearInterval(state.lockTimer); state.lockTimer = null; }
+    $('login-form').hidden = isSignup;
+    $('signup-form').hidden = !isSignup;
+    qsa('.auth-tab').forEach(function (b) {
+      var on = b.getAttribute('data-auth-tab') === state.authTab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('login-error').textContent = '';
+    $('signup-error').textContent = '';
+    ['login-name', 'login-password', 'login-submit', 'signup-name', 'signup-password', 'signup-password2', 'signup-submit'].forEach(function (id) {
+      if ($(id)) $(id).disabled = false;
+    });
+    if (isSignup) {
+      if (!$('signup-name').value && $('login-name').value) $('signup-name').value = $('login-name').value;
+      $('signup-submit').textContent = '가입하고 시작하기';
+      try { ($('signup-name').value ? $('signup-password') : $('signup-name')).focus(); } catch (e) {}
+    } else {
+      $('login-submit').textContent = '로그인';
+      refreshLoginLockState();
+      try { ($('login-name').value ? $('login-password') : $('login-name')).focus(); } catch (e) {}
+    }
+  }
+  function prefillLoginName() {
+    var pref = readUserPref();
+    if (!pref) return;
+    var uid = resolveLoginUser(pref);
+    var name = (uid && BUILTIN_USERS[uid]) ? BUILTIN_USERS[uid].nickname : pref;
+    if ($('login-name') && !$('login-name').value) $('login-name').value = name;
+    if ($('signup-name') && !$('signup-name').value) $('signup-name').value = name;
+  }
+  function showLoginScreen() {
+    state.authed = false;
+    $('app-screen').hidden = true;
+    $('lock-screen').hidden = false;
+    if ($('lock-sub')) $('lock-sub').textContent = LOCK_SUB_DEFAULT;
+    if ($('login-password')) $('login-password').value = '';
+    if ($('signup-password')) $('signup-password').value = '';
+    if ($('signup-password2')) $('signup-password2').value = '';
+    setAuthTab(state.authTab === 'signup' ? 'signup' : 'login');
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function handleLoginSubmit(ev) {
+    if (ev) ev.preventDefault();
+    if (state.busy) return;
+    var err = $('login-error');
+    var nameRaw = String($('login-name').value || '').trim();
+    var pw = String($('login-password').value || '');
+    if (!nameRaw) { err.textContent = '이름(아이디)을 입력해 주세요.'; try { $('login-name').focus(); } catch (e) {} return; }
+    var uid = resolveLoginUser(nameRaw);
+    if (!uid) { err.textContent = '이름(아이디)을 입력해 주세요.'; return; }
+    if (lockRemainingSec(uid) > 0) { refreshLoginLockState(); return; }
+    if (!pw) { err.textContent = '비밀번호를 입력해 주세요.'; try { $('login-password').focus(); } catch (e) {} return; }
+    err.textContent = '';
     setBusy(true);
     var infoPromise;
-    if (isBuiltinUser(state.user)) {
-      infoPromise = Promise.resolve({ salt: PIN_SALT, hash: BUILTIN_USERS[state.user].hash });
+    if (isBuiltinUser(uid)) {
+      infoPromise = Promise.resolve({ salt: PIN_SALT, hash: BUILTIN_USERS[uid].hash, nickname: BUILTIN_USERS[uid].nickname });
     } else {
-      infoPromise = ensureUserDoc().then(function (doc) {
+      infoPromise = fsGet(userDocPath(uid)).then(function (doc) {
         if (!doc) return null;
-        state.nickname = doc.nickname || state.nickname || state.user;
-        return { salt: doc.pinSalt, hash: doc.pinHash };
+        var d = doc.data || {};
+        return { salt: d.pinSalt, hash: d.pinHash, nickname: d.nickname || uid };
       });
     }
     infoPromise.then(function (info) {
-      if (!info) {
+      if (!info || !info.salt || !info.hash) {
         setBusy(false);
-        updateProfileUI();
-        showNewUserForm(state.user);
-        return;
+        err.textContent = '등록된 이름이 없어요. 이름을 확인하거나 ‘회원가입’ 탭에서 새로 시작해 주세요.';
+        return null;
       }
-      return hashPin(pin, info.salt).then(function (h) {
+      return hashPin(pw, info.salt).then(function (h) {
         if (h !== info.hash) {
+          registerLoginFail(uid);
           setBusy(false);
-          onPinFail();
-          return;
+          err.textContent = loginFailMessage(uid);
+          if (lockRemainingSec(uid) > 0) refreshLoginLockState();
+          else { $('login-password').value = ''; try { $('login-password').focus(); } catch (e) {} }
+          return null;
         }
-        clearFailState();
+        clearFailState(uid);
+        state.user = uid;
+        state.nickname = info.nickname || uid;
+        state.userDoc = isBuiltinUser(uid) ? null : { userId: uid, nickname: state.nickname };
+        state.userReady = true;
+        updateProfileUI();
         return loadData().then(function () {
-          $('pin-input').value = '';
+          writeSession(uid, state.nickname);
+          $('login-password').value = '';
           setBusy(false);
           enterApp();
         }).catch(function () {
           setBusy(false);
-          $('pin-error').textContent = '데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+          err.textContent = '데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
         });
       });
     }).catch(function () {
       setBusy(false);
-      $('pin-error').textContent = '데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+      err.textContent = '데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
     });
-  }
-  function ensureUserDoc() {
-    if (state.userDoc) return Promise.resolve(state.userDoc);
-    if (state.userDocBusy) return state.userDocBusy;
-    state.userDocBusy = fsGet(userDocPath()).then(function (doc) {
-      state.userDocBusy = null;
-      state.userDoc = doc ? doc.data : null;
-      return state.userDoc;
-    }).catch(function (e) { state.userDocBusy = null; throw e; });
-    return state.userDocBusy;
-  }
-  function showPinForm() {
-    $('lock-form').hidden = false;
-    $('new-user-form').hidden = true;
-    $('lock-links').hidden = false;
-    $('faceid-unlock-btn').hidden = !(state.platformAuth && readFaceIdSave());
-    $('pin-error').textContent = '';
-    $('lockout-msg').textContent = '';
-  }
-  function showNewUserForm(nick) {
-    $('lock-form').hidden = true;
-    $('faceid-unlock-btn').hidden = true;
-    $('new-user-form').hidden = false;
-    $('lock-links').hidden = true;
-    $('open-user-form').hidden = true;
-    $('new-nick').value = nick && !isBuiltinUser(nick) ? nick : '';
-    $('new-pin').value = '';
-    $('new-pin2').value = '';
-    $('new-user-err').textContent = '';
-    try { ($('new-nick').value ? $('new-pin') : $('new-nick')).focus(); } catch (e) {}
   }
   function randomSalt() {
     var a = new Uint8Array(12);
@@ -2693,55 +2665,85 @@
     else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
     return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
   }
-  function onNewUserSubmit(ev) {
+  function handleSignupSubmit(ev) {
     if (ev) ev.preventDefault();
     if (state.busy) return;
-    var nick = String($('new-nick').value || '').trim();
-    var slug = slugifyUser(nick);
-    var pin = String($('new-pin').value || '').trim();
-    var pin2 = String($('new-pin2').value || '').trim();
-    var err = $('new-user-err');
-    if (!nick || !slug) { err.textContent = '닉네임을 입력해 주세요.'; return; }
-    if (BUILTIN_USERS[slug]) { err.textContent = '이미 사용 중인 닉네임이에요. PIN으로 열어 주세요.'; return; }
-    if (!/^\d{4}$/.test(pin)) { err.textContent = '숫자 4자리 PIN을 입력해 주세요.'; return; }
-    if (pin !== pin2) { err.textContent = 'PIN 두 번이 서로 달라요.'; return; }
+    var err = $('signup-error');
+    var nameRaw = String($('signup-name').value || '').trim();
+    var pw = String($('signup-password').value || '');
+    var pw2 = String($('signup-password2').value || '');
+    var slug = slugifyUser(nameRaw);
+    if (!nameRaw || !slug) { err.textContent = '이름(아이디)을 입력해 주세요.'; try { $('signup-name').focus(); } catch (e) {} return; }
+    var uid = resolveLoginUser(nameRaw);
+    if (isBuiltinUser(uid)) { err.textContent = '이미 사용 중인 이름이에요. ‘로그인’ 탭에서 로그인해 주세요.'; return; }
+    if (pw.length < MIN_PASSWORD_LEN) { err.textContent = '비밀번호는 4자리 이상으로 정해 주세요.'; try { $('signup-password').focus(); } catch (e) {} return; }
+    if (pw !== pw2) { err.textContent = '비밀번호 확인이 서로 달라요.'; try { $('signup-password2').focus(); } catch (e) {} return; }
     err.textContent = '';
     setBusy(true);
-    fsGet(userDocPath(slug)).then(function (doc) {
+    fsGet(userDocPath(uid)).then(function (doc) {
       if (doc) { var e1 = new Error('exists'); e1.code = 'exists'; throw e1; }
       var salt = randomSalt();
-      return hashPin(pin, salt).then(function (hash) {
+      return hashPin(pw, salt).then(function (hash) {
         var now = todayIso();
-        var rec = { userId: slug, nickname: nick.slice(0, 20), pinAlgo: 'sha256', pinSalt: salt, pinHash: hash, createdAt: now, updatedAt: now };
-        return fsCommit(userDocPath(slug), rec, ['userId', 'nickname', 'pinAlgo', 'pinSalt', 'pinHash', 'createdAt', 'updatedAt'])
+        var rec = { userId: uid, nickname: nameRaw.slice(0, 20), pinAlgo: 'sha256', pinSalt: salt, pinHash: hash, createdAt: now, updatedAt: now };
+        return fsCommit(userDocPath(uid), rec, ['userId', 'nickname', 'pinAlgo', 'pinSalt', 'pinHash', 'createdAt', 'updatedAt'])
           .then(function () {
-            return fsCommit(USER_PROGRESS_PATH + slug, { completed: {}, bookmarks: {}, memos: {}, highlights: {}, updatedAt: now },
+            return fsCommit(USER_PROGRESS_PATH + uid, { completed: {}, bookmarks: {}, memos: {}, highlights: {}, updatedAt: now },
               ['completed', 'bookmarks', 'memos', 'highlights', 'updatedAt']).catch(function () {});
           })
           .then(function () { return rec; });
       });
     }).then(function (rec) {
-      state.user = slug;
+      state.user = rec.userId;
       state.nickname = rec.nickname;
       state.userDoc = rec;
-      state.userDocBusy = null;
       state.userReady = true;
-      try { history.replaceState(null, '', location.pathname + '?user=' + encodeURIComponent(slug)); } catch (e) {}
+      state.authTab = 'login';
+      if ($('signup-password')) $('signup-password').value = '';
+      if ($('signup-password2')) $('signup-password2').value = '';
       updateProfileUI();
       return loadData().then(function () {
+        writeSession(rec.userId, rec.nickname);
         setBusy(false);
         enterApp();
+      }).catch(function () {
+        setBusy(false);
+        err.textContent = '가입은 됐지만 데이터를 불러오지 못했어요. 잠시 후 다시 로그인해 주세요.';
       });
     }).catch(function (e2) {
       setBusy(false);
-      err.textContent = (e2 && e2.code === 'exists') ? '이미 사용 중인 닉네임이에요. PIN으로 열어 주세요.' : '새 사용자를 만들지 못했어요. 잠시 후 다시 시도해 주세요.';
+      err.textContent = (e2 && e2.code === 'exists') ? '이미 사용 중인 이름이에요. ‘로그인’ 탭에서 로그인해 주세요.' : '가입하지 못했어요. 잠시 후 다시 시도해 주세요.';
     });
   }
-  function onOpenUserSubmit(ev) {
-    if (ev) ev.preventDefault();
-    var slug = slugifyUser($('open-user-input').value || '');
-    if (!slug) { $('open-user-input').focus(); return; }
-    location.href = location.pathname + '?user=' + encodeURIComponent(slug);
+  function autoLoginFromSession(sess) {
+    var uid = sess.userId;
+    function enter(nickname) {
+      state.user = uid;
+      state.nickname = nickname || uid;
+      state.userReady = true;
+      updateProfileUI();
+      loadData().then(function () {
+        if ($('lock-sub')) $('lock-sub').textContent = LOCK_SUB_DEFAULT;
+        enterApp();
+      }).catch(function () {
+        clearSession();
+        state.user = ''; state.nickname = ''; state.authed = false;
+        prefillLoginName();
+        showLoginScreen();
+        var err = $('login-error');
+        if (err) err.textContent = '자동 로그인에 실패했어요. 다시 로그인해 주세요.';
+      });
+    }
+    if (isBuiltinUser(uid)) { enter(BUILTIN_USERS[uid].nickname); return; }
+    fsGet(userDocPath(uid)).then(function (doc) {
+      if (!doc) { clearSession(); prefillLoginName(); showLoginScreen(); return; }
+      enter((doc.data && doc.data.nickname) || sess.nickname || uid);
+    }).catch(function () {
+      prefillLoginName();
+      showLoginScreen();
+      var err = $('login-error');
+      if (err) err.textContent = '데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+    });
   }
 
   function lockNow() {
@@ -2753,19 +2755,28 @@
     $('fs-modal').hidden = true;
     closeDoneModal();
     hideHlUi();
-    showPinForm();
     closeViewer(true);
     if (state.bookmarkTimer) { clearTimeout(state.bookmarkTimer); state.bookmarkTimer = null; }
     flushBookmark();
+    clearSession();
     state.authed = false;
+    state.user = '';
+    state.nickname = '';
+    state.userDoc = null;
+    state.userReady = false;
+    state.catalog = null;
+    state.progress = null;
+    state.items = {};
+    state.itemPending = {};
+    state.current = null;
+    state.authTab = 'login';
     $('app-screen').hidden = true;
     $('lock-screen').hidden = false;
-    $('pin-input').value = '';
-    $('pin-error').textContent = '';
-    setFaceIdMsg('');
-    updateLockoutUI();
-    updateFaceIdUI();
-    try { window.scrollTo(0, 0); } catch (e) {}
+    if ($('login-name')) $('login-name').value = '';
+    if ($('signup-name')) $('signup-name').value = '';
+    showLoginScreen();
+    updateProfileUI();
+    prefillLoginName();
   }
 
   /* ============================================================
@@ -4248,7 +4259,6 @@
     applyTheme();
     updateFontSizeUI();
     updateProfileUI();
-    updateFaceIdUI();
   }
   function setTab(name) {
     state.tab = name === 'toc' ? 'toc' : 'today';
@@ -4293,8 +4303,8 @@
     }
     var tId = latest._track || latest.track || 1;
     var track = ((state.catalog.tracks || []).filter(function (t) { return t.id === tId; })[0]) || { id: tId, name: latest._trackName || '' };
-    $('progress-track').textContent = '코스 · ' + (track.name || '원역사');
-    $('hero-kicker').textContent = it ? it.kicker : ('성경 도슨트 · ' + (track.name || '원역사'));
+    $('progress-track').textContent = '코스 · ' + (track.name || '구약·신약 17편');
+    $('hero-kicker').textContent = it ? it.kicker : ('구약·신약 17편 · ' + (track.name || '시간순 성경 도슨트'));
     $('hero-title').textContent = it ? it.title : latest.title;
     $('hero-num').textContent = pad2(latest.no);
     var badges = '';
@@ -4936,19 +4946,30 @@
     h += '</figure>';
     return h;
   }
+  function doneCtaHtml(it) {
+    var c = doneCount(it.id);
+    return '<button type="button" class="done-cta' + (c > 0 ? ' is-done' : '') + '" data-done-cta aria-label="통독 체크하고 퀴즈 풀기">' +
+      '<span class="done-cta-main">' + (c > 0 ? '통독 완료 ✓ · 퀴즈 다시 풀기' : '통독 체크하고 퀴즈 풀기') + '</span>' +
+      '<span class="done-cta-sub">' + (c > 0 ? (c + '독 완료 · 다시 풀면 ' + (c + 1) + '독') : '퀴즈 5문제를 모두 맞히면 1독 완료') + '</span>' +
+      '</button>';
+  }
   function renderCard(def, idx, total) {
     var it = state.current;
+    var h;
     switch (def.kind) {
-      case 'cover': return renderCoverCard(it, idx);
-      case 'story': return renderStoryCard(it, idx);
-      case 'points': return renderPointsCard(it, idx);
-      case 'diagrams': return renderDiagramsCard(it, idx);
-      case 'crossSummary': return renderCrossSummaryCard(it, idx);
-      case 'overview': return renderOverviewCard(it, idx);
-      case 'section': return renderSectionCard(it, def.idx, idx);
-      case 'cross': return renderCrossCard(it, idx);
-      default: return '';
+      case 'cover': h = renderCoverCard(it, idx); break;
+      case 'story': h = renderStoryCard(it, idx); break;
+      case 'points': h = renderPointsCard(it, idx); break;
+      case 'diagrams': h = renderDiagramsCard(it, idx); break;
+      case 'crossSummary': h = renderCrossSummaryCard(it, idx); break;
+      case 'overview': h = renderOverviewCard(it, idx); break;
+      case 'section': h = renderSectionCard(it, def.idx, idx); break;
+      case 'cross': h = renderCrossCard(it, idx); break;
+      default: h = ''; break;
     }
+    // 마지막 페이지 맨 아래 — 주황색 통독 체크(퀴즈) 유도 버튼
+    if (total > 0 && idx === total - 1) h += doneCtaHtml(it);
+    return h;
   }
   function renderCoverCard(it, idx) {
     var h = '<div class="step-card" data-step="cover">';
@@ -5217,6 +5238,18 @@
     var lbl = c > 0 ? (c + '독 완료됨 · 누르면 ' + (c + 1) + '독') : '읽기 완료';
     btn.setAttribute('aria-label', lbl);
     btn.setAttribute('title', lbl);
+    updateDoneCta();
+  }
+  function updateDoneCta() {
+    var it = state.current;
+    var btn = document.querySelector('#v-content [data-done-cta]');
+    if (!it || !btn) return;
+    var c = doneCount(it.id);
+    btn.classList.toggle('is-done', c > 0);
+    var main = btn.querySelector('.done-cta-main');
+    var sub = btn.querySelector('.done-cta-sub');
+    if (main) main.textContent = c > 0 ? '통독 완료 ✓ · 퀴즈 다시 풀기' : '통독 체크하고 퀴즈 풀기';
+    if (sub) sub.textContent = c > 0 ? (c + '독 완료 · 다시 풀면 ' + (c + 1) + '독') : '퀴즈 5문제를 모두 맞히면 1독 완료';
   }
   function updateMemoDot() {
     var it = state.current;
@@ -6955,29 +6988,14 @@
      이벤트 연결
      ============================================================ */
   function bindEvents() {
-    // 잠금 화면
-    $('lock-form').addEventListener('submit', handlePinSubmit);
-    $('pin-input').addEventListener('input', function () {
-      var v = this.value.replace(/\D/g, '').slice(0, 4);
-      if (v !== this.value) this.value = v;
+    // 로그인 · 회원가입 화면
+    $('login-form').addEventListener('submit', handleLoginSubmit);
+    $('signup-form').addEventListener('submit', handleSignupSubmit);
+    qsa('.auth-tab').forEach(function (b) {
+      b.addEventListener('click', function () { setAuthTab(b.getAttribute('data-auth-tab')); });
     });
-    $('faceid-unlock-btn').addEventListener('click', function () { unlockWithFaceId('manual'); });
-    $('new-user-form').addEventListener('submit', onNewUserSubmit);
-    $('new-user-cancel').addEventListener('click', function () { showPinForm(); updateProfileUI(); });
-    $('lock-new-link').addEventListener('click', function () { showNewUserForm(''); });
-    $('lock-other-link').addEventListener('click', function () {
-      var f = $('open-user-form');
-      f.hidden = !f.hidden;
-      if (!f.hidden) { $('open-user-input').value = ''; try { $('open-user-input').focus(); } catch (e) {} }
-    });
-    $('open-user-form').addEventListener('submit', onOpenUserSubmit);
-    qsa('#new-pin, #new-pin2').forEach(function (inp) {
-      inp.addEventListener('input', function () {
-        var v = this.value.replace(/\D/g, '').slice(0, 4);
-        if (v !== this.value) this.value = v;
-      });
-    });
-    if ($('ref-all-btn')) $('ref-all-btn').addEventListener('click', openRefList);
+    $('login-name').addEventListener('input', function () { refreshLoginLockState(); });
+    if ($('ref-all-btn')) $('ref-all-btn').addEventListener('click', openRefList);    if ($('ref-all-btn')) $('ref-all-btn').addEventListener('click', openRefList);
 
     // 헤더
     $('theme-btn').addEventListener('click', toggleTheme);
@@ -7007,7 +7025,6 @@
       var b = e.target.closest ? e.target.closest('[data-next-id]') : null;
       if (b) openRecipe(b.getAttribute('data-next-id'));
     });
-    $('faceid-toggle-btn').addEventListener('click', toggleFaceId);
     $('lock-now-btn').addEventListener('click', lockNow);
     $('error-retry').addEventListener('click', function () {
       showErrorBanner('');
@@ -7131,6 +7148,8 @@
 
     // 본문 클릭 (형광펜 메모 / 다음 카드 피크 / 도식 확대 / 문장 탭 점프)
     $('v-content').addEventListener('click', function (e) {
+      var doneCta = e.target.closest ? e.target.closest('[data-done-cta]') : null;
+      if (doneCta) { e.preventDefault(); openDoneModal(); return; }
       var trBtn = e.target.closest ? e.target.closest('.tr-map[data-tr-map]') : null;
       if (trBtn) { e.preventDefault(); openMapModal({ pin: Number(trBtn.getAttribute('data-tr-map')) }); return; }
       var mmBtn = e.target.closest ? e.target.closest('.ov-mini-map[data-mini-map]') : null;
@@ -7286,41 +7305,25 @@
      초기화
      ============================================================ */
   function init() {
-    state.user = readUserPref();
-    state.nickname = BUILTIN_USERS[state.user] ? BUILTIN_USERS[state.user].nickname : state.user;
-    updateProfileUI();
+    state.user = '';
+    state.nickname = '';
     bindEvents();
     bindImageModal();
     applyTheme();
     updateFontSizeUI();
-    updateLockoutUI();
-    webauthnSupported().then(function (ok) {
-      state.platformAuth = ok;
-      updateFaceIdUI();
-      maybeAutoFaceId();
-    });
     initAutoUpdate();
     window.addEventListener('pagehide', saveAudioPosOnHide);
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'hidden') saveAudioPosOnHide();
     });
-    if (!isBuiltinUser(state.user)) {
-      ensureUserDoc().then(function (doc) {
-        state.userReady = true;
-        if (doc) {
-          state.nickname = doc.nickname || state.nickname;
-          updateProfileUI();
-          updateFaceIdUI();
-          maybeAutoFaceId();
-        } else {
-          updateProfileUI();
-          showNewUserForm(state.user);
-        }
-      }).catch(function () { state.userReady = true; });
+    var sess = readSession();
+    if (sess) {
+      if ($('lock-sub')) $('lock-sub').textContent = '자동 로그인 중…';
+      autoLoginFromSession(sess);
     } else {
-      state.userReady = true;
+      prefillLoginName();
+      setAuthTab('login');
     }
-    try { $('pin-input').focus(); } catch (e) {}
     // 01~03편 인터랙티브 지도용 모노톤 베이스 GeoJSON 미리 받아 두기 (실패해도 조용히)
     try { loadGeoBase().catch(function () {}); } catch (e) {}
   }
@@ -7329,5 +7332,222 @@
 })();
 
 </script>
+<script>
+/* ============================================================
+   홈 화면에 추가(앱 설치)
+   - 홈 화면 앱(standalone)으로 이미 열려 있으면 버튼을 숨긴다.
+   - 일반 브라우저에서만 작은 [홈 추가] 버튼 — 자동 팝업 없음, 눌렀을 때만 동작.
+   - Android Chrome: beforeinstallprompt 네이티브 설치 프롬프트.
+   - 그 밖(iOS Safari / Android Chrome / PC): 브라우저별 안내 시트.
+   - 카톡·인앱 브라우저: Android 는 Chrome intent 로 바로 열기, iOS 는 Safari로 열기 안내 + 링크 복사.
+   ============================================================ */
+(function () {
+  'use strict';
+  var btns = Array.prototype.slice.call(document.querySelectorAll('[data-install-btn]'));
+  var modal = document.getElementById('install-modal');
+  var backdrop = document.getElementById('install-backdrop');
+  var body = document.getElementById('install-body');
+  if (!btns.length || !modal || !backdrop || !body) return;
+
+  var deferredPrompt = null;
+  var installed = false;
+  var ua = navigator.userAgent || '';
+
+  function isStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) ||
+        window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function isIOS() {
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function isAndroid() { return /Android/i.test(ua); }
+  function isSamsungInternet() { return /SamsungBrowser/i.test(ua); }
+  function isInAppBrowser() {
+    return /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|Twitter|TikTok|musical_ly|BytedanceWebview|Snapchat|DaumApps|Band|WhatsApp|Threads|everytime|MicroMessenger|;\s*wv\)/i.test(ua);
+  }
+  function attrEsc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function chromeIntentUrl() {
+    var scheme = (location.protocol || 'https:').replace(':', '');
+    return 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=' + scheme + ';package=com.android.chrome;end';
+  }
+
+  function updateVisibility() {
+    var hide = installed || isStandalone();
+    btns.forEach(function (b) { b.hidden = hide; });
+  }
+  updateVisibility();
+  try {
+    var mq = window.matchMedia('(display-mode: standalone)');
+    if (mq.addEventListener) mq.addEventListener('change', updateVisibility);
+    else if (mq.addListener) mq.addListener(updateVisibility);
+  } catch (e) {}
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    updateVisibility();
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    installed = true;
+    updateVisibility();
+    closeGuide();
+  });
+
+  var SHARE_SVG = '<span class="install-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 15V4"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg></span>';
+  function stepList(steps) {
+    return '<ol class="install-steps">' + steps.map(function (s, i) {
+      return '<li><span class="install-step-num">' + (i + 1) + '</span><span>' + s + '</span></li>';
+    }).join('') + '</ol>';
+  }
+
+  function guideIosInApp() {
+    return {
+      title: 'Safari에서 열기',
+      sub: 'iPhone · 카카오톡 등 인앱 브라우저',
+      body: stepList(['오른쪽 아래 <span class="install-kbd">···</span> → <b>‘Safari로 열기’</b>를 누르세요.']) +
+        '<div class="install-actions"><button type="button" class="install-big-btn ghost" id="install-copy-link">링크 복사</button></div>' +
+        '<p class="install-note">Safari로 열린 뒤 화면의 <b>‘홈 추가’</b> 버튼을 누르면 홈 화면에 아이콘이 생겨요.</p>'
+    };
+  }
+  function guideAndroidInApp() {
+    return {
+      title: 'Chrome에서 열기',
+      sub: 'Android · 카카오톡 등 인앱 브라우저',
+      body: stepList([
+        '아래 <b>‘Chrome에서 바로 열기’</b>를 누르세요.',
+        'Chrome에서 열린 뒤 <b>‘홈 추가’</b> 버튼을 누르면 설치 팝업이 떠요.'
+      ]) +
+        '<div class="install-actions"><a class="install-big-btn primary" id="install-open-chrome" href="' + attrEsc(chromeIntentUrl()) + '">Chrome에서 바로 열기</a></div>' +
+        '<p class="install-note">Chrome 앱이 없다면 먼저 Play 스토어에서 설치해 주세요.</p>'
+    };
+  }
+  function guideInAppGeneric() {
+    return {
+      title: '브라우저에서 열기',
+      sub: '인앱 브라우저',
+      body: stepList(['오른쪽 위 메뉴 <span class="install-kbd">⋯</span> → <b>‘브라우저에서 열기’</b>를 누르세요.', '열린 브라우저에서 <b>‘홈 추가’</b> 버튼을 다시 누르세요.']) +
+        '<div class="install-actions"><button type="button" class="install-big-btn ghost" id="install-copy-link">링크 복사</button></div>'
+    };
+  }
+  function guideIos() {
+    return {
+      title: '홈 화면에 추가하기',
+      sub: 'iPhone · Safari',
+      body: stepList([
+        'Safari 하단 가운데의 <b>공유 버튼 ' + SHARE_SVG + '</b>을 누르세요.',
+        '메뉴를 내려 <b>‘홈 화면에 추가’</b>를 선택하세요.',
+        '오른쪽 위 <b>‘추가’</b>를 누르면 홈 화면에 <b>성경 도슨트</b> 아이콘이 생겨요.'
+      ]) + '<p class="install-note">Chrome 등 다른 브라우저로 열었다면 Safari에서 열어야 ‘홈 화면에 추가’가 보여요.</p>'
+    };
+  }
+  function guideSamsung() {
+    return {
+      title: '홈 화면에 추가하기',
+      sub: 'Android · 삼성 인터넷',
+      body: stepList([
+        '주소창의 <b>↓ 아이콘</b>을 누르거나 <b>≡ 메뉴 → ‘홈 화면에 추가’</b>를 선택하세요.',
+        '<b>‘추가’</b>를 누르면 홈 화면에 <b>성경 도슨트</b> 아이콘이 생겨요.'
+      ]) + '<p class="install-note">크롬에서 열면 상단 <b>홈 추가</b> 버튼을 눌러 설치 팝업으로 바로 설치할 수 있어요.</p>'
+    };
+  }
+  function guideAndroid() {
+    return {
+      title: '홈 화면에 추가하기',
+      sub: 'Android · Chrome',
+      body: stepList([
+        '오른쪽 위 <span class="install-kbd">⋮</span> → <b>‘홈 화면에 추가’</b> 또는 <b>‘앱 설치’</b>를 누르세요.',
+        '<b>‘설치’</b>를 누르면 홈 화면에 <b>성경 도슨트</b> 아이콘이 생겨요.'
+      ]) + '<p class="install-note">상단 <b>홈 추가</b> 버튼을 눌러 설치 팝업이 바로 뜨는 경우도 있어요.</p>'
+    };
+  }
+  function guideDesktop() {
+    return {
+      title: '앱으로 설치하기',
+      sub: 'PC 브라우저',
+      body: stepList([
+        '주소창 오른쪽의 <b>설치 아이콘</b>(모니터 ↓ 모양)을 누르세요.',
+        '또는 <span class="install-kbd">⋮</span> → <b>‘앱 설치’</b>(또는 <b>‘홈 화면에 추가’</b>)를 선택하세요.',
+        '<b>‘설치’</b>를 누르면 성경 도슨트가 독립 앱으로 열려요.'
+      ]) + '<p class="install-note">설치 아이콘이 안 보이면 새로고침 한 번 후 다시 시도해 보세요.</p>'
+    };
+  }
+
+  var guideTimer = null;
+  function openGuide(c) {
+    body.innerHTML = '<div class="install-head"><div><h3 class="install-title">' + c.title + '</h3><div class="install-sub">' + c.sub + '</div></div>' +
+      '<button type="button" class="install-close" data-install-close aria-label="닫기">✕</button></div>' + c.body;
+    if (guideTimer) { clearTimeout(guideTimer); guideTimer = null; }
+    modal.hidden = false;
+  }
+  function closeGuide() {
+    if (modal.hidden) return;
+    if (guideTimer) { clearTimeout(guideTimer); guideTimer = null; }
+    modal.hidden = true;
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      document.execCommand('copy'); document.body.removeChild(ta);
+    } catch (e) {}
+  }
+  function copyLink(btn) {
+    var done = function () {
+      if (!btn) return;
+      btn.textContent = '링크 복사됨 ✓';
+      setTimeout(function () { if (btn.isConnected) btn.textContent = '링크 복사'; }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(location.href).then(done).catch(function () { fallbackCopy(location.href); done(); });
+    } else { fallbackCopy(location.href); done(); }
+  }
+
+  backdrop.addEventListener('click', closeGuide);
+  body.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button, a') : null;
+    if (!t) return;
+    if (t.id === 'install-copy-link') { copyLink(t); return; }
+    if (t.id === 'install-open-chrome') { setTimeout(closeGuide, 400); return; }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) closeGuide();
+  });
+
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (isInAppBrowser()) {
+        if (isAndroid()) { openGuide(guideAndroidInApp()); return; }
+        if (isIOS()) { openGuide(guideIosInApp()); return; }
+        openGuide(guideInAppGeneric()); return;
+      }
+      if (deferredPrompt && typeof deferredPrompt.prompt === 'function') {
+        var p = deferredPrompt;
+        deferredPrompt = null; // prompt() 는 한 번만 호출 가능
+        try {
+          p.prompt();
+          if (p.userChoice && p.userChoice.then) {
+            p.userChoice.then(function (choice) {
+              if (choice && choice.outcome === 'accepted') { installed = true; updateVisibility(); }
+            }).catch(function () {});
+          }
+          return;
+        } catch (err) { /* 실패 시 아래 안내 시트로 폴백 */ }
+      }
+      if (isIOS()) { openGuide(guideIos()); return; }
+      if (isSamsungInternet()) { openGuide(guideSamsung()); return; }
+      if (isAndroid()) { openGuide(guideAndroid()); return; }
+      openGuide(guideDesktop());
+    });
+  });
+})();
+</script>
+
 </body>
 </html>

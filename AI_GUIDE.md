@@ -33,9 +33,10 @@
 ```
 { userId, nickname, pinAlgo: 'sha256', pinSalt, pinHash, createdAt, updatedAt }
 ```
-- 도협(`dohyeob`, PIN 0523)·아내(`wife`, PIN 0926)는 코드의 `BUILTIN_USERS`(salt `bible-docent-v1` + SHA-256 해시)로 확인하며 문서가 없어도 된다.
-- 새 사용자는 잠금 화면 `처음이신가요? 새 사용자로 시작` → 닉네임(→ `slugifyUser` 로 uid) + PIN 4자리 → `bible_docent_users/<uid>` 생성 → `?user=<uid>` 주소로 진입.
-- `bible_docent_users` 문서에는 개인 진도가 없다. PIN 통과 전에는 진도 문서를 읽지 않는다.
+- 도협(`dohyeob`, PIN 0523)·아내(`wife`, PIN 0926)는 코드의 `BUILTIN_USERS`(salt `bible-docent-v1` + SHA-256 해시)로 확인하며 문서가 없어도 된다. 로그인 이름칸에는 `도협`·`아내`(또는 `dohyeob`·`wife`)를 넣으면 `NAME_ALIASES`/`resolveLoginUser` 가 내부 uid 로 이어 준다.
+- 새 사용자는 로그인 화면 **회원가입** 탭 → 이름(아이디, → `slugifyUser` 로 uid) + 비밀번호 4자리 이상(숫자·영문 자유, `pinSalt`+SHA-256 그대로) → `bible_docent_users/<uid>` + `bible_docent_progress/<uid>` 생성 → 바로 로그인.
+- 로그인·가입 성공 시 `localStorage['bible_docent_session_v1'] = {userId, nickname, at}` 저장 → 다음 접속은 자동 로그인. 오늘 탭 아래 **로그아웃**(`lockNow`)은 세션 삭제 후 로그인 화면으로. `?user=<이름>` 는 로그인 이름칸만 미리 채운다.
+- `bible_docent_users` 문서에는 개인 진도가 없다. 로그인 전에는 진도 문서를 읽지 않는다.
 
 ### `bible_docent_progress/<uid>`
 ```json
@@ -119,8 +120,10 @@
 7. `app-version` 올려 `main`·`gh-pages` 푸시.
 
 ## 5. 앱 내부 구조 빠른 지도
-- **사용자**: `slugifyUser` · `readUserPref()`(`?user=` 만, 없으면 `dohyeob`) · `isBuiltinUser` · `BUILTIN_USERS{dohyeob,wife}` · `ensureUserDoc()` · `handlePinSubmit()` · `onNewUserSubmit()` · `showNewUserForm()` / `showPinForm()` · `progressDocPath()` = `bible_docent_progress/<uid>` · `faceIdStorageKey()`/`failStorageKey()` = `bible_docent_*_<uid>`.
-- **잠금**: PIN 5회 실패 30초 잠금(`bible_docent_pin_fail_v1_<uid>`), Face ID(WebAuthn, `bible_docent_webauthn_v1_<uid>`, user.name=`state.user`, rp name `성경 도슨트`). `maybeAutoFaceId()` 는 `state.userReady` 일 때만.
+- **사용자**: `slugifyUser` · `readUserPref()`(`?user=` 값만) · `resolveLoginUser` · `isBuiltinUser` · `BUILTIN_USERS{dohyeob,wife}` · `readSession/writeSession/clearSession`(`bible_docent_session_v1`) · `handleLoginSubmit()` · `handleSignupSubmit()` · `setAuthTab()` · `prefillLoginName()` · `autoLoginFromSession()` · `lockNow()`(로그아웃) · `progressDocPath()` = `bible_docent_progress/<uid>` · `failStorageKey()` = `bible_docent_login_fail_v1_<uid>`.
+- **로그인 잠금**: 비밀번호 5회 연속 실패 30초 잠금(이름별 `bible_docent_login_fail_v1_<uid>`). Face ID(WebAuthn)는 2026-12-26 로그인/회원가입 개편 때 제거됐다.
+- **마지막 페이지 통독 체크 버튼**: `renderCard()` 가 `idx === total - 1` 카드 끝에 `doneCtaHtml(it)`(`button.done-cta[data-done-cta]`)을 붙이고, `#v-content` 클릭 위임에서 `openDoneModal()` 을 연다. 완료한 편은 `통독 완료 ✓ · 퀴즈 다시 풀기`.
+- **홈 추가(앱 설치)**: `[data-install-btn]`(목차 헤더·로그인 화면) — standalone 이면 숨김. `beforeinstallprompt` → `.prompt()`, 그 밖에는 `#install-modal` 안내 시트(카톡 인앱: Android Chrome intent / iOS Safari로 열기 + 링크 복사).
 - **데이터**: `loadData()` → `bible_docent_meta/catalog` + progress → `ensureItem(id)` → `state.items[id]`.
 - **오늘/목차**: `renderToday()`(진도 `progress-total`, 히어로 `beforeAfter`·`oneLiner` 는 `fmt()`), `renderToc()`(track.badge·name·range·count).
 - **뷰어**: `stepDefs()` → `renderCard()` 종류 cover·story·points·diagrams·crossSummary·overview·section·cross. 스와이프 `#v-scroll` touch, 키보드 ←/→. 하단 바는 `메모 | 지도 | Ref.` + `‹ n / N ›` + `✓`. 전체 펼치기는 `Aa` 시트의 보기 방식.
