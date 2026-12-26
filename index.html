@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-0945">
+<meta name="app-version" content="20261226-0959">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon3">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon3">
@@ -1699,33 +1699,85 @@
   .auth-input:focus { border-color: var(--accent); outline: none; }
   .auth-input:disabled { opacity: .45; }
   .auth-form .primary-btn { width: 100%; margin-top: 8px; }
-  .lock-install { margin-top: 12px; display: flex; justify-content: center; }
   .settings-user { font-size: 11.5px; font-weight: 600; color: var(--faint); letter-spacing: -.01em; }
 
   /* ============================================================
      마지막 페이지 — 통독 체크(퀴즈) 유도 버튼
      ============================================================ */
   .done-cta {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    width: 100%; margin: 20px 0 8px; padding: 19px 16px; border: 0; border-radius: 14px;
-    background: linear-gradient(180deg, #FF8A2B 0%, #EB5E0B 100%);
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 44px; margin: 18px 0 8px; padding: 0 16px; border: 1px solid transparent; border-radius: 12px;
+    background: #E8551A;
     color: #FFFFFF; text-align: center; cursor: pointer;
-    box-shadow: 0 10px 26px rgba(235, 94, 11, .34);
-    transition: transform .08s ease, box-shadow .15s ease;
+    font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1;
+    white-space: nowrap;
+    transition: transform .08s ease, opacity .15s ease;
   }
-  .done-cta:active { transform: scale(.985); }
-  .done-cta-main { font-size: 17px; font-weight: 900; letter-spacing: -.02em; line-height: 1.3; }
-  .done-cta-sub { font-size: 11.5px; font-weight: 600; letter-spacing: -.01em; opacity: .92; }
-  .done-cta.is-done { background: linear-gradient(180deg, #FFA24A 0%, #F0721A 100%); box-shadow: 0 8px 20px rgba(240, 114, 26, .26); }
+  .done-cta:active { transform: scale(.985); opacity: .9; }
+  .done-cta-main { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .done-cta.is-done { background: transparent; border-color: rgba(232, 85, 26, .42); color: #F0721A; font-weight: 600; }
+  html[data-theme="light"] .done-cta.is-done { border-color: rgba(201, 67, 15, .36); color: #C9430F; }
 
   /* ============================================================
      홈 화면에 추가(앱 설치) 버튼 · 안내 시트
      ============================================================ */
-  .install-btn { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; height: 30px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); color: var(--text); font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; cursor: pointer; }
-  .install-btn:active { background: var(--fill); }
-  .install-btn .install-ico { display: inline-flex; align-items: center; }
-  .install-btn .install-ico svg { width: 12px; height: 12px; display: block; }
-  .install-btn .install-btn-label { font-size: 11.5px; font-weight: 700; color: var(--text); }
+  .lock-install { width: 100%; margin: 0 0 12px; text-align: left; }
+  .li-cta {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 11px 14px;
+    border: 0; border-radius: 12px; background: #E8551A; color: #FFFFFF; text-align: left; cursor: pointer;
+    box-shadow: 0 8px 22px rgba(232, 85, 26, .30);
+    transition: transform .08s ease, opacity .15s ease;
+  }
+  .li-cta:active { transform: scale(.985); opacity: .92; }
+  .li-ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; background: rgba(255, 255, 255, .18); color: #FFFFFF; }
+  .li-ico svg { display: block; }
+  .li-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .li-title { font-size: 15px; font-weight: 800; letter-spacing: -.03em; line-height: 1.3; word-break: keep-all; }
+  .li-sub { font-size: 11.5px; font-weight: 600; letter-spacing: -.01em; opacity: .9; }
+  .li-arrow { flex: 0 0 auto; font-size: 22px; line-height: 1; opacity: .9; }
+  .li-inapp { padding: 14px; border-radius: 12px; background: var(--card); border: 1.5px solid #E8551A; }
+  .li-inapp-title { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.35; color: #FF7A3D; word-break: keep-all; }
+  .li-inapp-title .li-ico { width: 34px; height: 34px; background: rgba(232, 85, 26, .16); color: #FF7A3D; }
+  html[data-theme="light"] .li-inapp-title { color: #C9430F; }
+  html[data-theme="light"] .li-inapp-title .li-ico { color: #C9430F; }
+  .li-inapp-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .li-big { display: flex; align-items: center; justify-content: center; width: 100%; height: 48px; border-radius: 10px; font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; text-decoration: none; cursor: pointer; }
+  .li-big.primary { background: #E8551A; color: #FFFFFF; }
+  .li-big.ghost { border: 1px solid var(--line-strong); background: transparent; color: var(--text); }
+  .li-big:active { opacity: .88; }
+  .install-banner { margin: 10px 16px 0; }
+  .ib-btn {
+    display: flex; align-items: center; gap: 8px; width: 100%; height: 42px; padding: 0 12px;
+    border: 1px solid rgba(232, 85, 26, .45); border-radius: 10px; background: rgba(232, 85, 26, .13);
+    color: #FF7A3D; font-size: 13px; font-weight: 700; letter-spacing: -.01em; text-align: left; cursor: pointer;
+  }
+  html[data-theme="light"] .ib-btn { border-color: rgba(232, 85, 26, .35); background: rgba(232, 85, 26, .07); color: #C9430F; }
+  .ib-btn:active { opacity: .85; }
+  .ib-ico { flex: 0 0 auto; display: inline-flex; }
+  .ib-ico svg { display: block; }
+  .ib-txt { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ib-arrow { flex: 0 0 auto; font-size: 18px; line-height: 1; opacity: .9; }
+  /* iOS mini iPhone 시각 가이드 (인라인 SVG · 다크/라이트 대응) */
+  .install-fig { margin-top: 10px; display: flex; justify-content: center; }
+  .if-svg { width: 100%; max-width: 280px; height: auto; display: block; }
+  .if-frame { fill: var(--card); stroke: var(--line-strong); stroke-width: 1.5; }
+  .if-screen { fill: var(--ground-2); }
+  .if-panel { fill: var(--card); stroke: var(--line); stroke-width: 1; }
+  .if-bar, .if-line { fill: var(--fill-2); }
+  .if-div { stroke: var(--line); stroke-width: 1; }
+  .if-ico { fill: none; stroke: var(--quiet); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .if-needle { fill: var(--quiet); }
+  .if-hl { fill: rgba(232, 85, 26, .14); stroke: var(--pin); stroke-width: 2; }
+  .if-hl-ico { fill: none; stroke: var(--pin); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .if-hl-needle { fill: var(--pin); }
+  .if-row-hl { fill: rgba(232, 85, 26, .12); stroke: var(--pin); stroke-width: 1.6; }
+  .if-arrow { fill: none; stroke: var(--pin); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .if-label { fill: var(--pin); font-size: 11.5px; font-weight: 800; letter-spacing: -.02em; }
+  .if-rowtext { fill: var(--quiet); font-size: 10px; font-weight: 600; }
+  .if-rowtext.on { fill: var(--pin); font-weight: 800; }
+  html[data-theme="light"] .if-label, html[data-theme="light"] .if-rowtext.on { fill: #C9430F; }
+  html[data-theme="light"] .if-arrow, html[data-theme="light"] .if-hl, html[data-theme="light"] .if-row-hl, html[data-theme="light"] .if-hl-ico { stroke: #C9430F; }
+  html[data-theme="light"] .if-hl-needle { fill: #C9430F; }
   .toc-head { align-items: center; }
   .toc-head-right { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .toc-head-right > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1760,6 +1812,23 @@
     <h1 class="lock-title">성경 <b>도슨트</b></h1>
     <div class="lock-kicker">구약·신약 17편 · 시간순 성경 도슨트</div>
     <p class="lock-sub" id="lock-sub">이름과 비밀번호로 로그인하거나 새로 가입하세요</p>
+    <div id="lock-install" class="lock-install" hidden>
+      <button type="button" class="li-cta" id="lock-install-cta" data-install-btn aria-label="홈 화면에 앱 추가하고 편하게 보기">
+        <span class="li-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18h3"/><path d="M12 7.5v4.5M9.75 9.75h4.5"/></svg></span>
+        <span class="li-txt">
+          <span class="li-title">홈 화면에 앱 추가하고 편하게 보기</span>
+          <span class="li-sub">앱 아이콘으로 한 번에 열려요</span>
+        </span>
+        <span class="li-arrow" aria-hidden="true">›</span>
+      </button>
+      <div class="li-inapp" id="lock-install-inapp" hidden>
+        <div class="li-inapp-title"><span class="li-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18h3"/><path d="M12 7.5v4.5M9.75 9.75h4.5"/></svg></span><span>카톡 밖(Safari / Chrome)으로 열어야 홈에 추가돼요</span></div>
+        <div class="li-inapp-btns">
+          <a class="li-big primary" id="lock-install-chrome" href="#">Chrome으로 바로 열기</a>
+          <button type="button" class="li-big ghost" id="lock-install-safari">Safari 여는 법 보기</button>
+        </div>
+      </div>
+    </div>
     <div class="lock-card">
       <div class="auth-tabs" role="tablist" aria-label="로그인 또는 회원가입">
         <button type="button" class="auth-tab active" id="auth-tab-login" data-auth-tab="login" role="tab" aria-selected="true">로그인</button>
@@ -1783,9 +1852,6 @@
         <div id="signup-error" class="form-msg error" role="alert"></div>
         <button id="signup-submit" class="primary-btn" type="submit">가입하고 시작하기</button>
       </form>
-    </div>
-    <div class="lock-install">
-      <button type="button" class="install-btn" data-install-btn hidden aria-label="홈 화면에 추가 (앱 설치)"><span class="install-ico" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="1.3" width="5.6" height="9.4" rx="1.2"/><path d="M5.2 8.7h1.6"/><path d="M6 3.6v2.5M4.75 4.85h2.5"/></svg></span><span class="install-btn-label">홈 추가</span></button>
     </div>
     <div class="lock-foot" id="lock-foot">구약·신약 17편 · 사견 없는 성경 해설</div>
   </div>
@@ -1817,6 +1883,14 @@
       <button id="theme-btn" class="icon-btn" type="button" aria-label="테마 전환"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5 8.9 8.9 0 1 0 20.5 14.2Z"/></svg></button>
     </div>
   </header>
+
+  <div id="install-banner" class="install-banner" hidden>
+    <button type="button" class="ib-btn" data-install-btn aria-label="홈 화면에 추가">
+      <span class="ib-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18h3"/><path d="M12 7.5v4.5M9.75 9.75h4.5"/></svg></span>
+      <span class="ib-txt" id="install-banner-txt">앱으로 설치하면 훨씬 편해요 · 홈 화면에 추가</span>
+      <span class="ib-arrow" aria-hidden="true">›</span>
+    </button>
+  </div>
 
   <div id="error-banner" class="error-banner" hidden>
     <span id="error-text">데이터를 불러오지 못했어요.</span>
@@ -1865,7 +1939,6 @@
       <h2>목차</h2>
       <div class="toc-head-right">
         <span id="toc-sum">구약·신약 17편 · 시간순 성경 도슨트</span>
-        <button type="button" class="install-btn" data-install-btn hidden aria-label="홈 화면에 추가 (앱 설치)"><span class="install-ico" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="1.3" width="5.6" height="9.4" rx="1.2"/><path d="M5.2 8.7h1.6"/><path d="M6 3.6v2.5M4.75 4.85h2.5"/></svg></span><span class="install-btn-label">홈 추가</span></button>
       </div>
     </div>
     <div id="toc-list"></div>
@@ -4946,11 +5019,14 @@
     h += '</figure>';
     return h;
   }
+  function doneCtaLabel(c) {
+    if (c > 0) return (c > 1 ? c + '독 완료' : '통독 완료') + ' ✓ · 다시 풀기';
+    return '통독 체크 · 퀴즈 풀기';
+  }
   function doneCtaHtml(it) {
     var c = doneCount(it.id);
-    return '<button type="button" class="done-cta' + (c > 0 ? ' is-done' : '') + '" data-done-cta aria-label="통독 체크하고 퀴즈 풀기">' +
-      '<span class="done-cta-main">' + (c > 0 ? '통독 완료 ✓ · 퀴즈 다시 풀기' : '통독 체크하고 퀴즈 풀기') + '</span>' +
-      '<span class="done-cta-sub">' + (c > 0 ? (c + '독 완료 · 다시 풀면 ' + (c + 1) + '독') : '퀴즈 5문제를 모두 맞히면 1독 완료') + '</span>' +
+    return '<button type="button" class="done-cta' + (c > 0 ? ' is-done' : '') + '" data-done-cta aria-label="' + (c > 0 ? '통독 완료 · 퀴즈 다시 풀기' : '통독 체크하고 퀴즈 풀기') + '">' +
+      '<span class="done-cta-main">' + doneCtaLabel(c) + '</span>' +
       '</button>';
   }
   function renderCard(def, idx, total) {
@@ -5246,10 +5322,9 @@
     if (!it || !btn) return;
     var c = doneCount(it.id);
     btn.classList.toggle('is-done', c > 0);
+    btn.setAttribute('aria-label', c > 0 ? '통독 완료 · 퀴즈 다시 풀기' : '통독 체크하고 퀴즈 풀기');
     var main = btn.querySelector('.done-cta-main');
-    var sub = btn.querySelector('.done-cta-sub');
-    if (main) main.textContent = c > 0 ? '통독 완료 ✓ · 퀴즈 다시 풀기' : '통독 체크하고 퀴즈 풀기';
-    if (sub) sub.textContent = c > 0 ? (c + '독 완료 · 다시 풀면 ' + (c + 1) + '독') : '퀴즈 5문제를 모두 맞히면 1독 완료';
+    if (main) main.textContent = doneCtaLabel(c);
   }
   function updateMemoDot() {
     var it = state.current;
@@ -7335,11 +7410,11 @@
 <script>
 /* ============================================================
    홈 화면에 추가(앱 설치)
-   - 홈 화면 앱(standalone)으로 이미 열려 있으면 버튼을 숨긴다.
-   - 일반 브라우저에서만 작은 [홈 추가] 버튼 — 자동 팝업 없음, 눌렀을 때만 동작.
+   - 홈 화면 앱(standalone)으로 이미 열려 있으면 유도 UI(로그인 큰 카드·상단 배너·안내)를 100% 숨긴다.
+   - 일반 브라우저: 로그인 화면 폼 위 큰 주황 CTA(‘홈 화면에 앱 추가하고 편하게 보기’) + 로그인 후 상단 슬림 배너.
    - Android Chrome: beforeinstallprompt 네이티브 설치 프롬프트.
    - 그 밖(iOS Safari / Android Chrome / PC): 브라우저별 안내 시트.
-   - 카톡·인앱 브라우저: Android 는 Chrome intent 로 바로 열기, iOS 는 Safari로 열기 안내 + 링크 복사.
+   - 카톡·인앱 브라우저: 로그인 화면은 ‘카톡 밖(Safari / Chrome)으로 열어야 홈에 추가돼요’ + Chrome 바로 열기 / Safari 여는 법 버튼.
    ============================================================ */
 (function () {
   'use strict';
@@ -7349,9 +7424,18 @@
   var body = document.getElementById('install-body');
   if (!btns.length || !modal || !backdrop || !body) return;
 
+  var lockInstall = document.getElementById('lock-install');
+  var lockCta = document.getElementById('lock-install-cta');
+  var lockInapp = document.getElementById('lock-install-inapp');
+  var lockChrome = document.getElementById('lock-install-chrome');
+  var lockSafari = document.getElementById('lock-install-safari');
+  var banner = document.getElementById('install-banner');
+  var bannerTxt = document.getElementById('install-banner-txt');
+
   var deferredPrompt = null;
   var installed = false;
   var ua = navigator.userAgent || '';
+  var inApp = false;
 
   function isStandalone() {
     try {
@@ -7376,10 +7460,31 @@
     return 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=' + scheme + ';package=com.android.chrome;end';
   }
 
+  function inAppChromeHref() {
+    if (isAndroid()) return chromeIntentUrl();
+    if (isIOS()) return 'googlechromes://' + location.host + location.pathname + location.search;
+    return location.href;
+  }
+  // 카톡 등 인앱이면 로그인 화면을 ‘카톡 밖으로’ 안내 + Chrome 바로 열기 / Safari 여는 법 버튼으로 바꾼다.
+  function setupInApp() {
+    inApp = isInAppBrowser();
+    if (!inApp) return;
+    if (lockCta) lockCta.hidden = true;
+    if (lockInapp) lockInapp.hidden = false;
+    if (bannerTxt) bannerTxt.textContent = '카톡 밖(Safari / Chrome)으로 열어야 홈에 추가돼요';
+    if (lockChrome) lockChrome.setAttribute('href', inAppChromeHref());
+    if (lockSafari) lockSafari.textContent = isIOS() ? 'Safari 여는 법 보기' : '브라우저 여는 법 보기';
+  }
   function updateVisibility() {
     var hide = installed || isStandalone();
-    btns.forEach(function (b) { b.hidden = hide; });
+    if (lockInstall) lockInstall.hidden = hide;
+    if (banner) banner.hidden = hide;
+    btns.forEach(function (b) {
+      if (b === lockCta) b.hidden = hide || inApp;
+      else b.hidden = hide;
+    });
   }
+  setupInApp();
   updateVisibility();
   try {
     var mq = window.matchMedia('(display-mode: standalone)');
@@ -7406,13 +7511,72 @@
     }).join('') + '</ol>';
   }
 
+  // iOS 미니 아이폰 일러스트 — 글씨만으로 버튼을 못 찾는 사용자를 위해 '어디를 누르는지'를 주황 강조로 표시
+  var IOS_PHONE_BASE = '<rect class="if-frame" x="74" y="6" width="132" height="156" rx="22"/>' +
+    '<rect class="if-screen" x="82" y="14" width="116" height="140" rx="15"/>' +
+    '<rect class="if-bar" x="94" y="30" width="54" height="8" rx="3"/>' +
+    '<rect class="if-line" x="94" y="46" width="92" height="4" rx="2"/>' +
+    '<rect class="if-line" x="94" y="56" width="78" height="4" rx="2"/>' +
+    '<rect class="if-line" x="94" y="66" width="88" height="4" rx="2"/>' +
+    '<rect class="if-line" x="94" y="76" width="64" height="4" rx="2"/>' +
+    '<line class="if-div" x1="84" y1="120" x2="196" y2="120"/>';
+  function iosInAppSvg() {
+    var inner =
+      '<path class="if-ico" d="M102 134l-4 4 4 4"/>' +
+      '<rect class="if-ico" x="123.5" y="131" width="9.5" height="11" rx="2"/>' +
+      '<path class="if-ico" d="M128.2 139v-8M125.2 134l3-3 3 3"/>' +
+      '<path class="if-ico" d="M160.5 135.6a5 5 0 1 0 .6 4.2"/><path class="if-ico" d="M160.6 132.4v3.4h-3.4"/>' +
+      '<circle class="if-ico" cx="184" cy="138" r="5.6"/>' +
+      '<path class="if-needle" d="M186.6 135.4l-1.8 4-3.4.6 1.8-4z"/>' +
+      '<circle class="if-hl" cx="184" cy="138" r="15"/>' +
+      '<text class="if-label" x="211" y="128">나침반</text>' +
+      '<text class="if-label" x="211" y="142" style="font-size:10px">여기를 눌러요</text>' +
+      '<path class="if-arrow" d="M209 136c-3.5 1-6.5 1.6-10 2"/>' +
+      '<path class="if-arrow" d="M202.5 135.3l-3 2.7 3.6 1.3"/>';
+    return '<svg class="if-svg" viewBox="0 0 280 172" role="img" aria-label="아이폰 하단 오른쪽 나침반 버튼 강조">' + IOS_PHONE_BASE + inner + '</svg>';
+  }
+  function iosSafariShareSvg() {
+    var inner =
+      '<path class="if-ico" d="M102 134l-4 4 4 4"/>' +
+      '<path class="if-ico" d="M114 134l4 4-4 4"/>' +
+      '<rect class="if-hl-ico" x="135" y="131" width="10" height="11" rx="2"/>' +
+      '<path class="if-hl-ico" d="M140 139v-8M136.8 134l3.2-3.2 3.2 3.2"/>' +
+      '<rect class="if-ico" x="160" y="131.5" width="9" height="10.5" rx="1.5"/><path class="if-ico" d="M164.5 131.5v10.5"/>' +
+      '<rect class="if-ico" x="180.5" y="131" width="8.5" height="8.5" rx="1.5"/><rect class="if-ico" x="184.5" y="135" width="8.5" height="8.5" rx="1.5"/>' +
+      '<circle class="if-hl" cx="140" cy="138" r="15"/>' +
+      '<text class="if-label" x="211" y="124">공유 버튼</text>' +
+      '<text class="if-label" x="211" y="138" style="font-size:10px">여기를 눌러요</text>' +
+      '<path class="if-arrow" d="M209 130C190 112 148 114 141 123"/>' +
+      '<path class="if-arrow" d="M137.2 120.5l3.8 3.8 3.8-3.8"/>';
+    return '<svg class="if-svg" viewBox="0 0 280 172" role="img" aria-label="사파리 하단 공유 버튼 강조">' + IOS_PHONE_BASE + inner + '</svg>';
+  }
+  function iosSafariSheetSvg() {
+    var rows = [
+      [40, '복사'], [64, '페이지 추가'], [88, '홈 화면에 추가'], [112, '마크업'], [136, '인쇄'], [158, '저장']
+    ];
+    var inner = '<rect class="if-panel" x="86" y="22" width="108" height="146" rx="12"/>';
+    rows.forEach(function (r, i) {
+      if (i === 2) return;
+      inner += '<text class="if-rowtext" x="99" y="' + (r[0] + 3.5) + '">' + r[1] + '</text>';
+    });
+    inner +=
+      '<rect class="if-row-hl" x="91" y="77" width="98" height="22" rx="6"/>' +
+      '<path class="if-hl-ico" d="M101 83v10M96 88h10"/>' +
+      '<text class="if-rowtext on" x="110" y="91.5">홈 화면에 추가</text>' +
+      '<text class="if-label" x="211" y="102" style="font-size:10.5px">여기를 눌러요</text>' +
+      '<path class="if-arrow" d="M209 96c-5-3-9-5-13-7"/>' +
+      '<path class="if-arrow" d="M198.5 86.5l-3.5-.5 1.6 3.2"/>';
+    return '<svg class="if-svg" viewBox="0 0 280 192" role="img" aria-label="공유 메뉴에서 홈 화면에 추가 행 강조">' +
+      '<rect class="if-frame" x="74" y="4" width="132" height="182" rx="22"/>' +
+      '<rect class="if-screen" x="82" y="12" width="116" height="166" rx="15"/>' + inner + '</svg>';
+  }
   function guideIosInApp() {
     return {
       title: 'Safari에서 열기',
       sub: 'iPhone · 카카오톡 등 인앱 브라우저',
-      body: stepList(['오른쪽 아래 <span class="install-kbd">···</span> → <b>‘Safari로 열기’</b>를 누르세요.']) +
+      body: stepList(['오른쪽 아래 <b>나침반(🧭) 아이콘</b>을 누르세요. <b>Safari로 열립니다.</b>' + '<div class="install-fig">' + iosInAppSvg() + '</div>']) +
         '<div class="install-actions"><button type="button" class="install-big-btn ghost" id="install-copy-link">링크 복사</button></div>' +
-        '<p class="install-note">Safari로 열린 뒤 화면의 <b>‘홈 추가’</b> 버튼을 누르면 홈 화면에 아이콘이 생겨요.</p>'
+        '<p class="install-note">Safari로 열린 뒤 화면의 <b>‘홈 화면에 앱 추가하고 편하게 보기’</b> 버튼을 누르면 홈 화면에 아이콘이 생겨요.</p>'
     };
   }
   function guideAndroidInApp() {
@@ -7421,7 +7585,7 @@
       sub: 'Android · 카카오톡 등 인앱 브라우저',
       body: stepList([
         '아래 <b>‘Chrome에서 바로 열기’</b>를 누르세요.',
-        'Chrome에서 열린 뒤 <b>‘홈 추가’</b> 버튼을 누르면 설치 팝업이 떠요.'
+        'Chrome에서 열린 뒤 위쪽 <b>설치 배너</b>나 <b>‘홈 화면에 앱 추가하고 편하게 보기’</b> 버튼을 누르면 설치 팝업이 떠요.'
       ]) +
         '<div class="install-actions"><a class="install-big-btn primary" id="install-open-chrome" href="' + attrEsc(chromeIntentUrl()) + '">Chrome에서 바로 열기</a></div>' +
         '<p class="install-note">Chrome 앱이 없다면 먼저 Play 스토어에서 설치해 주세요.</p>'
@@ -7431,7 +7595,7 @@
     return {
       title: '브라우저에서 열기',
       sub: '인앱 브라우저',
-      body: stepList(['오른쪽 위 메뉴 <span class="install-kbd">⋯</span> → <b>‘브라우저에서 열기’</b>를 누르세요.', '열린 브라우저에서 <b>‘홈 추가’</b> 버튼을 다시 누르세요.']) +
+      body: stepList(['오른쪽 위 메뉴 <span class="install-kbd">⋯</span> → <b>‘브라우저에서 열기’</b>를 누르세요.', '열린 브라우저에서 <b>‘홈 화면에 앱 추가하고 편하게 보기’</b> 버튼을 다시 누르세요.']) +
         '<div class="install-actions"><button type="button" class="install-big-btn ghost" id="install-copy-link">링크 복사</button></div>'
     };
   }
@@ -7440,8 +7604,8 @@
       title: '홈 화면에 추가하기',
       sub: 'iPhone · Safari',
       body: stepList([
-        'Safari 하단 가운데의 <b>공유 버튼 ' + SHARE_SVG + '</b>을 누르세요.',
-        '메뉴를 내려 <b>‘홈 화면에 추가’</b>를 선택하세요.',
+        'Safari 하단 가운데의 <b>공유 버튼 ' + SHARE_SVG + '</b>을 누르세요.' + '<div class="install-fig">' + iosSafariShareSvg() + '</div>',
+        '메뉴를 내려 <b>‘홈 화면에 추가’</b>를 선택하세요.' + '<div class="install-fig">' + iosSafariSheetSvg() + '</div>',
         '오른쪽 위 <b>‘추가’</b>를 누르면 홈 화면에 <b>성경 도슨트</b> 아이콘이 생겨요.'
       ]) + '<p class="install-note">Chrome 등 다른 브라우저로 열었다면 Safari에서 열어야 ‘홈 화면에 추가’가 보여요.</p>'
     };
@@ -7453,7 +7617,7 @@
       body: stepList([
         '주소창의 <b>↓ 아이콘</b>을 누르거나 <b>≡ 메뉴 → ‘홈 화면에 추가’</b>를 선택하세요.',
         '<b>‘추가’</b>를 누르면 홈 화면에 <b>성경 도슨트</b> 아이콘이 생겨요.'
-      ]) + '<p class="install-note">크롬에서 열면 상단 <b>홈 추가</b> 버튼을 눌러 설치 팝업으로 바로 설치할 수 있어요.</p>'
+      ]) + '<p class="install-note">크롬에서 열면 위쪽 <b>설치 배너</b>를 눌러 설치 팝업으로 바로 설치할 수 있어요.</p>'
     };
   }
   function guideAndroid() {
@@ -7463,7 +7627,7 @@
       body: stepList([
         '오른쪽 위 <span class="install-kbd">⋮</span> → <b>‘홈 화면에 추가’</b> 또는 <b>‘앱 설치’</b>를 누르세요.',
         '<b>‘설치’</b>를 누르면 홈 화면에 <b>성경 도슨트</b> 아이콘이 생겨요.'
-      ]) + '<p class="install-note">상단 <b>홈 추가</b> 버튼을 눌러 설치 팝업이 바로 뜨는 경우도 있어요.</p>'
+      ]) + '<p class="install-note">위쪽 <b>설치 배너</b>를 눌러 설치 팝업이 바로 뜨는 경우도 있어요.</p>'
     };
   }
   function guideDesktop() {
@@ -7520,6 +7684,17 @@
     if (e.key === 'Escape' && !modal.hidden) closeGuide();
   });
 
+  if (lockSafari) {
+    lockSafari.addEventListener('click', function () {
+      openGuide(isIOS() ? guideIosInApp() : guideInAppGeneric());
+    });
+  }
+  if (lockChrome) {
+    lockChrome.addEventListener('click', function () {
+      if (!isIOS()) return; // Android 는 intent:// 로 Chrome 앱 전환
+      setTimeout(function () { if (!document.hidden) openGuide(guideIosInApp()); }, 1300); // Chrome 미설치 시 Safari 안내로 폴백
+    });
+  }
   btns.forEach(function (btn) {
     btn.addEventListener('click', function () {
       if (isInAppBrowser()) {
