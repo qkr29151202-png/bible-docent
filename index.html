@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-1503">
+<meta name="app-version" content="20261226-1520">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon4">
@@ -2023,7 +2023,7 @@
       <div class="ap-ico" id="approval-ico" aria-hidden="true">⏳</div>
       <div class="ap-kicker">가입 승인</div>
       <h2 class="ap-title" id="approval-title">가입 신청 접수 완료</h2>
-      <p class="ap-msg" id="approval-msg">가입 신청이 접수되었어요. 관리자(박도협)의 승인 후 이용할 수 있어요.</p>
+      <p class="ap-msg" id="approval-msg">가입 신청이 접수되었어요. 관리자의 승인 후 이용할 수 있어요.</p>
       <div class="ap-who" id="approval-who"></div>
       <div class="ap-note" id="approval-note"></div>
       <button type="button" id="approval-recheck" class="primary-btn approval-btn">다시 확인 (새로고침)</button>
@@ -2541,7 +2541,7 @@
   var MIN_PASSWORD_LEN = 4;
 
   /* ============================================================
-     가입 승인제 — 관리자(박도협) 승인 후 이용 + 가족 실명 프리패스
+     가입 승인제 — 관리자 승인 후 이용 + 가족 실명 프리패스
      · bible_docent_users 승인 상태: 'approved' | 'pending' | 'rejected'
      · 2026-12-26 이전부터 있던 문서(approvalStatus 없음)는 사전 승인(approved)으로 간주한다.
      · 가족 7명 실명은 평문으로 두지 않고 공백 제거·NFC 정규화 후 SHA-256(salt:이름) 해시로 비교한다.
@@ -3167,7 +3167,7 @@
     if ($('approval-ico')) $('approval-ico').textContent = st === 'pending' ? '⏳' : '✕';
     if ($('approval-title')) $('approval-title').textContent = st === 'pending' ? '가입 신청 접수 완료' : '승인되지 않은 계정';
     if ($('approval-msg')) $('approval-msg').textContent = st === 'pending'
-      ? '가입 신청이 접수되었어요. 관리자(박도협)의 승인 후 이용할 수 있어요.'
+      ? '가입 신청이 접수되었어요. 관리자의 승인 후 이용할 수 있어요.'
       : '가입이 승인되지 않았어요. 관리자에게 문의해 주세요.';
     if ($('approval-who')) $('approval-who').textContent = (approvalScreen.name || uid) + ' · ' + (provider === 'google' ? 'Google 로그인' : '아이디 ' + uid);
     if ($('approval-note')) $('approval-note').textContent = '';
@@ -3541,7 +3541,7 @@
     var box = $('profile-consent-modal');
     if (!box) return;
     var nm = String(rec.name || '').trim();
-    // 기존 계정에 이미 성함이 있으면(예: 관리자가 '박도협'으로 병합해 둔 계정) 미리 채워 준다.
+    // 기존 계정에 이미 성함이 있으면(예: 관리자가 실명으로 병합해 둔 계정) 미리 채워 준다.
     // 신규 Google 가입이나 'b b' 같은 Google 기본 닉네임·영문/공백 이름은 비워 두어 직접 입력하게 한다.
     var prefill = (rec.existed && looksLikeRealName(nm)) ? nm : '';
     $('pc-name').value = prefill;
@@ -3761,7 +3761,7 @@
   }
 
   /* ============================================================
-     관리자(박도협) — 가입 승인 UI
+     관리자 — 가입 승인 UI
      · 관리자 UID 로 로그인했을 때만 [가입 승인] 버튼과 모달이 열린다.
      · bible_docent_users 전체 목록을 읽어 pending 을 approved/rejected 로 PATCH.
      ============================================================ */
