@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-2205">
+<meta name="app-version" content="20261226-2235">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon4">
@@ -720,17 +720,20 @@
   .fs-options button { height: 50px; border-radius: 14px; background: var(--fill); font-size: 14px; font-weight: 800; color: var(--quiet); }
   .fs-options button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
-  /* image zoom modal */
-  .img-modal { position: fixed; inset: 0; z-index: 100; background: rgba(6, 6, 8, .94); display: flex; flex-direction: column; }
-  html[data-theme="light"] .img-modal { background: rgba(20, 18, 14, .94); }
-  .im-top { display: flex; align-items: flex-start; gap: 10px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 8px; color: #F6F2E9; }
-  .im-cap { flex: 1 1 auto; min-width: 0; font-size: 12.5px; line-height: 1.55; font-weight: 600; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: #F2C14E; }
-  .im-close { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 4px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
-  .im-stage { flex: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; padding: 0 12px; }
-  .im-stage img { max-width: 100%; max-height: 78dvh; border-radius: 4px; border: 1px solid rgba(255, 255, 255, .16); transform-origin: center center; will-change: transform; user-select: none; -webkit-user-drag: none; }
-  .im-bar { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); color: #fff; }
-  .im-bar button { width: 42px; height: 42px; border-radius: 6px; background: rgba(255, 255, 255, .13); color: #fff; font-size: 19px; font-weight: 600; }
-  .im-scale { min-width: 52px; text-align: center; font-size: 13px; font-weight: 600; font-family: var(--font-num); color: #F2C14E; }
+  /* image zoom modal — 3D 모달과 같은 딥 다크 불투명 배경, 설명은 하단 패널 */
+  .img-modal { position: fixed; inset: 0; z-index: 100; background: #0c0d10; background: radial-gradient(90% 70% at 50% 42%, #16171c 0%, #0c0d10 58%, #040405 100%); display: flex; flex-direction: column; }
+  html[data-theme="light"] .img-modal { background: #0c0d10; background: radial-gradient(90% 70% at 50% 42%, #16171c 0%, #0c0d10 58%, #040405 100%); }
+  .im-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(env(safe-area-inset-top, 0px) + 14px) 14px 8px; color: #F6F2E9; }
+  .im-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #d6b36a; text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+  .im-dot { width: 5px; height: 5px; border-radius: 50%; background: #d6b36a; box-shadow: 0 0 8px rgba(214, 179, 106, .9); flex: 0 0 auto; }
+  .im-close { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; background: rgba(18, 18, 22, .55); border: 1px solid rgba(233, 214, 170, .24); color: #f3ebd9; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .im-stage { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; padding: 6px 12px; }
+  .im-stage img { max-width: 100%; max-height: 72dvh; border-radius: 4px; border: 1px solid rgba(255, 255, 255, .16); transform-origin: center center; will-change: transform; user-select: none; -webkit-user-drag: none; }
+  .im-panel { flex: 0 0 auto; padding: 26px 14px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgba(4, 4, 6, .97) 0%, rgba(4, 4, 6, .9) 62%, rgba(4, 4, 6, .5) 88%, rgba(4, 4, 6, 0) 100%); }
+  .im-cap { margin: 0 auto; max-width: 560px; text-align: center; font-size: 13px; line-height: 1.55; font-weight: 500; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; color: #e4dccb; }
+  .im-bar { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 0 0; color: #fff; }
+  .im-bar button { width: 42px; height: 42px; border-radius: 999px; background: rgba(18, 18, 22, .55); border: 1px solid rgba(233, 214, 170, .24); color: #f3ebd9; font-size: 19px; font-weight: 600; }
+  .im-scale { min-width: 52px; text-align: center; font-size: 13px; font-weight: 600; font-family: var(--font-num); color: #d6b36a; }
 
   .toast {
     position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(8px);
@@ -1081,12 +1084,12 @@
   .hl-colors-label { font-weight: 600; }
   .hl-close-btn { display: none; }
   mark.hl.has-note::after { content: ""; display: inline-block; width: 4px; height: 4px; margin-left: 3px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
-  .img-modal { background: rgba(38, 38, 42, .96); }
-  .im-cap { color: #fff; font-weight: 500; }
-  .im-close { border-radius: 4px; background: rgba(255, 255, 255, .10); }
+  .img-modal { background: #0c0d10; background: radial-gradient(90% 70% at 50% 42%, #16171c 0%, #0c0d10 58%, #040405 100%); }
+  .im-cap { color: #e4dccb; font-weight: 500; }
+  .im-close { border-radius: 50%; background: rgba(18, 18, 22, .55); }
   .im-stage img { border-radius: 4px; border: 1px solid rgba(255, 255, 255, .18); }
-  .im-bar button { border-radius: 6px; background: rgba(255, 255, 255, .10); font-weight: 500; }
-  .im-scale { color: #fff; font-weight: 600; }
+  .im-bar button { border-radius: 999px; background: rgba(18, 18, 22, .55); font-weight: 600; }
+  .im-scale { color: #d6b36a; font-weight: 600; }
   .toast { bottom: calc(76px + env(safe-area-inset-bottom)); padding: 10px 14px; border-radius: 6px; background: var(--text); color: var(--ground); font-size: 12px; font-weight: 600; box-shadow: none; }
 
   /* ============================================================
@@ -2063,6 +2066,82 @@
   .ar3d-m-hint { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ar3d-panel-h, 156px) + 12px); transform: translateX(-50%); z-index: 3; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; color: rgba(233, 224, 205, .58); white-space: nowrap; pointer-events: none; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
   .ar3d-m-foot { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); z-index: 5; text-align: center; font-size: 9.5px; font-weight: 600; letter-spacing: .02em; color: rgba(214, 179, 106, .72); pointer-events: none; }
 
+  /* ============================================================
+     성지 3D 지형 ↔ 현장 사진 크로스 (전 성지 19곳) + 실사 사진 핀 도슨트 (28장)
+     ============================================================ */
+  .t3d-viewtog { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); z-index: 5; display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid rgba(214, 179, 106, .34); background: rgba(8, 8, 10, .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .t3d-vbtn { height: 26px; padding: 0 11px; border: 0; border-radius: 999px; background: transparent; color: #cfc6b4; font-size: 10.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+  .t3d-vbtn.on { background: linear-gradient(180deg, #f3dfb4, #d6b985); color: #1a1408; box-shadow: 0 2px 10px rgba(214, 179, 106, .3); }
+  .t3d-photo { position: absolute; inset: 0; z-index: 3; overflow: hidden; background: #050506; opacity: 0; visibility: hidden; transition: opacity .42s ease, visibility .42s ease; }
+  .t3d-photo-on .t3d-photo { opacity: 1; visibility: visible; }
+  .t3d-photo-on .ar-canvas { opacity: 0; }
+  .t3d-photo-on .ar-hint { opacity: 0; }
+  .ar-card.t3d-photo-on .ar-hs-layer, .ar3d-modal.t3d-photo-on .ar-hs-layer { opacity: 0 !important; visibility: hidden; }
+  .ar-canvas { transition: opacity .42s ease; }
+  .t3d-photo-frame { position: absolute; left: 50%; top: 50%; transform-origin: center center; transform: translate(-50%, -50%); transition: transform .42s cubic-bezier(.22, .7, .3, 1); }
+  .t3d-photo-frame.no-anim { transition: none; }
+  .t3d-photo-img { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-select: none; }
+  .t3d-photo-pins { position: absolute; inset: 0; }
+  .t3d-phpin { position: absolute; width: 26px; height: 26px; margin: 0; padding: 0; transform: translate(-50%, -50%); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1.5px solid rgba(255, 236, 190, .95); background: rgba(12, 13, 16, .82); color: #f0d9ab; font-size: 11.5px; font-weight: 800; line-height: 1; box-shadow: 0 2px 10px rgba(0, 0, 0, .55), 0 0 0 3px rgba(12, 13, 16, .22); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background .2s ease, color .2s ease, box-shadow .2s ease; }
+  .t3d-phpin.on { background: linear-gradient(180deg, #f6e3b8, #d6b36a); color: #1a1408; box-shadow: 0 2px 14px rgba(214, 179, 106, .55), 0 0 0 4px rgba(214, 179, 106, .22); }
+  .ar3d-modal .t3d-phpin { width: 30px; height: 30px; font-size: 13px; }
+  .t3d-photo-cap { position: absolute; left: 10px; right: 10px; bottom: 8px; z-index: 2; font-size: 10px; font-weight: 600; color: #f1e7d2; line-height: 1.35; text-shadow: 0 1px 8px rgba(0, 0, 0, .95), 0 0 2px rgba(0, 0, 0, .9); pointer-events: none; }
+  .ar3d-modal .t3d-photo-cap { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--ar3d-panel-h, 156px) + 10px); left: 14px; right: 14px; font-size: 11.5px; }
+  .ar3d-modal .t3d-viewtog { top: calc(env(safe-area-inset-top, 0px) + 56px); }
+
+  /* 실사 사진 핀 도슨트 (assets/photo_hotspot.js) */
+  .ph-card { --ph-gold: #d6b36a; --ph-gold-hi: #f0d9ab; position: relative; margin: 18px 0 24px; border-radius: 10px; border: 1px solid rgba(214, 179, 106, .34); background: #0c0d10; overflow: hidden; box-shadow: 0 0 0 1px rgba(214, 179, 106, .06), 0 20px 42px -20px rgba(0, 0, 0, .65); }
+  .ph-stage { position: relative; aspect-ratio: 16 / 10; width: 100%; background: radial-gradient(80% 90% at 50% 46%, #17181d 0%, #0c0d10 56%, #050506 100%); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  .ph-view { position: absolute; inset: 0; overflow: hidden; }
+  .ph-frame { position: absolute; left: 50%; top: 50%; transform-origin: center center; transform: translate(-50%, -50%); transition: transform .45s cubic-bezier(.22, .7, .3, 1); }
+  .ph-frame.no-anim { transition: none; }
+  .ph-img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; pointer-events: none; }
+  .ph-hs { position: absolute; inset: 0; }
+  .ph-pin { position: absolute; width: 28px; height: 28px; padding: 0; transform: translate(-50%, -50%); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1.5px solid rgba(255, 236, 190, .95); background: rgba(12, 13, 16, .82); color: #f0d9ab; font-size: 12px; font-weight: 800; line-height: 1; box-shadow: 0 2px 10px rgba(0, 0, 0, .55), 0 0 0 3px rgba(12, 13, 16, .22); -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: background .2s ease, color .2s ease, box-shadow .2s ease, opacity .25s ease; }
+  .ph-pin.on { background: linear-gradient(180deg, #f6e3b8, #d6b36a); color: #1a1408; box-shadow: 0 2px 14px rgba(214, 179, 106, .6), 0 0 0 4px rgba(214, 179, 106, .25); }
+  .ph-topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 0 12px; pointer-events: none; }
+  .ph-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; color: var(--ph-gold); text-shadow: 0 1px 10px rgba(0, 0, 0, .85); }
+  .ph-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ph-gold); box-shadow: 0 0 8px rgba(214, 179, 106, .9); flex: 0 0 auto; }
+  .ph-expand { pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(214, 179, 106, .40); background: rgba(10, 10, 12, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ph-gold-hi); font-size: 10.5px; font-weight: 700; transition: transform .15s ease, background .2s ease; }
+  .ph-expand:active { transform: scale(.96); background: rgba(30, 26, 18, .7); }
+  .ph-expand .ar-ico { width: 12px; height: 12px; display: block; }
+  .ph-load { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: rgba(233, 224, 205, .6); pointer-events: none; }
+  .ph-load[hidden] { display: none !important; }
+  .ph-desc { padding: 10px 12px 0; background: #0c0d10; }
+  .ph-name { display: block; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--ph-gold); margin-bottom: 3px; opacity: 0; transition: opacity .35s ease; }
+  .ph-name.on { opacity: 1; }
+  .ph-desc-txt { display: block; font-size: 11.5px; line-height: 1.5; font-weight: 600; letter-spacing: -.01em; color: #d6ccb9; word-break: keep-all; min-height: 34px; opacity: 0; transition: opacity .35s ease; }
+  .ph-desc-txt.on { opacity: 1; }
+  .ph-chips { display: flex; align-items: center; gap: 5px; padding: 8px 10px 9px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .ph-chips::-webkit-scrollbar, .ph-m-chips::-webkit-scrollbar { display: none; }
+  .ph-chip { flex: 0 0 auto; height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(214, 179, 106, .24); background: rgba(214, 179, 106, .07); color: #c9bfad; font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; transition: color .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; }
+  .ph-chip b { font-weight: 800; margin-right: 4px; color: var(--ph-gold); }
+  .ph-chip.on { color: #1a1408; background: linear-gradient(180deg, #f3dfb4, #d6b985); border-color: rgba(255, 240, 205, .5); box-shadow: 0 2px 12px rgba(214, 179, 106, .30); }
+  .ph-chip.on b { color: #1a1408; }
+  .ph-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px 8px; border-top: 1px solid rgba(214, 179, 106, .13); background: linear-gradient(180deg, #0c0d10, #08090b); }
+  .ph-credit { font-size: 9.5px; font-weight: 600; letter-spacing: .01em; color: rgba(214, 179, 106, .72); line-height: 1.35; }
+
+  .ph-modal { --ph-gold: #d6b36a; --ph-gold-hi: #f0d9ab; position: fixed; inset: 0; z-index: 111; background: radial-gradient(90% 70% at 50% 42%, #16171c 0%, #0c0d10 58%, #040405 100%); color: #f5efe2; display: flex; flex-direction: column; }
+  .ph-modal[hidden] { display: none !important; }
+  .ph-modal.open { animation: crModalIn .3s ease both; }
+  .ph-view.ph-m-view { position: absolute; inset: 0; touch-action: none; cursor: grab; background: transparent; }
+  .ph-view.ph-m-view:active { cursor: grabbing; }
+  .ph-view.ph-m-view .ph-frame { transition: transform .3s cubic-bezier(.22, .7, .3, 1); }
+  .ph-view.ph-m-view .ph-frame.no-anim { transition: none; }
+  .ph-m-view .ph-pin { width: 32px; height: 32px; font-size: 13.5px; }
+  .ph-m-top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 0 16px; pointer-events: none; }
+  .ph-m-title { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--ph-gold); text-shadow: 0 1px 10px rgba(0, 0, 0, .8); padding-right: 46px; }
+  .ph-m-title b { font-weight: 800; }
+  .ph-m-close { pointer-events: auto; width: 38px; height: 38px; border-radius: 50%; background: rgba(18, 18, 22, .55); border: 1px solid rgba(233, 214, 170, .24); color: #f3ebd9; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .ph-m-panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 30px 14px calc(env(safe-area-inset-bottom, 0px) + 12px); background: linear-gradient(to top, rgba(4, 4, 6, .97) 0%, rgba(4, 4, 6, .88) 62%, rgba(4, 4, 6, .46) 88%, rgba(4, 4, 6, 0) 100%); pointer-events: none; }
+  .ph-m-name { display: block; font-size: 11px; font-weight: 800; letter-spacing: .05em; color: var(--ph-gold); margin-bottom: 3px; }
+  .ph-m-desc .ph-desc-txt { font-size: 13px; line-height: 1.55; font-weight: 500; color: #e4dccb; min-height: 40px; }
+  .ph-m-chips { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; pointer-events: auto; }
+  .ph-m-chips .ph-chip { height: 34px; padding: 0 13px; font-size: 12px; }
+  .ph-m-chips .ph-chip:first-child { margin-left: auto; }
+  .ph-m-chips .ph-chip:last-child { margin-right: auto; }
+  .ph-m-foot { margin-top: 8px; text-align: center; font-size: 9.5px; font-weight: 600; letter-spacing: .02em; color: rgba(214, 179, 106, .72); }
+
 </style>
 </head>
 <body>
@@ -2391,17 +2470,20 @@
 </div>
 
 <!-- ============ IMAGE ZOOM MODAL ============ -->
-<div id="img-modal" class="img-modal" hidden>
+<div id="img-modal" class="img-modal" hidden role="dialog" aria-modal="true" aria-label="이미지 크게 보기">
   <div class="im-top">
-    <div class="im-cap" id="im-cap">도식</div>
+    <div class="im-kicker"><span class="im-dot"></span><span>이미지 크게 보기</span></div>
     <button id="im-close" class="im-close" type="button" aria-label="닫기">✕</button>
   </div>
   <div class="im-stage" id="im-stage"><img id="im-img" alt=""></div>
-  <div class="im-bar">
-    <button id="im-minus" type="button" aria-label="축소">−</button>
-    <span class="im-scale" id="im-scale">100%</span>
-    <button id="im-plus" type="button" aria-label="확대">+</button>
-    <button id="im-reset" type="button" aria-label="원래 크기">1:1</button>
+  <div class="im-panel">
+    <div class="im-cap" id="im-cap">도식</div>
+    <div class="im-bar">
+      <button id="im-minus" type="button" aria-label="축소">−</button>
+      <span class="im-scale" id="im-scale">100%</span>
+      <button id="im-plus" type="button" aria-label="확대">+</button>
+      <button id="im-reset" type="button" aria-label="원래 크기">1:1</button>
+    </div>
   </div>
 </div>
 
@@ -2603,11 +2685,15 @@
   </div>
 </div>
 
-<!-- ============ 성지 3D 위성 지형 — 크게 보기 (r02 텔 베에르셰바 파일럿 · assets/terrain3d.js) ============ -->
-<div id="t3d-modal" class="ar3d-modal" hidden role="dialog" aria-modal="true" aria-label="텔 베에르셰바 인터랙티브 3D 위성 지형 — 크게 보기">
+<!-- ============ 성지 3D 위성 지형 + 현장 사진 크로스 — 크게 보기 (전 성지 19곳 · assets/terrain3d.js) ============ -->
+<div id="t3d-modal" class="ar3d-modal" hidden role="dialog" aria-modal="true" aria-label="성지 3D 위성 지형 — 크게 보기">
   <div id="t3d-m-stage" class="ar3d-m-stage">
-    <div class="ar3d-m-hint">한 손가락으로 회전 · 두 손가락으로 확대 · 휠 줌</div>
+    <div class="ar3d-m-hint">한 손가락으로 회전 · 두 손가락으로 확대 · 번호를 누르면 현장 사진</div>
     <div class="ar-hs-layer" data-t3d-hslayer="modal" aria-hidden="true"></div>
+    <div class="t3d-viewtog" role="group" aria-label="보기 전환">
+      <button type="button" class="t3d-vbtn on" data-t3d-mode="3d" aria-pressed="true">3D 지형</button>
+      <button type="button" class="t3d-vbtn" data-t3d-mode="photo" aria-pressed="false">현장 사진</button>
+    </div>
   </div>
   <div class="ar3d-m-top">
     <div class="ar3d-m-title"><span class="ar-dot"></span><b data-t3d-title>텔 베에르셰바</b><span class="ar3d-m-dim" data-t3d-dim></span></div>
@@ -2615,8 +2701,27 @@
   </div>
   <div class="ar3d-m-panel">
     <div class="ar3d-m-desc" data-t3d-desc aria-live="polite"><b class="ar3d-m-hsname" data-t3d-hsname></b><span class="ar-desc-txt" data-t3d-desctxt></span></div>
-    <div class="ar3d-m-chips" data-t3d-chips role="tablist" aria-label="텔 베에르셰바 주요 지점"></div>
+    <div class="ar3d-m-chips" data-t3d-chips role="tablist" aria-label="주요 지점"></div>
     <div class="ar3d-m-foot" data-t3d-foot>위성: Esri World Imagery (Maxar · Earthstar Geographics) · 고도: AWS Terrarium DEM (SRTM)</div>
+  </div>
+</div>
+
+<!-- ============ 실사 사진 핀 도슨트 — 크게 보기 (28장 공용 · assets/photo_hotspot.js) ============ -->
+<div id="ph-modal" class="ph-modal" hidden role="dialog" aria-modal="true" aria-label="실사 사진 — 크게 보기">
+  <div id="ph-m-view" class="ph-view ph-m-view" data-ph-mview>
+    <div class="ph-frame" data-ph-mframe>
+      <img class="ph-img" data-ph-mimg alt="" draggable="false">
+      <div class="ph-hs" data-ph-mhs></div>
+    </div>
+  </div>
+  <div class="ph-m-top">
+    <div class="ph-m-title"><span class="ph-dot"></span><b data-ph-mtitle>사진</b></div>
+    <button id="ph-close" class="ph-m-close" type="button" aria-label="닫기">✕</button>
+  </div>
+  <div class="ph-m-panel">
+    <div class="ph-m-desc" data-ph-mdesc aria-live="polite"><b class="ph-m-name" data-ph-mname></b><span class="ph-desc-txt" data-ph-mdesctxt></span></div>
+    <div class="ph-m-chips" data-ph-mchips role="tablist" aria-label="사진 주요 지점"></div>
+    <div class="ph-m-foot" data-ph-mfoot></div>
   </div>
 </div>
 
@@ -5800,6 +5905,7 @@
     creation3dTeardown();
     artifact3dTeardown();
     terrain3dTeardown();
+    photoHotspotTeardown();
     closeMapModal();
     closeRefModal();
     closeDoneModal();
@@ -5902,6 +6008,7 @@
     syncCreation3d();
     syncArtifact3d();
     syncTerrain3d();
+    syncPhotoHotspot();
   }
   // 흰 종이 흑백/단색 선화만 다크 모드 반전 대상(.img-scan)으로 표시.
   // 채도(max-min) 있는 컬러 픽셀 비율이 일정 이상(>12%)이거나 색기 있는 픽셀(tint>12)이 많으면
@@ -6602,25 +6709,71 @@
     _ar3dLoading.then(function (m) { if (m) go(m); });
   }
   /* ============================================================
-     성지 3D 위성 지형 카드 — 파일럿 (assets/terrain3d.js 지연 로드)
-     · beersheba — r02 '족장 시대' s_joseph 문단 3 뒤, 기존 정적 사진 r02-beersheba 자리 대체
-     · 지형 데이터·핀·문구는 assets/terrain/beersheba.json (+ beersheba.webp)
+     성지 3D 위성 지형 + 현장 사진 크로스 카드 — 전 성지 19곳 (assets/terrain3d.js 지연 로드)
+     · 지형 데이터·핀·현장 사진은 assets/terrain/<id>.json (+ <id>.webp, photos/*.webp)
+     · 번호 핀/칩을 누르면 카메라가 그 지점으로 이동한 뒤 해당 지점의 고화질 현장 사진으로 크로스,
+       [3D 지형] 버튼을 누르면 회전·줌 가능한 3D 지형으로 복귀 (미니 카드·모달 동일)
      · 본문·EVENT_MAPS·audioSegs 는 건드리지 않고 카드 DOM 만 끼워 넣는다.
      ============================================================ */
   var _t3dModule = null;
   var _t3dLoading = null;
-  var T3D_CARDS = {
-    beersheba: {
-      item: 'r02', id: 'beersheba',
-      kicker: '텔 베에르셰바 · 3D 위성 지형',
-      aria: '텔 베에르셰바 인터랙티브 3D 위성 지형',
-      expandAria: '텔 베에르셰바 3D 위성 지형 크게 보기',
-      credit: '위성: Esri World Imagery (Maxar · Earthstar Geographics) · 고도: AWS Terrarium DEM (SRTM)',
-      chips: '텔 베에르셰바 주요 지점'
-    }
+  var T3D_BY_IMG = {
+    'r01-euphrates': 'euphrates',
+    'r02-beersheba': 'beersheba',
+    'r03-redsea-nuweiba': 'redsea',
+    'r03-sinai-jebel': 'sinai',
+    'r04-nebo-view': 'nebo',
+    'r04-paran-wadi': 'paran',
+    'r04-zin-valley': 'zin',
+    'r05-jordan-yardenit': 'jordan',
+    'r05-telles-sultan': 'jericho',
+    'r06-elah-valley': 'elah',
+    'r07-megiddo-aerial': 'megiddo',
+    'r07-templemount-aerial': 'temple',
+    'r08-carmel-hill': 'carmel',
+    'r11-galilee-lake': 'galilee',
+    'r11-jordan-baptism': 'baptism',
+    'r13-caesarea-harbor': 'caesarea',
+    'r15-appian-way': 'appian',
+    'r16-cappadocia': 'cappadocia',
+    'r17-patmos-view': 'patmos'
   };
+  var T3D_META = [
+    ['euphrates', 'r01', '유프라테스강'],
+    ['beersheba', 'r02', '텔 베에르셰바'],
+    ['redsea', 'r03', '누웨이바 앞 홍해'],
+    ['sinai', 'r03', '무사산(시내산)'],
+    ['nebo', 'r04', '느보산'],
+    ['paran', 'r04', '바란 계곡'],
+    ['zin', 'r04', '친 계곡 아인 아브다트'],
+    ['jordan', 'r05', '요단강 야르데니트'],
+    ['jericho', 'r05', '텔 에스-술탄(여리고)'],
+    ['elah', 'r06', '엘라 골짜기'],
+    ['megiddo', 'r07', '텔 메깃도'],
+    ['temple', 'r07', '예루살렘 성전산'],
+    ['carmel', 'r08', '갈멜산'],
+    ['galilee', 'r11', '갈릴리 호수'],
+    ['baptism', 'r11', '요단강 알-마그타스'],
+    ['caesarea', 'r13', '가이사랴 마리티마'],
+    ['appian', 'r15', '아피아 가도'],
+    ['cappadocia', 'r16', '카파도키아 괴레메'],
+    ['patmos', 'r17', '밧모섬']
+  ];
+  var T3D_CREDIT = '위성: Esri World Imagery (Maxar · Earthstar Geographics) · 고도: AWS Terrarium DEM (SRTM)';
+  var T3D_CARDS = {};
+  T3D_META.forEach(function (m) {
+    T3D_CARDS[m[0]] = {
+      item: m[1], id: m[0],
+      kicker: m[2] + ' · 3D 위성 지형',
+      aria: m[2] + ' 인터랙티브 3D 위성 지형',
+      expandAria: m[2] + ' 3D 위성 지형 크게 보기',
+      credit: T3D_CREDIT,
+      chips: m[2] + ' 주요 지점'
+    };
+  });
   function terrain3dCardHtml(key) {
     var c = T3D_CARDS[key || 'beersheba'];
+    if (!c) c = T3D_CARDS.beersheba;
     var svg = '<svg class="ar-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 2.4h4v4M13.6 2.4 8.4 7.6M6.4 13.6h-4v-4M2.4 13.6l5.2-5.2"/></svg>';
     var h = '<div class="ar-card t3d-card" data-t3d="' + c.item + '" data-terrain-id="' + c.id + '" aria-label="' + c.aria + '">';
     h += '<div class="ar-stage" data-t3d-stage aria-label="' + c.aria + ' — 드래그로 회전">';
@@ -6629,8 +6782,9 @@
     h += '<div class="ar-hs-layer" data-t3d-hslayer="mini" aria-hidden="true"></div>';
     h += '<div class="ar-topbar"><span class="ar-kicker"><span class="ar-dot"></span>' + c.kicker + '</span>' +
       '<button type="button" class="ar-expand" data-t3d-expand aria-label="' + c.expandAria + '">' + svg + '3D 크게 보기</button></div>';
+    h += '<div class="t3d-viewtog" role="group" aria-label="보기 전환"><button type="button" class="t3d-vbtn on" data-t3d-mode="3d" aria-pressed="true">3D 지형</button><button type="button" class="t3d-vbtn" data-t3d-mode="photo" aria-pressed="false">현장 사진</button></div>';
     h += '<div class="ar-load" data-t3d-load>3D 지형 불러오는 중…</div>';
-    h += '<div class="ar-hint" data-t3d-hint><span class="ar-hint-txt">드래그로 회전 · 두 손가락 확대</span></div>';
+    h += '<div class="ar-hint" data-t3d-hint><span class="ar-hint-txt">드래그로 회전 · 번호를 누르면 현장 사진</span></div>';
     h += '</div>';
     h += '<div class="ar-desc" data-t3d-desc aria-live="polite"><span class="ar-desc-txt" data-t3d-desctxt></span></div>';
     h += '<div class="ar-chips" data-t3d-chips role="tablist" aria-label="' + c.chips + '"></div>';
@@ -6643,12 +6797,17 @@
   }
   function syncTerrain3d() {
     terrain3dTeardown();
-    var host = document.querySelector('#v-content .ar-card[data-t3d]');
-    if (!host || !state.current) return;
-    if (host.getAttribute('data-t3d') !== state.current.id) return;
+    var hosts = document.querySelectorAll('#v-content .ar-card[data-t3d]');
+    if (!hosts.length || !state.current) return;
+    var list = Array.prototype.slice.call(hosts).filter(function (h) {
+      return h.getAttribute('data-t3d') === state.current.id;
+    });
+    if (!list.length) return;
     var go = function (mod) {
-      if (!document.body.contains(host)) return;
-      try { mod.mount(host, { version: APP_VERSION }); } catch (e) {}
+      list.forEach(function (host) {
+        if (!document.body.contains(host)) return;
+        try { mod.mount(host, { version: APP_VERSION }); } catch (e) {}
+      });
     };
     if (_t3dModule) { go(_t3dModule); return; }
     if (!_t3dLoading) {
@@ -6658,6 +6817,73 @@
       }).catch(function () { _t3dLoading = null; return null; });
     }
     _t3dLoading.then(function (m) { if (m) go(m); });
+  }
+
+  /* ============================================================
+     실사 사진 핀+설명 도슨트 — 28장 (assets/photo_hotspot.js 지연 로드)
+     · 사진·핀 좌표·설명·출처는 assets/photo_hotspots.json
+     · 금색 번호 핀(1·2·3)을 누르면 확대 포커스 + 설명 패널, [크게 보기] 모달(핀치 줌·드래그)
+     ============================================================ */
+  var _phModule = null;
+  var _phLoading = null;
+  var PH_BY_IMG = {
+    'r01-adam': 1, 'r01-gilgamesh': 1,
+    'r02-mari': 1, 'r02-ur': 1,
+    'r03-merneptah': 1,
+    'r05-amarna-megiddo': 1,
+    'r06-gihon-spring': 1,
+    'r07-holyland-model': 1,
+    'r08-mesha-stele': 1,
+    'r09-ishtar': 1, 'r09-siloam-inscription': 1,
+    'r10-persepolis': 1, 'r10-yehud-coins': 1,
+    'r11-capernaum-synagogue': 1,
+    'r12-caiaphas-ossuary': 1, 'r12-pilate-stone': 1, 'r12-titus-menorah': 1,
+    'r13-pentecost': 1, 'r13-theodotus-inscription': 1,
+    'r14-bema-corinth': 1, 'r14-erastus': 1, 'r14-gallio-inscription': 1,
+    'r15-rome': 1, 'r15-ephesus-theatre': 1,
+    'r16-john-epistle-page': 1, 'r16-sinaiticus': 1,
+    'r17-apocalypse-cave': 1, 'r17-horsemen': 1
+  };
+  function photoHotspotCardHtml(imgId) {
+    var svg = '<svg class="ar-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 2.4h4v4M13.6 2.4 8.4 7.6M6.4 13.6h-4v-4M2.4 13.6l5.2-5.2"/></svg>';
+    var h = '<div class="ph-card" data-ph="' + imgId + '" data-photo-id="' + imgId + '" aria-label="실사 사진 핀 도슨트">';
+    h += '<div class="ph-stage" data-ph-stage>';
+    h += '<div class="ph-view" data-ph-view><div class="ph-frame" data-ph-frame><img class="ph-img" data-ph-img alt="" draggable="false"><div class="ph-hs" data-ph-hs></div></div></div>';
+    h += '<div class="ph-topbar"><span class="ph-kicker"><span class="ph-dot"></span><span data-ph-kicker>실사 사진 · 핀 도슨트</span></span>' +
+      '<button type="button" class="ph-expand" data-ph-expand aria-label="사진 크게 보기">' + svg + '크게 보기</button></div>';
+    h += '<div class="ph-load" data-ph-load>사진 불러오는 중…</div>';
+    h += '</div>';
+    h += '<div class="ph-desc" data-ph-desc aria-live="polite"><b class="ph-name" data-ph-name></b><span class="ph-desc-txt" data-ph-desctxt></span></div>';
+    h += '<div class="ph-chips" data-ph-chips role="tablist" aria-label="사진 주요 지점"></div>';
+    h += '<div class="ph-foot"><span class="ph-credit" data-ph-credit></span></div>';
+    h += '</div>';
+    return h;
+  }
+  function photoHotspotTeardown() {
+    if (_phModule && _phModule.unmountCard) { try { _phModule.unmountCard(); } catch (e) {} }
+  }
+  function syncPhotoHotspot() {
+    photoHotspotTeardown();
+    var hosts = document.querySelectorAll('#v-content .ph-card[data-ph]');
+    if (!hosts.length || !state.current) return;
+    var list = Array.prototype.slice.call(hosts).filter(function (h) {
+      return String(h.getAttribute('data-ph') || '').indexOf(state.current.id + '-') === 0;
+    });
+    if (!list.length) return;
+    var go = function (mod) {
+      list.forEach(function (host) {
+        if (!document.body.contains(host)) return;
+        try { mod.mount(host, { version: APP_VERSION }); } catch (e) {}
+      });
+    };
+    if (_phModule) { go(_phModule); return; }
+    if (!_phLoading) {
+      _phLoading = import('./assets/photo_hotspot.js?v=' + encodeURIComponent(APP_VERSION)).then(function (m) {
+        _phModule = m;
+        return m;
+      }).catch(function () { _phLoading = null; return null; });
+    }
+    _phLoading.then(function (m) { if (m) go(m); });
   }
   // 천지창조 3D 모달을 열면 유물 3D 모달은 닫는다(둘 다 전체 화면이라 겹치지 않게)
   document.addEventListener('click', function (e) {
@@ -6704,9 +6930,15 @@
           if ((im.afterParagraph == null ? 0 : im.afterParagraph) === i) h += artifact3dCardHtml(ar3dKey);
           return;
         }
-        // r02 텔 베에르셰바 — 정적 사진을 3D 위성 지형 카드로 대체(파일럿, 중복 표시 금지)
-        if (it.id === 'r02' && im.id === 'r02-beersheba') {
-          if ((im.afterParagraph == null ? 0 : im.afterParagraph) === i) h += terrain3dCardHtml('beersheba');
+        // 성지 3D 위성 지형 카드 (전 성지 19곳) — 정적 사진 자리를 지형 카드로 대체(중복 표시 금지)
+        var t3dKey = T3D_BY_IMG[im.id] || '';
+        if (t3dKey) {
+          if ((im.afterParagraph == null ? 0 : im.afterParagraph) === i) h += terrain3dCardHtml(t3dKey);
+          return;
+        }
+        // 실사 사진 핀 도슨트 (28장) — 정적 사진 자리를 핀+설명 카드로 대체
+        if (PH_BY_IMG[im.id]) {
+          if ((im.afterParagraph == null ? 0 : im.afterParagraph) === i) h += photoHotspotCardHtml(im.id);
           return;
         }
         if ((im.afterParagraph == null ? 0 : im.afterParagraph) === i) {

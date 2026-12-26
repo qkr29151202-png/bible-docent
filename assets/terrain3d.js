@@ -1,22 +1,28 @@
 /* ============================================================
-   성경 도슨트 — 성지 3D 위성 지형 뷰어 (지형 파이널럿: r02 텔 베에르셰바)
-   · 카드 DOM 의 data-terrain-id 로 지형을 고른다 → assets/terrain/<id>.json (height grid + pins) + <id>.webp (위성 텍스처)
+   성경 도슨트 — 성지 3D 위성 지형 + 현장 사진 크로스 뷰어 (전 성지 19곳)
+   · 카드 DOM 의 data-terrain-id 로 지형을 고른다 → assets/terrain/<id>.json (height grid + pins + photo) + <id>.webp (위성 텍스처)
    · 빌드 타임에 ESRI World Imagery + AWS Terrarium DEM(SRTM)을 Python 으로 구워 넣는다 → 런타임 외부 타일 0
-   · Three.js r170 로컬 번들 · 드래그 회전/관성 · 두 손가락 핀치·휠 줌 · 번호 핀/칩 선택 시 해당 지점으로 카메라 이동
-   · index.html 이 .ar-card[data-terrain-id] 가 렌더될 때만 동적 import → mount(host, { version })
+   · Three.js r170 로컬 번들 · 드래그 회전/관성 · 두 손가락 핀치·휠 줌
+   · [3D 지형] ↔ [현장 사진] 크로스: 번호 핀/칩을 누르면 ① 카메라가 해당 좌표로 이동한 뒤 ② 자동으로 그 지점의 고화질 현장 사진으로 크로스 페이드,
+     [3D 지형] 버튼을 누르면 회전·줌 가능한 3D 지형으로 복귀 (미니 카드·모달 동일)
+   · 모달은 전역 #t3d-modal 하나를 열린 인스턴스가 빌려 쓴다(전체 보기에서 지형 카드 여러 개가 동시에 마운트될 수 있음)
    ============================================================ */
 import * as THREE from './vendor/three.module.min.js';
 
-const TERRAINS = {
-  beersheba: {
-    id: 'beersheba',
-    dataUrl: './terrain/beersheba.json',
-    init: { yaw: 0.34, pitch: 0.56, zoom: 1.6 },
-    pitchMin: 0.10, pitchMax: 1.30, zoomMin: 0.72, zoomMax: 5.2,
-    rotY: 0.0068, rotX: 0.0048, velMax: 6,
-    exposure: 1.0
-  }
+const TERRAIN_IDS = ['euphrates', 'beersheba', 'redsea', 'sinai', 'nebo', 'paran', 'zin', 'jordan', 'jericho', 'elah',
+  'megiddo', 'temple', 'carmel', 'galilee', 'baptism', 'caesarea', 'appian', 'cappadocia', 'patmos'];
+const TERRAINS = {};
+TERRAIN_IDS.forEach(function (id) { TERRAINS[id] = { id: id, dataUrl: './terrain/' + id + '.json' }; });
+
+const CAM_DEF = {
+  init: { yaw: 0.34, pitch: 0.56, zoom: 1.6 },
+  pitchMin: 0.10, pitchMax: 1.30, zoomMin: 0.72, zoomMax: 5.2,
+  rotY: 0.0068, rotX: 0.0048, velMax: 6, exposure: 1.0
 };
+const CROSS_DELAY = 360;      // 핀 탭 → 카메라 이동 후 현장 사진 크로스까지
+const PHOTO_FOCUS_SCALE_MINI = 1.85;
+const PHOTO_FOCUS_SCALE_MODAL = 2.15;
+const PHOTO_SCALE_MIN = 1.0, PHOTO_SCALE_MAX = 4.5;
 
 function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 function nowTs(e) {
@@ -31,28 +37,40 @@ function b64ToU16(b64) {
   return new Uint16Array(u8.buffer, 0, n >> 1);
 }
 
+let instances = [];
+let active = null;
+
 function createApp(host, opts, cfg) {
   opts = opts || {};
+  let selfApi = null;
+  function makeActive() { if (selfApi) active = selfApi; }
   const miniStage = host.querySelector('[data-t3d-stage]');
   const canvas = host.querySelector('[data-t3d-canvas]');
   const expandBtn = host.querySelector('[data-t3d-expand]');
   const loadEl = host.querySelector('[data-t3d-load]');
   const hintEl = host.querySelector('[data-t3d-hint]');
+  const miniHintTxt = hintEl ? hintEl.querySelector('.ar-hint-txt') : null;
+  const miniCreditEl = host.querySelector('.ar-credit');
   const modal = document.getElementById('t3d-modal');
   const modalStage = document.getElementById('t3d-m-stage');
   const closeBtn = document.getElementById('t3d-close');
+  const modalHintEl = modal ? modal.querySelector('.ar3d-m-hint') : null;
 
-  const INIT = cfg.init;
-  const PITCH_MIN = cfg.pitchMin, PITCH_MAX = cfg.pitchMax;
-  const ZOOM_MIN = cfg.zoomMin, ZOOM_MAX = cfg.zoomMax;
-  const ROT_Y = cfg.rotY, ROT_X = cfg.rotX;
-  const VEL_MAX = cfg.velMax;
+  const INIT = cfg.init || CAM_DEF.init;
+  const PITCH_MIN = cfg.pitchMin != null ? cfg.pitchMin : CAM_DEF.pitchMin;
+  const PITCH_MAX = cfg.pitchMax != null ? cfg.pitchMax : CAM_DEF.pitchMax;
+  const ZOOM_MIN = cfg.zoomMin != null ? cfg.zoomMin : CAM_DEF.zoomMin;
+  const ZOOM_MAX = cfg.zoomMax != null ? cfg.zoomMax : CAM_DEF.zoomMax;
+  const ROT_Y = cfg.rotY != null ? cfg.rotY : CAM_DEF.rotY;
+  const ROT_X = cfg.rotX != null ? cfg.rotX : CAM_DEF.rotX;
+  const VEL_MAX = cfg.velMax != null ? cfg.velMax : CAM_DEF.velMax;
   const FOV = 34;
 
   let data = null;        // terrain json
-  let pins = [];          // [{id,label,name,short,long,view,pos:[x,y,z]}]
+  let pins = [];          // [{id,label,name,short,long,view,photo,pos:[x,y,z],u,v}]
   let DEFAULT_DESC = { mini: '', modal: '' };
   let DEFAULT_NAME = '';
+  const DEFAULT_CREDIT = miniCreditEl ? miniCreditEl.textContent : '';
 
   let disposed = false;
   let gl = null;
@@ -73,6 +91,21 @@ function createApp(host, opts, cfg) {
   let selectedId = 0;
   let hsRefs = { mini: null, modal: null };
   const _hv = new THREE.Vector3();
+
+  /* ---------- 3D 지형 ↔ 현장 사진 크로스 상태 ---------- */
+  let viewMode = '3d';                       // '3d' | 'photo'
+  let crossTimer = 0;
+  const photoRefs = { mini: null, modal: null };      // { el, frame, img, pinsBox, pinEls, coords }
+  const photoView = { mini: { s: 1, tx: 0, ty: 0 }, modal: { s: 1, tx: 0, ty: 0 } };
+  let photoCurPin = { mini: 0, modal: 0 };
+  const pptr = new Map();                    // 모달 사진 드래그/핀치 포인터
+  let pDrag = null, pPinch = null;
+
+  function photoUrl(pin) {
+    if (!pin || !pin.photo || !pin.photo.src) return '';
+    const u = new URL('./terrain/' + pin.photo.src, import.meta.url).href;
+    return opts.version ? (u + '?v=' + encodeURIComponent(opts.version)) : u;
+  }
 
   /* ---------- 3D 핀·칩·설명 바 ---------- */
   function buildHs(root) {
@@ -131,7 +164,7 @@ function createApp(host, opts, cfg) {
 
   function applySelection(instant) {
     const h = selectedId ? findPin(selectedId) : null;
-    [host, modal].forEach(function (root) {
+    [host, modalOpen ? modal : null].forEach(function (root) {
       if (!root) return;
       root.querySelectorAll('[data-t3d-hs]').forEach(function (el) {
         const on = !!h && Number(el.getAttribute('data-t3d-hs')) === selectedId;
@@ -140,14 +173,206 @@ function createApp(host, opts, cfg) {
       });
     });
     setHsDesc(hsRefs.mini, h ? h.short : DEFAULT_DESC.mini, null, instant);
-    setHsDesc(hsRefs.modal, h ? h.long : DEFAULT_DESC.modal, h ? h.name : DEFAULT_NAME, instant);
+    if (modalOpen) setHsDesc(hsRefs.modal, h ? h.long : DEFAULT_DESC.modal, h ? h.name : DEFAULT_NAME, instant);
+  }
+
+  /* ---------- 현장 사진 레이어 ---------- */
+  function buildPhotoLayer(stageEl, key, isModal) {
+    if (!stageEl) return null;
+    let el = stageEl.querySelector('[data-t3d-photo="' + key + '"]');
+    if (el) el.parentNode.removeChild(el);
+    el = document.createElement('div');
+    el.className = 't3d-photo';
+    el.setAttribute('data-t3d-photo', key);
+    el.innerHTML = '<div class="t3d-photo-frame" data-t3d-pframe>' +
+      '<img class="t3d-photo-img" data-t3d-pimg alt="" draggable="false">' +
+      '<div class="t3d-photo-pins" data-t3d-ppins></div>' +
+      '</div>' +
+      '<div class="t3d-photo-cap" data-t3d-pcap></div>';
+    stageEl.appendChild(el);
+    const frame = el.querySelector('[data-t3d-pframe]');
+    const img = el.querySelector('[data-t3d-pimg]');
+    const pinsBox = el.querySelector('[data-t3d-ppins]');
+    const cap = el.querySelector('[data-t3d-pcap]');
+    const ref = { el: el, frame: frame, img: img, pinsBox: pinsBox, cap: cap, pinEls: [], key: key, isModal: !!isModal };
+    pins.forEach(function (h) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 't3d-phpin'; b.setAttribute('data-t3d-hs', String(h.id));
+      b.setAttribute('aria-label', h.id + '번 지점 현장 사진 — ' + h.name);
+      b.textContent = String(h.id);
+      b.style.left = ((h.photo && h.photo.x != null) ? h.photo.x : 50) + '%';
+      b.style.top = ((h.photo && h.photo.y != null) ? h.photo.y : 50) + '%';
+      pinsBox.appendChild(b);
+      ref.pinEls.push(b);
+    });
+    img.addEventListener('load', function () {
+      if (disposed) return;
+      layoutPhotoFrame(key);
+      applyPhotoTransform(key, true);
+    });
+    if (isModal) {
+      el.addEventListener('pointerdown', onPhotoDown);
+      el.addEventListener('pointermove', onPhotoMove);
+      el.addEventListener('pointerup', onPhotoUp);
+      el.addEventListener('pointercancel', onPhotoUp);
+      el.addEventListener('wheel', onPhotoWheel, { passive: false });
+      el.addEventListener('dblclick', onPhotoDbl);
+    }
+    return ref;
+  }
+
+  function layoutPhotoFrame(key) {
+    const ref = photoRefs[key];
+    if (!ref) return;
+    const container = key === 'modal' ? modalStage : miniStage;
+    if (!container) return;
+    const cw = container.clientWidth || 0, ch = container.clientHeight || 0;
+    const iw = ref.img.naturalWidth || 0, ih = ref.img.naturalHeight || 0;
+    if (!cw || !ch || !iw || !ih) return;
+    // 모달에서는 아래 패널이 가리지 않도록 위쪽 공간을 조금 더 쓴다
+    const padB = (key === 'modal') ? Math.min(ch * 0.36, 240) : 0;
+    const availH = Math.max(80, ch - padB);
+    const r = Math.min(cw / iw, availH / ih);
+    const w = Math.round(iw * r), h = Math.round(ih * r);
+    ref.frame.style.width = w + 'px';
+    ref.frame.style.height = h + 'px';
+    if (key === 'modal') ref.frame.style.top = Math.round(availH * 0.5) + 'px';
+    else ref.frame.style.top = '50%';
+  }
+
+  function applyPhotoTransform(key, instant) {
+    const ref = photoRefs[key];
+    if (!ref) return;
+    const pv = photoView[key];
+    ref.frame.classList.toggle('no-anim', !!instant);
+    ref.frame.style.transform = 'translate(-50%, -50%) translate(' + pv.tx.toFixed(3) + '%, ' + pv.ty.toFixed(3) + '%) scale(' + pv.s.toFixed(4) + ')';
+    if (instant) {
+      // 다음 프레임부터 애니메이션 복원
+      requestAnimationFrame(function () { if (ref.frame) ref.frame.classList.remove('no-anim'); });
+    }
+  }
+
+  function clampPhotoPan(pv) {
+    const lim = (pv.s - 1) * 50;
+    pv.tx = clamp(pv.tx, -lim, lim);
+    pv.ty = clamp(pv.ty, -lim, lim);
+  }
+
+  function focusPhoto(key, pin, scaleOpt) {
+    if (!pin || !pin.photo) return;
+    const s = clamp(scaleOpt || (key === 'modal' ? PHOTO_FOCUS_SCALE_MODAL : PHOTO_FOCUS_SCALE_MINI), PHOTO_SCALE_MIN, PHOTO_SCALE_MAX);
+    const x = pin.photo.x != null ? pin.photo.x : 50;
+    const y = pin.photo.y != null ? pin.photo.y : 50;
+    const pv = { s: s, tx: -(x - 50) * s, ty: -(y - 50) * s };
+    clampPhotoPan(pv);
+    photoView[key] = pv;
+    applyPhotoTransform(key, false);
+  }
+
+  function resetPhotoFocus(key) {
+    const h = findPin(selectedId) || pins[0];
+    if (h) focusPhoto(key, h);
+  }
+
+  function updatePhotoLayer(key, pin) {
+    const ref = photoRefs[key];
+    if (!ref || !pin || !pin.photo) return;
+    const url = photoUrl(pin);
+    const cur = ref.img.getAttribute('data-src') || '';
+    ref.img.alt = pin.name || '';
+    if (cur !== url) {
+      ref.img.setAttribute('data-src', url);
+      ref.img.src = url;
+      if (ref.img.complete && ref.img.naturalWidth) {
+        layoutPhotoFrame(key);
+        applyPhotoTransform(key, true);
+      }
+    }
+    if (ref.cap) ref.cap.textContent = pin.photo.caption || '';
+    ref.el.classList.add('ar-loaded');
+  }
+
+  function syncPhotoFooters(h) {
+    const txt = (h && h.photo) ? ((h.photo.caption ? h.photo.caption + ' · ' : '') + (h.photo.credit || '')) : '';
+    if (miniCreditEl) miniCreditEl.textContent = (viewMode === 'photo' && txt) ? txt : DEFAULT_CREDIT;
+    const foot = modal ? modal.querySelector('[data-t3d-foot]') : null;
+    const baseFoot = data ? data.credit : '';
+    if (foot) foot.textContent = (viewMode === 'photo' && txt) ? txt : baseFoot;
+  }
+
+  function unseenCard() { return !data || !pins.length; }
+
+  /* ---------- 모드 전환 ---------- */
+  function syncToggleUI() {
+    [host, modalOpen ? modal : null].forEach(function (root) {
+      if (!root) return;
+      root.querySelectorAll('[data-t3d-mode]').forEach(function (b) {
+        const on = b.getAttribute('data-t3d-mode') === viewMode;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    });
+  }
+
+  function updateHint() {
+    if (miniHintTxt) miniHintTxt.textContent = viewMode === 'photo'
+      ? '번호를 누르면 그 지점 확대 · [3D 지형]으로 되돌아가기'
+      : '드래그로 회전 · 번호를 누르면 현장 사진';
+    if (modalHintEl) modalHintEl.textContent = viewMode === 'photo'
+      ? '두 손가락 확대 · 드래그 이동 · [3D 지형]으로 되돌아가기'
+      : '한 손가락으로 회전 · 두 손가락으로 확대 · 번호를 누르면 현장 사진';
+  }
+
+  function setViewMode(mode) {
+    mode = (mode === 'photo') ? 'photo' : '3d';
+    if (disposed) return;
+    if (mode === 'photo' && unseenCard()) { ensureLoaded(); return; }
+    clearTimeout(crossTimer); crossTimer = 0;
+    if (viewMode === mode) return;
+    viewMode = mode;
+    let h = selectedId ? findPin(selectedId) : null;
+    if (mode === 'photo' && !h) { h = pins[0]; selectedId = h ? h.id : 0; applySelection(false); }
+    [host, modalOpen ? modal : null].forEach(function (root) {
+      if (root) root.classList.toggle('t3d-photo-on', mode === 'photo');
+    });
+    syncToggleUI();
+    updateHint();
+    if (mode === 'photo') {
+      if (h) {
+        updatePhotoLayer('mini', h);
+        if (modalOpen && photoRefs.modal) updatePhotoLayer('modal', h);
+        layoutPhotoFrame('mini');
+        if (modalOpen) layoutPhotoFrame('modal');
+        focusPhoto('mini', h);
+        if (modalOpen) focusPhoto('modal', h);
+        syncPhotoFooters(h);
+      }
+    } else {
+      // 3D 로 복귀
+      photoView.mini.s = photoView.modal.s = 1;
+      syncPhotoFooters(null);
+      resize();
+      requestRender();
+      updateHotspots();
+    }
   }
 
   function selectHotspot(id) {
+    makeActive();
     const h = findPin(id);
     if (!h || !loaded) return;
     selectedId = id;
     applySelection(false);
+    if (viewMode === 'photo') {
+      updatePhotoLayer('mini', h);
+      focusPhoto('mini', h);
+      if (modalOpen && photoRefs.modal) {
+        updatePhotoLayer('modal', h);
+        focusPhoto('modal', h);
+      }
+      syncPhotoFooters(h);
+      return;
+    }
     if (!gl) return;
     cam.v.yaw = 0; cam.v.pitch = 0; rcTween = null;
     const t0 = [cam.tx, cam.ty, cam.tz];
@@ -163,10 +388,17 @@ function createApp(host, opts, cfg) {
     };
     ensureLoop();
     requestRender();
+    // 카메라 이동이 시작되면 잠시 뒤 현장 사진으로 크로스
+    clearTimeout(crossTimer);
+    crossTimer = setTimeout(function () {
+      crossTimer = 0;
+      if (disposed || viewMode !== '3d' || selectedId !== id) return;
+      setViewMode('photo');
+    }, CROSS_DELAY);
   }
 
   function updateHotspots() {
-    if (!gl || !loaded) return;
+    if (!gl || !loaded || viewMode !== '3d') return;
     const ref = modalOpen ? hsRefs.modal : hsRefs.mini;
     if (!ref) return;
     for (let i = 0; i < pins.length; i++) {
@@ -184,11 +416,25 @@ function createApp(host, opts, cfg) {
 
   function onHsClick(e) {
     if (!e.target || !e.target.closest) return;
+    if (e.currentTarget === modal && !modalOpen) return;
     const el = e.target.closest('[data-t3d-hs]');
     if (!el) return;
     e.preventDefault(); e.stopPropagation();
     const id = Number(el.getAttribute('data-t3d-hs'));
     if (id) selectHotspot(id);
+  }
+
+  function onModeClick(e) {
+    if (!e.target || !e.target.closest) return;
+    makeActive();
+    if (e.currentTarget === modal && !modalOpen) return;
+    const el = e.target.closest('[data-t3d-mode]');
+    if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    clearTimeout(crossTimer); crossTimer = 0;
+    const m = el.getAttribute('data-t3d-mode');
+    if (m === viewMode) { if (m === 'photo') resetPhotoFocus(modalOpen ? 'modal' : 'mini'); return; }
+    setViewMode(m);
   }
 
   /* ---------- 데이터·지형 ---------- */
@@ -291,10 +537,11 @@ function createApp(host, opts, cfg) {
     loaded = true; loading = false;
     if (loadEl) loadEl.hidden = true;
     host.classList.add('ar-loaded');
-    if (modal) modal.classList.add('ar-loaded');
     hsRefs.mini = buildHs(host);
-    hsRefs.modal = buildHs(modal);
+    photoRefs.mini = buildPhotoLayer(miniStage, 'mini', false);
     applySelection(true);
+    updateHint();
+    syncToggleUI();
     resize();
     requestRender();
   }
@@ -306,17 +553,6 @@ function createApp(host, opts, cfg) {
     pins = (json.pins || []).map(function (p) { return Object.assign({}, p); });
     DEFAULT_DESC = json.defaultDesc || { mini: '', modal: '' };
     DEFAULT_NAME = json.title || '';
-    if (modal) {
-      modal.setAttribute('aria-label', json.aria + ' — 크게 보기');
-      const tEl = modal.querySelector('[data-t3d-title]');
-      const dEl = modal.querySelector('[data-t3d-dim]');
-      const fEl = modal.querySelector('[data-t3d-foot]');
-      const cEl = modal.querySelector('[data-t3d-chips]');
-      if (tEl) tEl.textContent = json.title;
-      if (dEl) dEl.textContent = json.dim;
-      if (fEl) fEl.textContent = json.credit;
-      if (cEl && json.chipsLabel) cEl.setAttribute('aria-label', json.chipsLabel);
-    }
     try {
       const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setClearColor(0x000000, 0);
@@ -380,7 +616,10 @@ function createApp(host, opts, cfg) {
     return Math.max(dW, dH) + 0.35;
   }
   function resize() {
-    if (!gl || disposed) return;
+    if (disposed) return;
+    if (photoRefs.mini) layoutPhotoFrame('mini');
+    if (modalOpen && photoRefs.modal) layoutPhotoFrame('modal');
+    if (!gl) return;
     const c = container();
     if (!c) return;
     const w = Math.round(c.clientWidth || 0), h = Math.round(c.clientHeight || 0);
@@ -407,6 +646,7 @@ function createApp(host, opts, cfg) {
   }
   function renderNow() {
     if (!gl || disposed || contextLost) return;
+    if (viewMode !== '3d') return;
     const w = Math.round(container().clientWidth || 0), h = Math.round(container().clientHeight || 0);
     if (w && h && (w !== width || h !== height)) resize();
     applyCamera();
@@ -461,17 +701,62 @@ function createApp(host, opts, cfg) {
       dirty = true;
       if (rcTween.t >= 1) rcTween = null;
     }
-    if (dirty) { dirty = false; renderNow(); }
-    if (!dragging && (cam.v.yaw || cam.v.pitch || rcTween || hsTween)) ensureLoop();
+    if (dirty && viewMode === '3d') { dirty = false; renderNow(); }
+    if (viewMode === '3d' && !dragging && (cam.v.yaw || cam.v.pitch || rcTween || hsTween)) ensureLoop();
   }
 
   /* ---------- 모달 ---------- */
+  function bindModalContent() {
+    if (!modal || !modalStage) return;
+    modal.setAttribute('aria-label', (data.aria || '') + ' — 크게 보기');
+    const tEl = modal.querySelector('[data-t3d-title]');
+    const dEl = modal.querySelector('[data-t3d-dim]');
+    const fEl = modal.querySelector('[data-t3d-foot]');
+    const cEl = modal.querySelector('[data-t3d-chips]');
+    if (tEl) tEl.textContent = data.title || '';
+    if (dEl) dEl.textContent = data.dim || '';
+    if (fEl) fEl.textContent = data.credit || '';
+    if (cEl && data.chipsLabel) cEl.setAttribute('aria-label', data.chipsLabel);
+    hsRefs.modal = buildHs(modal);
+    photoRefs.modal = buildPhotoLayer(modalStage, 'modal', true);
+    modal.classList.toggle('ar-loaded', loaded);
+  }
+
+  function unbindModalContent() {
+    if (!modal) return;
+    hsRefs.modal = null;
+    if (photoRefs.modal) {
+      try {
+        const el = photoRefs.modal.el;
+        el.removeEventListener('pointerdown', onPhotoDown);
+        el.removeEventListener('pointermove', onPhotoMove);
+        el.removeEventListener('pointerup', onPhotoUp);
+        el.removeEventListener('pointercancel', onPhotoUp);
+        el.removeEventListener('wheel', onPhotoWheel);
+        el.removeEventListener('dblclick', onPhotoDbl);
+        if (el.parentNode) el.parentNode.removeChild(el);
+      } catch (err) {}
+      photoRefs.modal = null;
+    }
+    const cEl = modal.querySelector('[data-t3d-chips]');
+    if (cEl) cEl.innerHTML = '';
+    const lay = modal.querySelector('[data-t3d-hslayer]');
+    if (lay) lay.innerHTML = '';
+    modal.classList.remove('ar-loaded', 't3d-photo-on');
+  }
+
   function setPanelLock(lock) {
     if (lock) document.addEventListener('keydown', onModalKey, true);
     else document.removeEventListener('keydown', onModalKey, true);
   }
   function onModalKey(e) {
     if (!modalOpen) return;
+    if (viewMode === 'photo') {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeModal(); return; }
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); e.stopPropagation(); zoomPhotoBy('modal', 1.15); return; }
+      if (e.key === '-') { e.preventDefault(); e.stopPropagation(); zoomPhotoBy('modal', 1 / 1.15); return; }
+      e.stopPropagation(); return;
+    }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeModal(); return; }
     if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); cam.yaw -= 0.22; cam.v.yaw = 0; requestRender(); return; }
     if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); cam.yaw += 0.22; cam.v.yaw = 0; requestRender(); return; }
@@ -482,42 +767,65 @@ function createApp(host, opts, cfg) {
     e.stopPropagation();
   }
   function openModal() {
+    makeActive();
     if (!modal || !modalStage || disposed) return;
     if (modalOpen) return;
+    if (!loaded) { ensureLoaded(); return; }
     const otherAr = document.getElementById('ar3d-modal');
     if (otherAr && !otherAr.hidden) { const b = document.getElementById('ar3d-close'); if (b) b.click(); }
     const otherCr = document.getElementById('cr3d-modal');
     if (otherCr && !otherCr.hidden) { const b2 = document.getElementById('cr3d-close'); if (b2) b2.click(); }
+    const otherPh = document.getElementById('ph-modal');
+    if (otherPh && !otherPh.hidden) { const b3 = document.getElementById('ph-close'); if (b3) b3.click(); }
     modalOpen = true;
     cam.v.yaw = 0; cam.v.pitch = 0;
+    bindModalContent();
+    if (canvas && canvas.parentNode !== modalStage) modalStage.insertBefore(canvas, modalStage.firstChild);
     modal.hidden = false;
     modal.classList.remove('open');
     void modal.offsetWidth;
     modal.classList.add('open');
-    modalStage.insertBefore(canvas, modalStage.firstChild);
+    modal.classList.toggle('t3d-photo-on', viewMode === 'photo');
     bindGestures();
+    syncToggleUI();
+    updateHint();
+    applySelection(true);
     setPanelLock(true);
     resize();
     try {
       const pn = modal.querySelector('.ar3d-m-panel');
       if (pn) modal.style.setProperty('--ar3d-panel-h', Math.round(pn.offsetHeight) + 'px');
     } catch (err) {}
-    requestRender();
+    if (viewMode === 'photo') {
+      const h = findPin(selectedId) || pins[0];
+      if (h) {
+        updatePhotoLayer('modal', h);
+        layoutPhotoFrame('modal');
+        focusPhoto('modal', h);
+        syncPhotoFooters(h);
+      }
+    } else {
+      requestRender();
+    }
   }
   function closeModal(silent) {
-    if (!modal || modal.hidden) return;
+    if (!modalOpen || !modal || modal.hidden) return;
     modalOpen = false;
     modal.hidden = true;
     modal.classList.remove('open');
     unbindGestures();
     ptrs.clear(); dragging = false;
-    if (miniStage) miniStage.insertBefore(canvas, miniStage.firstChild);
+    pptr.clear(); pDrag = null; pPinch = null;
+    if (miniStage && canvas && canvas.parentNode !== miniStage) miniStage.insertBefore(canvas, miniStage.firstChild);
+    unbindModalContent();
     setPanelLock(false);
+    if (loadEl) loadEl.hidden = loaded;
+    syncPhotoFooters(viewMode === 'photo' ? (findPin(selectedId) || pins[0]) : null);
     resize();
     if (!silent) requestRender(); else ensureLoop();
   }
 
-  /* ---------- 포인터 제스처 ---------- */
+  /* ---------- 포인터 제스처 (3D) ---------- */
   let gesturesBound = false;
   function bindGestures() {
     if (!modalStage || gesturesBound) return;
@@ -538,16 +846,19 @@ function createApp(host, opts, cfg) {
     modalStage.removeEventListener('wheel', onWheel);
   }
   function onModalDown(e) {
+    if (!modalOpen) return;
     if (e.target && e.target.closest && e.target.closest('#t3d-close')) return;
     if (e.target && e.target.closest && e.target.closest('[data-t3d-hs]')) return;
+    if (e.target && e.target.closest && e.target.closest('[data-t3d-mode]')) return;
+    if (e.target && e.target.closest && e.target.closest('[data-t3d-photo]')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (!loaded) return;
+    if (!loaded || viewMode !== '3d') return;
     t3Down(e, 'modal');
   }
   function onModalMove(e) { t3Move(e, 'modal'); }
   function onModalUp(e) { t3Up(e, 'modal'); }
   function onWheel(e) {
-    if (!modalOpen) return;
+    if (!modalOpen || viewMode !== '3d') return;
     e.preventDefault();
     cam.zoom = clamp(cam.zoom * Math.exp(-e.deltaY * 0.0012), ZOOM_MIN, ZOOM_MAX);
     cam.v.yaw = 0; cam.v.pitch = 0;
@@ -556,15 +867,19 @@ function createApp(host, opts, cfg) {
   function onMiniDown(e) {
     if (e.target && e.target.closest && e.target.closest('[data-t3d-expand]')) return;
     if (e.target && e.target.closest && e.target.closest('[data-t3d-hs]')) return;
+    if (e.target && e.target.closest && e.target.closest('[data-t3d-mode]')) return;
+    if (e.target && e.target.closest && e.target.closest('[data-t3d-photo]')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (e.pointerType !== 'mouse' && ptrs.size >= 1) return;
-    if (!loaded) return;
+    if (!loaded || viewMode !== '3d') return;
     t3Down(e, 'mini');
   }
   function onMiniMove(e) { t3Move(e, 'mini'); }
   function onMiniUp(e) { t3Up(e, 'mini'); }
 
   function t3Down(e, zone) {
+    if (viewMode !== '3d') return;
+    clearTimeout(crossTimer); crossTimer = 0;
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const el = zone === 'modal' ? modalStage : miniStage;
     try { el.setPointerCapture(e.pointerId); } catch (err) {}
@@ -580,6 +895,7 @@ function createApp(host, opts, cfg) {
     }
   }
   function t3Move(e, zone) {
+    if (viewMode !== '3d') return;
     if (!ptrs.has(e.pointerId)) return;
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (ptrs.size === 2 && zone === 'modal') {
@@ -617,8 +933,95 @@ function createApp(host, opts, cfg) {
       if (cam.v.yaw || cam.v.pitch) ensureLoop();
     }
   }
+
+  /* ---------- 포인터 제스처 (모달 현장 사진 핀치·드래그) ---------- */
+  function photoFrameMetrics(key) {
+    const ref = photoRefs[key];
+    if (!ref) return null;
+    const w = ref.frame.clientWidth || 1, h = ref.frame.clientHeight || 1;
+    return { w: w, h: h };
+  }
+  function zoomPhotoBy(key, factor, cx, cy) {
+    const pv = photoView[key];
+    const s0 = pv.s;
+    const s1 = clamp(s0 * factor, PHOTO_SCALE_MIN, PHOTO_SCALE_MAX);
+    if (s1 === s0) return;
+    // 확대 기준점(cx, cy: -0.5~0.5, 프레임 중심 기준 비율)을 유지
+    pv.tx = pv.tx + (cx || 0) * (s0 - s1);
+    pv.ty = pv.ty + (cy || 0) * (s0 - s1);
+    pv.s = s1;
+    clampPhotoPan(pv);
+    applyPhotoTransform(key, false);
+  }
+  function onPhotoDown(e) {
+    if (!modalOpen) return;
+    if (e.target && e.target.closest && e.target.closest('[data-t3d-hs]')) return;
+    e.preventDefault(); e.stopPropagation();
+    const el = photoRefs.modal ? photoRefs.modal.el : null;
+    if (!el) return;
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    pptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pptr.size === 1) {
+      pDrag = { x: e.clientX, y: e.clientY };
+      if (photoRefs.modal) photoRefs.modal.frame.classList.add('no-anim');
+    } else if (pptr.size === 2) {
+      pDrag = null;
+      const a = Array.from(pptr.values());
+      pPinch = { d0: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, s0: photoView.modal.s };
+    }
+  }
+  function onPhotoMove(e) {
+    if (!modalOpen || !pptr.has(e.pointerId)) return;
+    e.preventDefault(); e.stopPropagation();
+    pptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const pv = photoView.modal;
+    if (pptr.size === 2 && pPinch) {
+      const a = Array.from(pptr.values());
+      const d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1;
+      const s1 = clamp(pPinch.s0 * (d / pPinch.d0), PHOTO_SCALE_MIN, PHOTO_SCALE_MAX);
+      pv.s = s1;
+      clampPhotoPan(pv);
+      applyPhotoTransform('modal', true);
+      return;
+    }
+    if (pDrag) {
+      const m = photoFrameMetrics('modal');
+      if (!m) return;
+      const dx = e.clientX - pDrag.x, dy = e.clientY - pDrag.y;
+      pDrag.x = e.clientX; pDrag.y = e.clientY;
+      pv.tx += dx / m.w * 100;
+      pv.ty += dy / m.h * 100;
+      clampPhotoPan(pv);
+      applyPhotoTransform('modal', true);
+    }
+  }
+  function onPhotoUp(e) {
+    if (pptr.has(e.pointerId)) pptr.delete(e.pointerId);
+    if (pptr.size === 1) {
+      const rest = Array.from(pptr.values())[0];
+      pDrag = { x: rest.x, y: rest.y };
+      pPinch = null;
+    } else if (pptr.size === 0) {
+      pDrag = null; pPinch = null;
+      if (photoRefs.modal) photoRefs.modal.frame.classList.remove('no-anim');
+    }
+  }
+  function onPhotoWheel(e) {
+    if (!modalOpen || viewMode !== 'photo') return;
+    e.preventDefault(); e.stopPropagation();
+    zoomPhotoBy('modal', Math.exp(-e.deltaY * 0.0012));
+  }
+  function onPhotoDbl(e) {
+    if (!modalOpen || viewMode !== 'photo') return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.target && e.target.closest && e.target.closest('[data-t3d-hs]')) return;
+    resetPhotoFocus('modal');
+  }
+
   function resetView() {
+    if (viewMode === 'photo') { resetPhotoFocus(modalOpen ? 'modal' : 'mini'); return; }
     cam.v.yaw = 0; cam.v.pitch = 0; hsTween = null;
+    clearTimeout(crossTimer); crossTimer = 0;
     selectedId = 0;
     applySelection(false);
     rcTween = {
@@ -632,11 +1035,13 @@ function createApp(host, opts, cfg) {
 
   /* ---------- 바인딩·관찰 ---------- */
   function onExpandClick(e) { e.preventDefault(); e.stopPropagation(); openModal(); }
-  function onCloseClick(e) { e.preventDefault(); e.stopPropagation(); closeModal(); }
-  function onMiniDbl(e) { if (e.target && e.target.closest && e.target.closest('[data-t3d-hs]')) return; e.preventDefault(); resetView(); }
+  function onCloseClick(e) { if (!modalOpen) return; e.preventDefault(); e.stopPropagation(); closeModal(); }
+  function onMiniDbl(e) {
+    if (e.target && e.target.closest && (e.target.closest('[data-t3d-hs]') || e.target.closest('[data-t3d-mode]') || e.target.closest('[data-t3d-photo]'))) return;
+    e.preventDefault(); resetView();
+  }
   function onModalDbl(e) {
-    if (e.target && e.target.closest && e.target.closest('#t3d-close')) return;
-    if (e.target && e.target.closest && e.target.closest('[data-t3d-hs]')) return;
+    if (e.target && e.target.closest && (e.target.closest('#t3d-close') || e.target.closest('[data-t3d-hs]') || e.target.closest('[data-t3d-mode]') || e.target.closest('[data-t3d-photo]'))) return;
     e.preventDefault(); resetView();
   }
   let ro = null, io = null;
@@ -646,7 +1051,11 @@ function createApp(host, opts, cfg) {
   if (expandBtn) expandBtn.addEventListener('click', onExpandClick);
   if (closeBtn) closeBtn.addEventListener('click', onCloseClick);
   host.addEventListener('click', onHsClick);
-  if (modal) modal.addEventListener('click', onHsClick);
+  host.addEventListener('click', onModeClick);
+  if (modal) {
+    modal.addEventListener('click', onHsClick);
+    modal.addEventListener('click', onModeClick);
+  }
   if (miniStage) {
     miniStage.addEventListener('pointerdown', onMiniDown);
     miniStage.addEventListener('pointermove', onMiniMove);
@@ -678,14 +1087,19 @@ function createApp(host, opts, cfg) {
   function dispose() {
     if (disposed) return;
     disposed = true;
+    clearTimeout(crossTimer); crossTimer = 0;
     if (raf) { try { cancelAnimationFrame(raf); } catch (e) {} raf = 0; }
     try { setPanelLock(false); } catch (e) {}
-    if (modal && !modal.hidden) { modal.hidden = true; modal.classList.remove('open'); }
+    if (modal && modalOpen) { modal.hidden = true; modal.classList.remove('open'); unbindModalContent(); }
     modalOpen = false;
     if (expandBtn) expandBtn.removeEventListener('click', onExpandClick);
     if (closeBtn) closeBtn.removeEventListener('click', onCloseClick);
     host.removeEventListener('click', onHsClick);
-    if (modal) { modal.removeEventListener('click', onHsClick); modal.classList.remove('ar-loaded'); }
+    host.removeEventListener('click', onModeClick);
+    if (modal) {
+      modal.removeEventListener('click', onHsClick);
+      modal.removeEventListener('click', onModeClick);
+    }
     if (miniStage) {
       miniStage.removeEventListener('pointerdown', onMiniDown);
       miniStage.removeEventListener('pointermove', onMiniMove);
@@ -699,6 +1113,10 @@ function createApp(host, opts, cfg) {
     unbindGestures();
     if (ro) { try { ro.disconnect(); } catch (e) {} }
     if (io) { try { io.disconnect(); } catch (e) {} }
+    if (photoRefs.mini && photoRefs.mini.el && photoRefs.mini.el.parentNode) {
+      try { photoRefs.mini.el.parentNode.removeChild(photoRefs.mini.el); } catch (e) {}
+    }
+    photoRefs.mini = null; photoRefs.modal = null;
     if (gl) {
       try {
         gl.scene.traverse(function (o) {
@@ -718,17 +1136,21 @@ function createApp(host, opts, cfg) {
     }
   }
 
-  return {
+  selfApi = {
     host: host,
     dispose: dispose,
     openModal: openModal,
     closeModal: function () { closeModal(false); },
     resetView: resetView,
+    setViewMode: setViewMode,
+    isModalOpen: function () { return modalOpen; },
     getState: function () {
+      const pv = photoView.mini;
       return {
         terrain: cfg.id,
         mounted: !disposed, loaded: loaded, loading: loading, error: loadError,
         mode: modalOpen ? 'modal' : 'mini', modalOpen: modalOpen, dragging: dragging,
+        viewMode: viewMode,
         yaw: Math.round(cam.yaw * 1000) / 1000, pitch: Math.round(cam.pitch * 1000) / 1000,
         zoom: Math.round(cam.zoom * 1000) / 1000,
         target: [Math.round(cam.tx * 1000) / 1000, Math.round(cam.ty * 1000) / 1000, Math.round(cam.tz * 1000) / 1000],
@@ -736,9 +1158,16 @@ function createApp(host, opts, cfg) {
         contextLost: contextLost, visible: visible,
         tris: gl ? gl.tris : 0, verts: gl ? gl.verts : 0,
         selected: selectedId,
+        photoSrc: (photoRefs.mini && photoRefs.mini.img) ? (photoRefs.mini.img.getAttribute('data-src') || '') : '',
+        photoLoaded: !!(photoRefs.mini && photoRefs.mini.img && photoRefs.mini.img.complete && photoRefs.mini.img.naturalWidth > 0),
+        photoScale: Math.round(pv.s * 1000) / 1000,
+        photoT: [Math.round(pv.tx * 100) / 100, Math.round(pv.ty * 100) / 100],
+        photoPins: pins.map(function (h) {
+          return { id: h.id, x: h.photo && h.photo.x != null ? h.photo.x : 50, y: h.photo && h.photo.y != null ? h.photo.y : 50, on: selectedId === h.id };
+        }),
         descMini: hsRefs.mini && hsRefs.mini.descTxt ? hsRefs.mini.descTxt.textContent : '',
-        descModal: hsRefs.modal && hsRefs.modal.descTxt ? hsRefs.modal.descTxt.textContent : '',
-        hotspotName: hsRefs.modal && hsRefs.modal.descName ? hsRefs.modal.descName.textContent : '',
+        descModal: (modalOpen && hsRefs.modal && hsRefs.modal.descTxt) ? hsRefs.modal.descTxt.textContent : '',
+        hotspotName: (modalOpen && hsRefs.modal && hsRefs.modal.descName) ? hsRefs.modal.descName.textContent : '',
         hotspots: pins.map(function (h) {
           return { id: h.id, x: Math.round((h._sx || 0) * 10) / 10, y: Math.round((h._sy || 0) * 10) / 10, on: selectedId === h.id };
         })
@@ -746,30 +1175,34 @@ function createApp(host, opts, cfg) {
     },
     selectHotspot: selectHotspot,
     settle: function () {
-      if (!gl) return;
-      cam.v.yaw = 0; cam.v.pitch = 0; rcTween = null;
-      if (hsTween) {
-        cam.yaw = hsTween.y1; cam.pitch = hsTween.p1; cam.zoom = hsTween.z1;
-        cam.tx = hsTween.t1[0]; cam.ty = hsTween.t1[1]; cam.tz = hsTween.t1[2];
-        hsTween = null;
+      if (viewMode === '3d' && gl) {
+        cam.v.yaw = 0; cam.v.pitch = 0; rcTween = null;
+        if (hsTween) {
+          cam.yaw = hsTween.y1; cam.pitch = hsTween.p1; cam.zoom = hsTween.z1;
+          cam.tx = hsTween.t1[0]; cam.ty = hsTween.t1[1]; cam.tz = hsTween.t1[2];
+          hsTween = null;
+        }
+        renderNow();
       }
-      renderNow();
     }
   };
+  return selfApi;
 }
 
-let active = null;
-
 export function mount(host, opts) {
-  if (active) unmountCard();
-  const id = (host && host.getAttribute && host.getAttribute('data-terrain-id')) || 'beersheba';
+  if (!host) return null;
+  const id = (host.getAttribute && host.getAttribute('data-terrain-id')) || 'beersheba';
   const cfg = TERRAINS[id] || TERRAINS.beersheba;
-  active = createApp(host, opts, cfg);
+  const merged = Object.assign({ id: cfg.id }, CAM_DEF, cfg);
+  const inst = createApp(host, opts, merged);
+  instances.push(inst);
+  active = inst;
+  return inst;
 }
 
 export function unmountCard() {
-  if (!active) return;
-  try { active.dispose(); } catch (e) {}
+  instances.forEach(function (i) { try { i.dispose(); } catch (e) {} });
+  instances = [];
   active = null;
 }
 
@@ -777,6 +1210,10 @@ export function closeModal() { if (active) active.closeModal(); }
 export function openModal() { if (active) active.openModal(); }
 export function resetView() { if (active) active.resetView(); }
 export function selectHotspot(id) { if (active) active.selectHotspot(id); }
+export function setViewMode(mode) {
+  if (!active) return;
+  active.setViewMode(mode);
+}
 export function getState() { return active ? active.getState() : { mounted: false }; }
 export function settle() { if (active) active.settle(); }
 export { TERRAINS };
@@ -784,7 +1221,7 @@ export { TERRAINS };
 if (typeof window !== 'undefined') {
   window.BDTerrain3D = {
     mount: mount, unmountCard: unmountCard, closeModal: closeModal, openModal: openModal,
-    resetView: resetView, selectHotspot: selectHotspot, getState: getState, settle: settle,
-    TERRAINS: TERRAINS
+    resetView: resetView, selectHotspot: selectHotspot, setViewMode: setViewMode,
+    getState: getState, settle: settle, TERRAINS: TERRAINS
   };
 }
