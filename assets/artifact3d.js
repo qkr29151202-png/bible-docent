@@ -1,40 +1,172 @@
 /* ============================================================
-   성경 도슨트 — 고레스 원통 인터랙티브 3D (r10 '고레스 칙령' 섹션 전용)
+   성경 도슨트 — 인터랙티브 3D 유물 뷰어 (멀티 아티팩트 공용)
+   · 카드 DOM 의 data-artifact-id 로 모델을 고른다.
+       cyrus   → r10 '고레스 칙령' (assets/models/cyrus_cylinder.glb, British Museum BM 90920, CC BY 4.0 artfletch)
+       lachish → r09 '히스기야의 개혁' (assets/models/lachish_relief.glb, British Museum 라기스 공성 부조, CC0)
    · Three.js r170 + GLTFLoader + DRACOLoader 전부 로컬 번들(외부 CDN 0)
-   · 모델: assets/models/cyrus_cylinder.glb (British Museum BM 90920 스캔, CC BY 4.0 artfletch)
-   · index.html 이 r10 s_edict 카드가 렌더될 때만 동적 import → mount(host)
+   · index.html 이 .ar-card[data-ar3d] 가 렌더될 때만 동적 import → mount(host)
    ============================================================ */
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { DRACOLoader } from './vendor/DRACOLoader.js';
 
-const FOV = 32;
-const INIT = { yaw: 0.22, pitch: 0.16, zoom: 1 };
-const PITCH_MIN = -0.55, PITCH_MAX = 1.05;
-const ZOOM_MIN = 0.75, ZOOM_MAX = 2.8;
-const ROT_Y = 0.0085, ROT_X = 0.006;
-const VEL_MAX = 7;
-const CREDIT = 'British Museum BM 90920 · 3D Scan: artfletch (CC BY 4.0)';
+/* ---------- 아티팩트별 설정 ----------
+   hotspots[].pos : 모델 로컬 좌표(중심=원점, 표면 위) — Raycast 로 확정
+   hotspots[].n   : 바깥 법선(카메라 방향 내적 < 0.02 → 뒤쪽 반투명)
+   hotspots[].view: (선택) 칩/핀 선택 시 목표 카메라 {yaw,pitch,zoom,target?} — 없으면 기존 규칙(atan2(pos.x,pos.z) 회전) */
+const ARTIFACTS = {
+  cyrus: {
+    id: 'cyrus',
+    title: '고레스 원통',
+    dim: '대영박물관 BM 90920',
+    aria: '고레스 원통 인터랙티브 3D',
+    credit: 'British Museum BM 90920 · 3D Scan: artfletch (CC BY 4.0)',
+    model: './models/cyrus_cylinder.glb',
+    defaultName: '고레스 원통',
+    fov: 32,
+    init: { yaw: 0.22, pitch: 0.16, zoom: 1 },
+    pitchMin: -0.55, pitchMax: 1.05, zoomMin: 0.75, zoomMax: 2.8,
+    rotY: 0.0085, rotX: 0.006, velMax: 7,
+    fit: { w: 1.02, h: 1.04, zPad: 0.55 },
+    fitSize: [4.2, 2.0, 1.9],
+    exposure: 1.08, roughness: 0.86,
+    hotspots: [
+      { id: 1, label: '칙령 <span class="ar-chip-sub">(30~35행)</span>', name: '칙령 (30~35행)',
+        pos: [0.534, -0.227, 0.925], n: [0, -0.34, 0.94],
+        short: '포로 귀환·신전 재건 포고령 · 에스라 1장 배경',
+        long: '포로들을 고향으로 돌려보내고 무너진 신전을 재건하라는 관용 포고령 (유다 귀환·에스라 1장의 역사적 배경)' },
+      { id: 2, label: '바벨론 입성', name: '바벨론 입성',
+        pos: [0.270, 0.771, 0.468], n: [0, 0.855, 0.518],
+        short: 'BC 539년 무혈 입성 · 이사야 44:28·45:1 배경',
+        long: 'BC 539년 피 흘림 없이 바벨론에 입성한 사건 (이사야 44:28·45:1 역사 배경)' },
+      { id: 3, label: 'BM 90920', name: 'BM 90920',
+        pos: [2.076, 0.340, -0.360], n: [1, 0, 0],
+        short: '1879년 바빌론 출토 진품 · 대영박물관 BM 90920',
+        long: '1879년 바빌론에서 출토된 BC 539년 진품 점토 원통 · 대영박물관 소장번호' }
+    ],
+    defaultDesc: {
+      mini: '번호 핀을 누르면 해당 기록으로 이동합니다',
+      modal: '번호를 누르거나 원통을 돌려 쐐기문자 구역을 살펴보세요'
+    }
+  },
 
-/* 3D 핫스팟 — 2024 8K 스캔을 Ry-90° 회전·길이 4.2 정규화한 로컬 좌표계 기준(모델 중심=원점, +X 끝면=90920).
-   pos: 표면 위 로컬 좌표(Raycast 확정) · n: 바깥 법선(카메라 방향 내적 < 0.02 → 뒤쪽 반투명) */
-const HOTSPOTS = [
-  { id: 1, label: '칙령 <span class="ar-chip-sub">(30~35행)</span>', name: '칙령 (30~35행)',
-    pos: [0.534, -0.227, 0.925], n: [0, -0.34, 0.94],
-    short: '포로 귀환·신전 재건 포고령 · 에스라 1장 배경',
-    long: '포로들을 고향으로 돌려보내고 무너진 신전을 재건하라는 관용 포고령 (유다 귀환·에스라 1장의 역사적 배경)' },
-  { id: 2, label: '바벨론 입성', name: '바벨론 입성',
-    pos: [0.270, 0.771, 0.468], n: [0, 0.855, 0.518],
-    short: 'BC 539년 무혈 입성 · 이사야 44:28·45:1 배경',
-    long: 'BC 539년 피 흘림 없이 바벨론에 입성한 사건 (이사야 44:28·45:1 역사 배경)' },
-  { id: 3, label: 'BM 90920', name: 'BM 90920',
-    pos: [2.076, 0.340, -0.360], n: [1, 0, 0],
-    short: '1879년 바빌론 출토 진품 · 대영박물관 BM 90920',
-    long: '1879년 바빌론에서 출토된 BC 539년 진품 점토 원통 · 대영박물관 소장번호' }
-];
-const DEFAULT_DESC = {
-  mini: '번호 핀을 누르면 해당 기록으로 이동합니다',
-  modal: '번호를 누르거나 원통을 돌려 쐐기문자 구역을 살펴보세요'
+  lachish: {
+    id: 'lachish',
+    title: '라기스 공성 부조',
+    dim: '대영박물관 · BC 700~692',
+    aria: '라기스 공성 부조 인터랙티브 3D',
+    credit: 'British Museum · CC0 Public Domain',
+    model: './models/lachish_relief.glb',
+    defaultName: '라기스 공성 부조',
+    fov: 32,
+    /* 렌더러: 메인 벽(정면 +Z)을 보며 왼쪽 모서리의 측면 벽이 살짝 보이도록 yaw 0.32 */
+    init: { yaw: 0.32, pitch: 0.05, zoom: 1 },
+    pitchMin: -0.7, pitchMax: 0.9, zoomMin: 0.8, zoomMax: 4.2,
+    rotY: 0.0075, rotX: 0.005, velMax: 7,
+    fit: { w: 1.10, h: 1.04, zPad: 0.55 },
+    fitSize: [4.2, 1.0637, 1.9065],
+    exposure: 1.18, roughness: 0.9,
+    hotspots: [
+      { id: 1, label: '공성 경사로·사다리', name: '공성 경사로와 사다리',
+        pos: [0.0975, -0.1459, 0.9370], n: [0, 0, 1],
+        view: { yaw: -0.05, pitch: 0.03, zoom: 2.0 },
+        short: '성벽을 향한 경사로·사다리와 가운데 성문 누대 · BC 701년',
+        long: '아시리아 군이 라기스 성벽을 향해 쌓은 경사로에 통나무 사다리를 걸고 올라가는 장면입니다. 가운데에는 성문 누대가 있고, 그 앞뒤로 병사들과 사다리가 이어집니다 (BC 700~692년).' },
+      { id: 2, label: '포로 행렬·노략물', name: '포로 행렬과 노략물',
+        pos: [-1.1532, -0.0921, 0.9130], n: [0, 0, 1],
+        view: { yaw: 0.02, pitch: 0.03, zoom: 2.0 },
+        short: '소와 수레를 끄는 유다 포로 가족들 · 산헤립의 라기스 점령',
+        long: '라기스에서 끌려나가는 유다 백성들의 행렬입니다. 소가 끄는 수레와 보따리를 멘 여인·아이들, 처형당한 이들, 노략물이 함께 새겨져 있습니다 (BC 700~692년).' },
+      { id: 3, label: '센나케립 왕좌', name: '센나케립의 왕좌',
+        pos: [-2.0498, 0.0701, -0.1130], n: [1, 0, 0],
+        view: { yaw: 1.52, pitch: 0.03, zoom: 2.0 },
+        short: '왕좌에 앉아 노략물을 받는 센나케립 · BC 701년',
+        long: '센나케립이 왕좌에 앉아 신하들과 포로들을 앞에 두고 노략물을 받는 장면입니다. 등 뒤로는 천막과 시종이 보입니다 (BC 700~692년).' }
+    ],
+    defaultDesc: {
+      mini: '번호 핀을 누르면 해당 장면으로 이동합니다',
+      modal: '번호를 누르면 해당 장면으로 확대됩니다 · 드래그로 돌려 보세요'
+    }
+  },
+
+  teldan: {
+    id: 'teldan',
+    title: '텔 단 비석',
+    dim: '이스라엘 박물관 · BC 9세기',
+    aria: '텔 단 비석 인터랙티브 3D',
+    credit: 'Israel Museum · 3D Scan: Moshe Caine (CC BY 4.0)',
+    model: './models/teldan.glb',
+    defaultName: '텔 단 비석',
+    fov: 32,
+    init: { yaw: 0.24, pitch: 0.10, zoom: 1 },
+    pitchMin: -0.7, pitchMax: 0.9, zoomMin: 0.8, zoomMax: 4.0,
+    rotY: 0.0075, rotX: 0.005, velMax: 7,
+    fit: { w: 1.02, h: 1.04, zPad: 0.55 },
+    fitSize: [4.2, 4.0547, 0.9089],
+    exposure: 1.1, roughness: 0.9,
+    /* 납작한 석판: pos 유도식(atan2) 대신 판독 가능 시점(yaw/pitch)으로만 회전(타깃=원점 유지) */
+    hotspots: [
+      { id: 1, label: '다윗의 집 <span class="ar-chip-sub">(9행)</span>', name: '다윗의 집 (9행)',
+        pos: [1.6054, -0.7111, 0.2749], n: [-0.0223, -0.0527, 0.9984],
+        view: { yaw: 0.4705, pitch: -0.2465, zoom: 1, target: [0, 0, 0] },
+        short: '아람어 ‘BYTDWD(다윗의 집)’ — 성경 밖 최초의 다윗 왕조 언급',
+        long: '9행의 𐤁𐤉𐤕𐤃𐤅𐤃(BYTDWD, ‘다윗의 집’). 성경 밖에서 다윗 왕조를 이름으로 가리킨 가장 이른 기록(BC 9세기).' },
+      { id: 2, label: '승전 비문 (BC 9세기)', name: '승전 비문 (BC 9세기)',
+        pos: [1.3367, 0.2673, 0.3488], n: [-0.0151, -0.0485, 0.9987],
+        view: { yaw: 0.4971, pitch: 0.061, zoom: 1, target: [0, 0, 0] },
+        short: '아람 왕이 이스라엘·유다 왕을 격파했다는 승전 본문 · 열왕기하 8~10장 배경',
+        long: '아람 왕(하사엘 추정)이 이스라엘 왕과 ‘다윗의 집’ 왕을 쳤다고 적은 상·중단 본문. 열왕기하 8~10장의 배경.' },
+      { id: 3, label: '이스라엘 박물관 진품', name: '이스라엘 박물관 진품',
+        pos: [2.0909, 0.0759, -0.0431], n: [0.997, -0.0598, 0.0498],
+        view: { yaw: 1.5914, pitch: 0.0363, zoom: 1, target: [0, 0, 0] },
+        short: '현무암 파편(1993~94년 텔 단 출토) · 예루살렘 이스라엘 박물관 소장',
+        long: '현무암 파편 3점(A·B1·B2). 1993~94년 텔 단 발굴에서 출토돼 예루살렘 이스라엘 박물관에 소장·전시 중.' }
+    ],
+    defaultDesc: {
+      mini: '번호 핀을 누르면 해당 비문으로 이동합니다',
+      modal: '번호를 누르거나 석판을 돌려 아람어 비문을 살펴보세요'
+    }
+  },
+
+  obelisk: {
+    id: 'obelisk',
+    title: '검은 오벨리스크',
+    dim: '대영박물관 BM 118885 · BC 825',
+    aria: '검은 오벨리스크 인터랙티브 3D',
+    credit: 'British Museum BM 118885 · 3D Scan: Nate Loper (CC BY 4.0)',
+    model: './models/obelisk.glb',
+    defaultName: '검은 오벨리스크',
+    fov: 32,
+    /* 4면 부조: 초기 yaw 285°(-X 예후 면을 15° 돌린 3/4 뷰) */
+    init: { yaw: 4.974188, pitch: 0.0, zoom: 1 },
+    pitchMin: -0.7, pitchMax: 0.9, zoomMin: 0.8, zoomMax: 6.0,
+    rotY: 0.0075, rotX: 0.005, velMax: 7,
+    fit: { w: 1.02, h: 1.04, zPad: 0.55 },
+    fitSize: [1.528, 4.2, 1.7845],
+    exposure: 1.1, roughness: 0.9,
+    /* 핀이 위쪽(-X 면 제2단·정상부)에 있어 target 을 표면 지점으로 옮기는 view 사용 */
+    hotspots: [
+      { id: 1, label: '예후 왕의 조공', name: '예후 왕의 조공',
+        pos: [-0.4092, 0.6392, 0.1070], n: [-0.999, -0.034, -0.016],
+        view: { yaw: 4.712389, pitch: 0.05236, zoom: 3.91, target: [-0.4092, 0.6392, 0.1070] },
+        short: '땅에 엎드려 조공을 바치는 이스라엘 왕 예후 · 열왕기하 9~10장',
+        long: '이스라엘 왕 예후가 땅에 엎드려 살만에셀 3세에게 조공을 바치는 장면입니다. 위에는 앗수르의 날개 해와 이슈타르 별이, 좌우에는 조공 사절과 시종이 새겨져 있습니다 (BC 825년, 님루드 출토).' },
+      { id: 2, label: '쐐기문자 연대기', name: '쐐기문자 연대기',
+        pos: [-0.4035, 1.0017, 0.0634], n: [-0.993, 0.046, -0.112],
+        view: { yaw: 4.712389, pitch: 0.05236, zoom: 5.37, target: [-0.4035, 1.0017, 0.0634] },
+        short: '예후의 조공을 기록한 쐐기문자 띠 · 살만에셀 3세 연대기',
+        long: '제2단 바로 위 띠에 예후(이아우아)가 조공을 바쳤다고 적은 쐐기문자 에피그래프입니다. 오벨리스크 각 단에는 살만에셀 3세의 원정 연대기도 새겨져 있습니다.' },
+      { id: 3, label: '살만에셀 3세', name: '살만에셀 3세의 정상부',
+        pos: [-0.2124, 1.9899, 0.0], n: [-0.99, 0.139, 0.011],
+        view: { yaw: 4.712389, pitch: 0.244346, zoom: 2.69, target: [-0.2124, 1.9899, 0.0] },
+        short: '계단식 정상부 · 님루드 출토 현무암 석비 · 대영박물관 BM 118885',
+        long: '검은 오벨리스크는 님루드의 살만에셀 3세 궁전에서 출토된 현무암 석비(대영박물관 BM 118885)입니다. 위로 갈수록 좁아지는 계단식 정상부까지 각 단에 부조와 연대기가 새겨져 있습니다 (BC 825년).' }
+    ],
+    defaultDesc: {
+      mini: '번호 핀을 누르면 해당 장면으로 이동합니다',
+      modal: '번호를 누르거나 오벨리스크를 돌려 네 면을 살펴보세요'
+    }
+  }
 };
 
 function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
@@ -43,7 +175,7 @@ function nowTs(e) {
   return t;
 }
 
-function createApp(host, opts) {
+function createApp(host, opts, cfg) {
   opts = opts || {};
   const miniStage = host.querySelector('[data-ar-stage]');
   const canvas = host.querySelector('[data-ar-canvas]');
@@ -54,6 +186,29 @@ function createApp(host, opts) {
   const modalStage = document.getElementById('ar3d-m-stage');
   const closeBtn = document.getElementById('ar3d-close');
 
+  const FOV = cfg.fov;
+  const INIT = cfg.init;
+  const PITCH_MIN = cfg.pitchMin, PITCH_MAX = cfg.pitchMax;
+  const ZOOM_MIN = cfg.zoomMin, ZOOM_MAX = cfg.zoomMax;
+  const ROT_Y = cfg.rotY, ROT_X = cfg.rotX;
+  const VEL_MAX = cfg.velMax;
+  const FIT = cfg.fit;
+  const FIT_SIZE = cfg.fitSize;
+  const HOTSPOTS = cfg.hotspots;
+  const DEFAULT_DESC = cfg.defaultDesc;
+  const DEFAULT_NAME = cfg.defaultName;
+
+  /* 모달 문구를 현재 아티팩트에 맞춘다(모달 DOM 은 하나를 공용). */
+  if (modal) {
+    modal.setAttribute('aria-label', cfg.aria + ' — 크게 보기');
+    const tEl = modal.querySelector('[data-ar3d-title]');
+    const dEl = modal.querySelector('[data-ar3d-dim]');
+    const fEl = modal.querySelector('[data-ar3d-foot]');
+    if (tEl) tEl.textContent = cfg.title;
+    if (dEl) dEl.textContent = cfg.dim;
+    if (fEl) fEl.textContent = cfg.credit;
+  }
+
   let disposed = false;
   let gl = null;          // { renderer, scene, camera, root, ... }
   let loading = false, loaded = false, loadError = null;
@@ -63,7 +218,7 @@ function createApp(host, opts) {
   let dirty = false;
   let contextLost = false;
 
-  const cam = { yaw: INIT.yaw, pitch: INIT.pitch, zoom: INIT.zoom, v: { yaw: 0, pitch: 0 } };
+  const cam = { yaw: INIT.yaw, pitch: INIT.pitch, zoom: INIT.zoom, tx: 0, ty: 0, tz: 0, v: { yaw: 0, pitch: 0 } };
   let dragging = false, dragZone = null;
   let lastX = 0, lastY = 0, lastT = 0, moved = 0;
   let pinchD0 = 0, pinchZoom0 = 1;
@@ -139,7 +294,7 @@ function createApp(host, opts) {
       });
     });
     setHsDesc(hsRefs.mini, h ? h.short : DEFAULT_DESC.mini, null, instant);
-    setHsDesc(hsRefs.modal, h ? h.long : DEFAULT_DESC.modal, h ? h.name : '고레스 원통', instant);
+    setHsDesc(hsRefs.modal, h ? h.long : DEFAULT_DESC.modal, h ? h.name : DEFAULT_NAME, instant);
   }
 
   function selectHotspot(id) {
@@ -149,12 +304,28 @@ function createApp(host, opts) {
     applySelection(false);
     if (!gl) return;
     cam.v.yaw = 0; cam.v.pitch = 0; rcTween = null;
-    const px = h.pos[0], py = h.pos[1], pz = h.pos[2];
-    const len = Math.sqrt(px * px + py * py + pz * pz) || 1;
-    const ty = Math.atan2(px, pz);
-    const tp = clamp(Math.asin(clamp(py / len, -1, 1)), PITCH_MIN, PITCH_MAX);
-    const y1 = cam.yaw + Math.atan2(Math.sin(ty - cam.yaw), Math.cos(ty - cam.yaw));
-    hsTween = { start: performance.now(), y0: cam.yaw, p0: cam.pitch, y1: y1, p1: tp, dur: 620 };
+    const t0 = [cam.tx, cam.ty, cam.tz];
+    if (h.view) {
+      // 아티팩트별 지정 시점(평면 부조 등): 목표 지점으로 카메라 타깃을 옮기고 지정 zoom 으로 확대
+      const v = h.view;
+      const tg = v.target || h.pos;
+      hsTween = {
+        start: performance.now(), dur: 620,
+        y0: cam.yaw, p0: cam.pitch, z0: cam.zoom, t0: t0,
+        y1: cam.yaw + Math.atan2(Math.sin(v.yaw - cam.yaw), Math.cos(v.yaw - cam.yaw)),
+        p1: clamp(v.pitch, PITCH_MIN, PITCH_MAX),
+        z1: clamp(v.zoom == null ? cam.zoom : v.zoom, ZOOM_MIN, ZOOM_MAX),
+        t1: [tg[0], tg[1], tg[2]]
+      };
+    } else {
+      // 기본 규칙(원통): 표면 좌표 방향으로 최단 회전
+      const px = h.pos[0], py = h.pos[1], pz = h.pos[2];
+      const len = Math.sqrt(px * px + py * py + pz * pz) || 1;
+      const ty = Math.atan2(px, pz);
+      const tp = clamp(Math.asin(clamp(py / len, -1, 1)), PITCH_MIN, PITCH_MAX);
+      const y1 = cam.yaw + Math.atan2(Math.sin(ty - cam.yaw), Math.cos(ty - cam.yaw));
+      hsTween = { start: performance.now(), dur: 620, y0: cam.yaw, p0: cam.pitch, z0: cam.zoom, t0: t0, y1: y1, p1: tp, z1: cam.zoom, t1: t0 };
+    }
     ensureLoop();
     requestRender();
   }
@@ -163,7 +334,7 @@ function createApp(host, opts) {
     if (!gl || !loaded) return;
     const ref = modalOpen ? hsRefs.modal : hsRefs.mini;
     if (!ref) return;
-    _hd.copy(gl.camera.position).normalize();
+    _hd.copy(gl.camera.position).sub(gl._tgt).normalize();
     for (let i = 0; i < HOTSPOTS.length; i++) {
       const h = HOTSPOTS[i], el = ref.pins[i];
       if (!el) continue;
@@ -204,12 +375,12 @@ function createApp(host, opts) {
           m.map.anisotropy = Math.min(8, gl.renderer.capabilities.getMaxAnisotropy());
           m.map.needsUpdate = true;
         }
-        // 원본은 KHR_materials_unlit(사진 텍스처) → 점토 질감이 조명을 받도록 표준 PBR 재질로 승격
+        // 원본은 사진 텍스처(unlit 등) → 조명을 받도록 표준 PBR 재질로 승격
         return new THREE.MeshStandardMaterial({
-          name: m.name || 'cyrus',
+          name: m.name || cfg.id,
           map: m.map || null,
           color: 0xffffff,
-          roughness: 0.86,
+          roughness: cfg.roughness,
           metalness: 0.0,
           side: THREE.DoubleSide
         });
@@ -245,7 +416,7 @@ function createApp(host, opts) {
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = cfg.exposure;
       canvas.addEventListener('webglcontextlost', function (ev) { ev.preventDefault(); contextLost = true; }, false);
 
       const scene = new THREE.Scene();
@@ -257,13 +428,14 @@ function createApp(host, opts) {
       const amb = new THREE.AmbientLight(0xffffff, 0.16);
       const key = new THREE.DirectionalLight(0xffe9c4, 2.35);
       const rim = new THREE.DirectionalLight(0xffc98a, 1.25);
-      scene.add(hemi, amb, key, rim);
+      scene.add(hemi, amb, key, rim, key.target, rim.target);
 
       // 배경: 매트 블랙에 아주 옅은 따뜻한 스포트(캔버스 뒤 CSS 그라디언트가 메인, 씬 배경은 투명)
       gl = {
         renderer: renderer, scene: scene, camera: camera,
         hemi: hemi, amb: amb, key: key, rim: rim,
-        root: null, size: new THREE.Vector3(4.2, 2.0, 1.9), tris: 0, verts: 0,
+        root: null, size: new THREE.Vector3(FIT_SIZE[0], FIT_SIZE[1], FIT_SIZE[2]), tris: 0, verts: 0,
+        _tgt: new THREE.Vector3(0, 0, 0),
         _fwd: new THREE.Vector3(), _right: new THREE.Vector3(), _upv: new THREE.Vector3(),
         _up: new THREE.Vector3(0, 1, 0), _pos: new THREE.Vector3()
       };
@@ -273,7 +445,7 @@ function createApp(host, opts) {
       draco.setDecoderConfig({ type: 'wasm' });
       const loader = new GLTFLoader();
       loader.setDRACOLoader(draco);
-      const modelUrl = new URL('./models/cyrus_cylinder.glb', import.meta.url).href +
+      const modelUrl = new URL(cfg.model, import.meta.url).href +
         (opts.version ? ('?v=' + encodeURIComponent(opts.version)) : '');
       loader.load(modelUrl, function (gltf) {
         try { draco.dispose(); } catch (e) {}
@@ -297,12 +469,12 @@ function createApp(host, opts) {
     return (modalOpen && modalStage) ? modalStage : miniStage;
   }
   function fitDistance(aspect) {
-    const size = gl && gl.size ? gl.size : new THREE.Vector3(4.2, 2.0, 1.9);
+    const size = gl && gl.size ? gl.size : { x: FIT_SIZE[0], y: FIT_SIZE[1], z: FIT_SIZE[2] };
     const tanV = Math.tan(THREE.MathUtils.degToRad(FOV) / 2);
     const tanH = tanV * Math.max(0.2, aspect);
-    const dW = (size.x * 0.5 * 1.02) / tanH;
-    const dH = (size.y * 0.5 * 1.04) / tanV;
-    return Math.max(dW, dH) + size.z * 0.55;
+    const dW = (size.x * 0.5 * FIT.w) / tanH;
+    const dH = (size.y * 0.5 * FIT.h) / tanV;
+    return Math.max(dW, dH) + size.z * FIT.zPad;
   }
   function resize() {
     if (!gl || disposed) return;
@@ -325,16 +497,19 @@ function createApp(host, opts) {
     const d = fit / clamp(cam.zoom, ZOOM_MIN, ZOOM_MAX);
     const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
     const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
-    // yaw=0 → +Z 정면(원통 옆면). 옆면 쐐기문자가 정면에 오도록 초기 yaw를 잡는다.
-    gl._pos.set(d * cp * sy, d * sp, d * cp * cy);
+    // yaw=0 → +Z 정면. 카메라 타깃(cam.tx,ty,tz)은 기본 원점, 부조 핫스팟 선택 시 표면 위 지점으로 이동.
+    const tgt = gl._tgt.set(cam.tx, cam.ty, cam.tz);
+    gl._pos.set(tgt.x + d * cp * sy, tgt.y + d * sp, tgt.z + d * cp * cy);
     gl.camera.position.copy(gl._pos);
-    gl.camera.lookAt(0, 0, 0);
+    gl.camera.lookAt(tgt);
     // 카메라 기준 조명 배치
-    const fwd = gl._fwd.set(0, 0, 0).sub(gl._pos).normalize();
+    const fwd = gl._fwd.set(0, 0, 0).sub(gl._pos).add(tgt).normalize();
     const right = gl._right.crossVectors(fwd, gl._up).normalize();
     const upv = gl._upv.crossVectors(right, fwd).normalize();
-    gl.key.position.set(0, 0, 0).addScaledVector(right, -2.4).addScaledVector(upv, 1.9).addScaledVector(fwd, 1.4);
-    gl.rim.position.set(0, 0, 0).addScaledVector(right, 2.0).addScaledVector(upv, 0.8).addScaledVector(fwd, -2.6);
+    gl.key.position.copy(tgt).addScaledVector(right, -2.4).addScaledVector(upv, 1.9).addScaledVector(fwd, 1.4);
+    gl.rim.position.copy(tgt).addScaledVector(right, 2.0).addScaledVector(upv, 0.8).addScaledVector(fwd, -2.6);
+    gl.key.target.position.copy(tgt); gl.key.target.updateMatrixWorld();
+    gl.rim.target.position.copy(tgt); gl.rim.target.updateMatrixWorld();
   }
   function renderNow() {
     if (!gl || disposed || contextLost) return;
@@ -367,6 +542,10 @@ function createApp(host, opts) {
       const e = ht < 0.5 ? 4 * ht * ht * ht : 1 - Math.pow(-2 * ht + 2, 3) / 2;
       cam.yaw = hsTween.y0 + (hsTween.y1 - hsTween.y0) * e;
       cam.pitch = hsTween.p0 + (hsTween.p1 - hsTween.p0) * e;
+      cam.zoom = hsTween.z0 + (hsTween.z1 - hsTween.z0) * e;
+      cam.tx = hsTween.t0[0] + (hsTween.t1[0] - hsTween.t0[0]) * e;
+      cam.ty = hsTween.t0[1] + (hsTween.t1[1] - hsTween.t0[1]) * e;
+      cam.tz = hsTween.t0[2] + (hsTween.t1[2] - hsTween.t0[2]) * e;
       dirty = true;
       if (ht >= 1) hsTween = null;
     } else if (!dragging && !rcTween) {
@@ -385,6 +564,9 @@ function createApp(host, opts) {
       cam.yaw = rcTween.y0 + (rcTween.y1 - rcTween.y0) * e;
       cam.pitch = rcTween.p0 + (rcTween.p1 - rcTween.p0) * e;
       cam.zoom = rcTween.z0 + (rcTween.z1 - rcTween.z0) * e;
+      cam.tx = rcTween.t0[0] + (rcTween.t1[0] - rcTween.t0[0]) * e;
+      cam.ty = rcTween.t0[1] + (rcTween.t1[1] - rcTween.t0[1]) * e;
+      cam.tz = rcTween.t0[2] + (rcTween.t1[2] - rcTween.t0[2]) * e;
       dirty = true;
       if (rcTween.t >= 1) rcTween = null;
     }
@@ -549,9 +731,12 @@ function createApp(host, opts) {
     cam.v.yaw = 0; cam.v.pitch = 0; hsTween = null;
     selectedId = 0;
     applySelection(false);
-    rcTween = { t: 0, y0: cam.yaw, p0: cam.pitch, z0: cam.zoom, y1: INIT.yaw, p1: INIT.pitch, z1: INIT.zoom };
+    rcTween = {
+      t: 0, y0: cam.yaw, p0: cam.pitch, z0: cam.zoom,
+      t0: [cam.tx, cam.ty, cam.tz],
+      y1: INIT.yaw, p1: INIT.pitch, z1: INIT.zoom, t1: [0, 0, 0]
+    };
     // 최단 회전 경로
-    const tau = Math.PI * 2;
     rcTween.y1 = cam.yaw + Math.atan2(Math.sin(INIT.yaw - cam.yaw), Math.cos(INIT.yaw - cam.yaw));
     ensureLoop();
   }
@@ -655,14 +840,17 @@ function createApp(host, opts) {
     resetView: resetView,
     getState: function () {
       return {
+        artifact: cfg.id,
         mounted: !disposed, loaded: loaded, loading: loading, error: loadError,
         mode: modalOpen ? 'modal' : 'mini', modalOpen: modalOpen, dragging: dragging,
         yaw: Math.round(cam.yaw * 1000) / 1000, pitch: Math.round(cam.pitch * 1000) / 1000,
         zoom: Math.round(cam.zoom * 1000) / 1000,
+        target: [Math.round(cam.tx * 1000) / 1000, Math.round(cam.ty * 1000) / 1000, Math.round(cam.tz * 1000) / 1000],
         vyaw: Math.round(cam.v.yaw * 1000) / 1000, vpitch: Math.round(cam.v.pitch * 1000) / 1000,
         frames: frames, dpr: dpr, width: width, height: height, hasGL: !!gl,
         contextLost: contextLost, visible: visible, ptrs: ptrs.size,
         tris: gl ? gl.tris : 0, verts: gl ? gl.verts : 0,
+        meshes: gl && gl.root ? (function () { let n = 0; gl.root.traverse(function (o) { if (o.isMesh) n++; }); return n; })() : 0,
         selected: selectedId,
         descMini: hsRefs.mini && hsRefs.mini.descTxt ? hsRefs.mini.descTxt.textContent : '',
         descModal: hsRefs.modal && hsRefs.modal.descTxt ? hsRefs.modal.descTxt.textContent : '',
@@ -677,6 +865,12 @@ function createApp(host, opts) {
     settle: function () {
       if (!gl) return;
       cam.v.yaw = 0; cam.v.pitch = 0; rcTween = null;
+      if (hsTween) {
+        // 진행 중 애니메이션을 끝 상태로 (테스트/디버그용)
+        cam.yaw = hsTween.y1; cam.pitch = hsTween.p1; cam.zoom = hsTween.z1;
+        cam.tx = hsTween.t1[0]; cam.ty = hsTween.t1[1]; cam.tz = hsTween.t1[2];
+        hsTween = null;
+      }
       renderNow();
     }
   };
@@ -684,12 +878,15 @@ function createApp(host, opts) {
 
 /* ============================================================
    전역 진입점 — index.html 이 동적 import 후 호출
+   host 의 data-artifact-id 로 ARTIFACTS 항목 선택(없으면 cyrus)
    ============================================================ */
 let active = null;
 
 export function mount(host, opts) {
   if (active) unmountCard();
-  active = createApp(host, opts);
+  const id = (host && host.getAttribute && host.getAttribute('data-artifact-id')) || 'cyrus';
+  const cfg = ARTIFACTS[id] || ARTIFACTS.cyrus;
+  active = createApp(host, opts, cfg);
 }
 
 export function unmountCard() {
@@ -704,10 +901,14 @@ export function resetView() { if (active) active.resetView(); }
 export function selectHotspot(id) { if (active) active.selectHotspot(id); }
 export function getState() { return active ? active.getState() : { mounted: false }; }
 export function settle() { if (active) active.settle(); }
+export { ARTIFACTS };
+
+const CREDIT = ARTIFACTS.cyrus.credit;
 
 if (typeof window !== 'undefined') {
   window.BDArtifact3D = {
     mount: mount, unmountCard: unmountCard, closeModal: closeModal, openModal: openModal,
-    resetView: resetView, selectHotspot: selectHotspot, getState: getState, settle: settle, CREDIT: CREDIT
+    resetView: resetView, selectHotspot: selectHotspot, getState: getState, settle: settle,
+    ARTIFACTS: ARTIFACTS, CREDIT: CREDIT
   };
 }
