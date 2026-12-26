@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-1520">
+<meta name="app-version" content="20261226-1530">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon4">
@@ -2131,7 +2131,7 @@
     </div>
 
     <div class="hero-card" id="hero-card">
-      <div class="hero-ribbon">오늘의 도슨트</div>
+      <div class="hero-ribbon" id="hero-ribbon">오늘의 도슨트</div>
       <div class="hero-head">
         <div>
           <div class="hero-kicker" id="hero-kicker">성경 도슨트</div>
@@ -2508,6 +2508,8 @@
     seg: { card: -1, idx: -1 },
     bookmarkTimer: null,
     bookmarkDirty: false,
+    lastActiveTimer: null,
+    lastActiveDirty: false,
     read: { key: '', visited: {} },
     quiz: { open: false, mode: '', items: [], answered: {}, graded: false, passed: false, busy: false, lastSig: '', review: false },
     mapModal: { open: false, rid: '', mapId: '', sel: 0, builtSig: '', focusPin: -1, filter: null, focusNo: -1 }
@@ -3905,11 +3907,14 @@
     if (!p.memos || typeof p.memos !== 'object') p.memos = {};
     if (!p.highlights || typeof p.highlights !== 'object') p.highlights = {};
     if (!p.bookmarks || typeof p.bookmarks !== 'object') p.bookmarks = {};
+    if (typeof p.lastActiveId !== 'string') p.lastActiveId = '';
+    if (typeof p.lastActiveAt !== 'string') p.lastActiveAt = '';
     return p;
   }
   function loadProgress() {
     return fsGet(progressDocPath()).then(function (doc) {
       state.progress = normalizeProgress(doc ? doc.data : null);
+      adoptLocalLastActive();
       return state.progress;
     });
   }
@@ -3917,6 +3922,7 @@
     return Promise.all([fsGet(DOC_CATALOG), fsGet(progressDocPath())]).then(function (res) {
       state.catalog = res[0] ? res[0].data : { tracks: [], totalRecipes: TOTAL_RECIPES };
       state.progress = normalizeProgress(res[1] ? res[1].data : null);
+      adoptLocalLastActive();
       var latest = todayRecipe();
       if (!latest) return null;
       return ensureItem(latest.id).catch(function (e) { throw e; });
@@ -3943,9 +3949,21 @@
     var up = uploadedRecipes();
     return up.length ? up[up.length - 1] : null;
   }
-  // 오늘의 레시피: 업로드된 레시피(번호 오름차순) 중 아직 완료(!isDone)하지 않은 가장 앞 번호.
+  // 이어 읽기 후보: 가장 최근에 읽거나 들은 편(lastActiveId)이 있고 아직 완료하지 않았으면 그 편.
+  function resumeRecipe() {
+    var la = lastActiveInfo();
+    if (!la.id) return null;
+    var up = uploadedRecipes();
+    var r = null;
+    for (var i = 0; i < up.length; i++) { if (up[i].id === la.id) { r = up[i]; break; } }
+    if (!r || isDone(r.id)) return null;
+    return r;
+  }
+  // 오늘의 레시피: 최근에 읽거나 듣던 미완료 편(이어 읽기) 우선 → 없으면 미완료 가장 앞 번호.
   // 전부 완료했으면 latestUploaded() 폴백.
   function todayRecipe() {
+    var res = resumeRecipe();
+    if (res) return res;
     var up = uploadedRecipes();
     for (var i = 0; i < up.length; i++) {
       if (!isDone(up[i].id)) return up[i];
@@ -4041,6 +4059,62 @@
   function bookmarkFor(id) {
     var b = bookmarksMap()[id];
     return (b && typeof b === 'object') ? b : null;
+  }
+
+  /* ============================================================
+     마지막에 읽거나 들은 편 — 오늘 탭 '이어 읽기' 용
+     progress.lastActiveId / lastActiveAt + localStorage(프로필별) 즉시 + Firestore 600ms 디바운스
+     ============================================================ */
+  var LS_LAST_ACTIVE = 'bible_docent_last_active_v1';
+  function lastActiveStorageKey() { return LS_LAST_ACTIVE + '_' + state.user; }
+  function readLocalLastActive() {
+    try {
+      var o = JSON.parse(localStorage.getItem(lastActiveStorageKey()) || 'null');
+      return (o && typeof o === 'object' && o.id) ? { id: String(o.id), at: String(o.at || '') } : null;
+    } catch (e) { return null; }
+  }
+  function writeLocalLastActive(id, at) {
+    try { localStorage.setItem(lastActiveStorageKey(), JSON.stringify({ id: id, at: at })); } catch (e) {}
+  }
+  function lastActiveInfo() {
+    var p = state.progress || {};
+    var id = p.lastActiveId || '';
+    var at = p.lastActiveAt || '';
+    var ls = readLocalLastActive();
+    if (ls && (!at || (ls.at && ls.at > at))) { id = ls.id; at = ls.at || at; }
+    return { id: id, at: at };
+  }
+  function adoptLocalLastActive() {
+    var p = state.progress;
+    if (!p) return;
+    var ls = readLocalLastActive();
+    if (!ls) return;
+    if (!p.lastActiveAt || (ls.at && ls.at > String(p.lastActiveAt))) {
+      p.lastActiveId = ls.id;
+      p.lastActiveAt = ls.at || p.lastActiveAt || '';
+    }
+  }
+  function markLastActive(id) {
+    if (!state.authed || !id) return;
+    if (!state.progress) state.progress = normalizeProgress(null);
+    var nowIso = todayIso();
+    state.progress.lastActiveId = id;
+    state.progress.lastActiveAt = nowIso;
+    writeLocalLastActive(id, nowIso);
+    state.lastActiveDirty = true;
+    if (state.lastActiveTimer) { clearTimeout(state.lastActiveTimer); state.lastActiveTimer = null; }
+    state.lastActiveTimer = setTimeout(function () { state.lastActiveTimer = null; flushLastActive(); }, 600);
+  }
+  function flushLastActive() {
+    if (state.lastActiveTimer) { clearTimeout(state.lastActiveTimer); state.lastActiveTimer = null; }
+    if (!state.lastActiveDirty || !state.authed || !state.progress) return;
+    state.lastActiveDirty = false;
+    fsCommit(progressDocPath(), {
+      lastActiveId: state.progress.lastActiveId || '',
+      lastActiveAt: state.progress.lastActiveAt || '',
+      updatedAt: todayIso()
+    }, ['lastActiveId', 'lastActiveAt', 'updatedAt'])
+      .catch(function () { state.lastActiveDirty = true; });
   }
   function memoText(id) {
     var m = (state.progress && state.progress.memos) || {};
@@ -5303,6 +5377,10 @@
       $('hero-oneliner').textContent = '아직 공개된 편이 없어요.';
       return;
     }
+    var resumeRec = resumeRecipe();
+    var isResume = !!(resumeRec && latest && resumeRec.id === latest.id);
+    var rib = $('hero-ribbon');
+    if (rib) rib.textContent = isResume ? ('이어 읽기 · ' + pad2(latest.no) + ' · ' + latest.title) : '오늘의 도슨트';
     var it = state.items[latest.id];
     if (!it && !state.itemPending[latest.id]) {
       state.itemPending[latest.id] = true;
@@ -5334,9 +5412,12 @@
       var doneMark = dc > 0 ? '<span class="done-mark">✓ ' + dc + '독 완료</span>' : '<span>아직 안 읽음</span>';
       var memoMark = memoText(latest.id) ? '<span class="dot"></span><span>메모 있음</span>' : '';
       var refN = (it.refs && it.refs.length) || 0;
-      $('hero-meta').innerHTML = '<span>2분 요약</span><span class="dot"></span><span>전체 ' + fullStepCount(it) + '장</span>' + (refN ? '<span class="dot"></span><span>Ref. ' + refN + '개</span>' : '') + '<span class="dot"></span>' + doneMark + memoMark;
+      var bmRes = bookmarkFor(latest.id);
+      var resumeMark = (isResume && bmRes) ? '<span class="dot"></span><span>지난번 ' + (Math.max(0, Number(bmRes.page) || 0) + 1) + '/' + (Number(bmRes.total) || fullStepCount(it)) + '장</span>' : '';
+      $('hero-meta').innerHTML = '<span>2분 요약</span><span class="dot"></span><span>전체 ' + fullStepCount(it) + '장</span>' + (refN ? '<span class="dot"></span><span>Ref. ' + refN + '개</span>' : '') + '<span class="dot"></span>' + doneMark + memoMark + resumeMark;
     }
-    $('hero-open').innerHTML = doneCount(latest.id) > 0 ? '<span>다시 읽기</span><span class="arrow">→</span>' : '<span>바로 읽기</span><span class="arrow">→</span>';
+    $('hero-open').innerHTML = isResume ? '<span>바로 이어 읽기</span><span class="arrow">→</span>'
+      : (doneCount(latest.id) > 0 ? '<span>다시 읽기</span><span class="arrow">→</span>' : '<span>바로 읽기</span><span class="arrow">→</span>');
 
     // 다음 레시피
     var flat = recipes;
@@ -5517,6 +5598,8 @@
       stopTtsAndClose();
       showErrorBanner('');
       restoreAudioPosition();
+      markLastActive(it.id);
+      setMediaSessionMeta();
       maybeShowCoach();
     }).catch(function () {
       showToast('도슨트를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
@@ -5710,6 +5793,7 @@
     if (!isAutoFollowing) seekAudioToStep();
     renderViewer(true);
     scheduleBookmarkSave();
+    markLastActive(state.current ? state.current.id : '');
   }
   function setMode(mode) {
     if (state.mode === mode) return;
@@ -5721,6 +5805,8 @@
     updateViewerHeader();
     renderViewer(true);
     scheduleBookmarkSave();
+    markLastActive(state.current ? state.current.id : '');
+    setMediaSessionMeta();
   }
   function toggleExpand() {
     state.expanded = !state.expanded;
@@ -7597,6 +7683,7 @@
   }
   function saveAudioPosOnHide() {
     if (!state.authed) return;
+    flushLastActive();
     var a = state.tts.audio;
     if (state.viewerOpen && state.current && state.tts.kind === 'mp3' && a && isFinite(a.currentTime)) {
       applyBookmark(currentBookmarkSnapshot(), true);
@@ -7670,6 +7757,7 @@
     }
     if (tm) tm.textContent = formatClock(cur) + ' / ' + formatClock(dur);
     paintSeek(dur ? cur / dur : 0);
+    syncMediaSessionPosition();
   }
   function openTray() {
     $('player-tray').hidden = false;
@@ -7811,6 +7899,8 @@
       a.playbackRate = state.tts.rate;
       state.tts.active = true;
       state.tts.paused = false;
+      setMediaSessionMeta();
+      markLastActive(state.current ? state.current.id : '');
       updateTtsUI();
       updateSegHighlight(a.currentTime || 0);
     });
@@ -7831,6 +7921,8 @@
         var snap = currentBookmarkSnapshot();
         if (snap) { snap.audioSec = 0; applyBookmark(snap, true); }
       }
+      // 다음 편이 있으면 같은 오디오로 이어서 자동 재생(잠금 화면·백그라운드 포함), 마지막 편이면 정지.
+      if (state.viewerOpen && state.current && continueNextEpisode(a)) return;
       showToast('읽어주기를 마쳤어요');
     });
     a.addEventListener('error', function () {
@@ -7839,6 +7931,8 @@
       showToast('오디오를 재생하지 못했어요. 잠시 후 다시 시도해 주세요.');
     });
     $('tts-label').textContent = (it.title || '성경 도슨트') + ' · ' + (state.mode === 'summary' ? '핵심 요약' : '전체 본문');
+    setMediaSessionMeta();
+    markLastActive(it.id);
     resetAudioBar();
     openTray();
     var pr = null;
@@ -7878,6 +7972,7 @@
     if (!silentNew) closeTray();
     resetAudioBar();
     updateTtsUI();
+    syncMediaSessionPosition();
     if (saveSnap) applyBookmark(saveSnap, true);
   }
   function ttsToggle() {
@@ -7920,6 +8015,7 @@
     var a = state.tts.audio;
     if (a) { a.defaultPlaybackRate = rate; a.playbackRate = rate; }
     updateTtsUI();
+    syncMediaSessionPosition();
   }
   function updateTtsUI() {
     var playing = state.tts.active && !state.tts.paused;
@@ -7931,6 +8027,188 @@
     var tb = $('tts-btn');
     var on = state.tts.active || state.tts.loading || (state.tts.resumeSec > 0 && !state.tts.audio);
     if (tb) { tb.classList.toggle('active', on); tb.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    syncMediaSessionPlayback();
+  }
+  /* ============================================================
+     잠금 화면·제어 센터 MediaSession (iOS Safari/PWA · Android Chrome)
+     · metadata = 현재 편 번호·제목 + 모드(전체 본문/핵심 요약) + 앱 아이콘
+     · playbackState / setPositionState 동기화, 잠금 화면 버튼 → 오디오 컨트롤러
+     ============================================================ */
+  var MS_ARTWORK_BASE = 'https://qkr29151202-png.github.io/bible-docent/';
+  function mediaSessionSupported() {
+    return (typeof navigator !== 'undefined') && ('mediaSession' in navigator);
+  }
+  function mediaSessionTitle(it) {
+    if (!it) return '성경 도슨트';
+    return (it.no ? pad2(it.no) + ' · ' : '') + (it.title || '성경 도슨트');
+  }
+  function mediaSessionArtwork() {
+    return [
+      { src: MS_ARTWORK_BASE + 'icon-512.png', sizes: '512x512', type: 'image/png' },
+      { src: MS_ARTWORK_BASE + 'icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: MS_ARTWORK_BASE + 'apple-touch-icon.png', sizes: '180x180', type: 'image/png' }
+    ];
+  }
+  function setMediaSessionMeta() {
+    if (!mediaSessionSupported() || typeof MediaMetadata === 'undefined') return;
+    var it = state.current;
+    if (!it) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: mediaSessionTitle(it),
+        artist: '성경 도슨트 · ' + (state.mode === 'summary' ? '핵심 요약' : '전체 본문'),
+        album: '성경 도슨트',
+        artwork: mediaSessionArtwork()
+      });
+    } catch (e) {}
+  }
+  function syncMediaSessionPlayback() {
+    if (!mediaSessionSupported()) return;
+    var st = 'none';
+    if (state.tts.kind === 'mp3' && state.tts.audio && state.tts.active) st = state.tts.paused ? 'paused' : 'playing';
+    try { navigator.mediaSession.playbackState = st; } catch (e) {}
+  }
+  function syncMediaSessionPosition() {
+    if (!mediaSessionSupported()) return;
+    var ms = navigator.mediaSession;
+    if (typeof ms.setPositionState !== 'function') return;
+    var a = state.tts.audio;
+    if (state.tts.kind !== 'mp3' || !a) { try { ms.setPositionState(); } catch (e) {} return; }
+    var dur = (isFinite(a.duration) && a.duration > 0) ? a.duration : 0;
+    if (!dur) return;
+    var pos = Math.max(0, Math.min(Number(a.currentTime) || 0, dur));
+    var rate = Number(a.playbackRate) || 1;
+    try { ms.setPositionState({ duration: dur, playbackRate: rate, position: pos }); } catch (e) {}
+  }
+  function mediaSessionSeekTo(t) {
+    var a = state.tts.audio;
+    if (state.tts.kind !== 'mp3' || !a) return;
+    var dur = (isFinite(a.duration) && a.duration > 0) ? a.duration : 0;
+    t = Math.max(0, Number(t) || 0);
+    if (dur > 0) t = Math.min(t, dur);
+    var chs = audioChaptersFor(state.current, state.mode);
+    if (chs) state.tts.chapterIdx = chapterIndexAt(chs, t);
+    state.tts.suppressUntil = Date.now() + 800;
+    state.tts.pendingSeek = (a.readyState < 1) ? t : 0;
+    try { a.currentTime = t; } catch (e) {}
+    syncAudioBar();
+    updateSegHighlight(t);
+    syncMediaSessionPosition();
+  }
+  function mediaSessionPlay() {
+    var a = state.tts.audio;
+    if (state.tts.kind === 'mp3' && a) {
+      if (state.tts.active && !state.tts.paused) return;
+      ttsToggle();
+      return;
+    }
+    if (state.viewerOpen && state.current) startTtsForCurrent();
+  }
+  function mediaSessionPause() {
+    var a = state.tts.audio;
+    if (state.tts.kind === 'mp3' && a && state.tts.active && !state.tts.paused) { try { a.pause(); } catch (e) {} }
+  }
+  /* ---------- 편 이동 — 잠금 화면 next/previous · 다음 편 자동 이어듣기 ---------- */
+  function adjacentEpisodeId(curId, dir) {
+    var up = uploadedRecipes();
+    var idx = -1;
+    for (var i = 0; i < up.length; i++) { if (up[i].id === curId) { idx = i; break; } }
+    if (idx < 0) return '';
+    var j = idx + dir;
+    if (j < 0 || j >= up.length) return '';
+    return up[j].id;
+  }
+  // 같은 Audio 요소의 src 만 바꿔 다음/이전 편으로 넘긴다(잠금 화면·백그라운드에서도 자동 재생이 끊기지 않게).
+  function switchEpisodeOnAudio(a, id, autoplay) {
+    return ensureItem(id).then(function (it) {
+      if (state.tts.audio !== a) return false;
+      var key = audioTrackFor(it, state.mode);
+      if (!key) return false;
+      state.current = it;
+      state.step = 0;
+      state.expanded = false;
+      state.animDir = '';
+      readReset();
+      hideHlUi();
+      updateViewerHeader();
+      renderViewer(true);
+      showErrorBanner('');
+      state.tts.kind = 'mp3';
+      state.tts.url = key;
+      state.tts.active = !!autoplay;
+      state.tts.paused = !autoplay;
+      state.tts.seeking = false;
+      state.tts.chapterIdx = 0;
+      state.tts.pendingSeek = 0;
+      state.tts.suppressUntil = 0;
+      state.tts.lastBookmarkSec = 0;
+      state.tts.jumpSec = null;
+      state.tts.resumeSec = 0;
+      state.tts.resumeDur = 0;
+      state.tts.resumePage = -1;
+      a.defaultPlaybackRate = state.tts.rate;
+      a.playbackRate = state.tts.rate;
+      a.src = key;
+      $('tts-label').textContent = (it.title || '성경 도슨트') + ' · ' + (state.mode === 'summary' ? '핵심 요약' : '전체 본문');
+      resetAudioBar();
+      openTray();
+      setMediaSessionMeta();
+      markLastActive(it.id);
+      scheduleBookmarkSave();
+      updateTtsUI();
+      if (autoplay) {
+        var pr = null;
+        try { pr = a.play(); } catch (e) {}
+        if (pr && pr.catch) pr.catch(function () { state.tts.paused = true; updateTtsUI(); });
+      }
+      syncMediaSessionPosition();
+      return true;
+    }).catch(function () { return false; });
+  }
+  function continueNextEpisode(a) {
+    var cur = state.current;
+    if (!cur) return false;
+    var nid = adjacentEpisodeId(cur.id, 1);
+    if (!nid) return false;
+    switchEpisodeOnAudio(a, nid, true).then(function (ok) {
+      if (ok) {
+        showToast('다음 편 · ' + mediaSessionTitle(state.current) + ' 이어서 재생');
+      } else {
+        showToast('읽어주기를 마쳤어요');
+      }
+    });
+    return true;
+  }
+  function mediaSessionSkipEpisode(dir) {
+    var cur = state.current;
+    if (!cur) return;
+    var nid = adjacentEpisodeId(cur.id, dir);
+    if (!nid) { showToast(dir > 0 ? '마지막 편이에요' : '첫 편이에요'); return; }
+    var a = state.tts.audio;
+    if (state.tts.kind === 'mp3' && a) {
+      var wasPlaying = state.tts.active && !state.tts.paused;
+      switchEpisodeOnAudio(a, nid, wasPlaying);
+      return;
+    }
+    openRecipe(nid);
+  }
+  function setupMediaSessionHandlers() {
+    if (!mediaSessionSupported() || typeof navigator.mediaSession.setActionHandler !== 'function') return;
+    var ms = navigator.mediaSession;
+    var bind = function (action, fn) { try { ms.setActionHandler(action, fn); } catch (e) {} };
+    bind('play', function () { mediaSessionPlay(); });
+    bind('pause', function () { mediaSessionPause(); });
+    bind('seekbackward', function (d) {
+      var off = (d && typeof d.seekOffset === 'number' && d.seekOffset > 0) ? d.seekOffset : 10;
+      mediaSessionSeekTo((state.tts.audio ? state.tts.audio.currentTime : 0) - off);
+    });
+    bind('seekforward', function (d) {
+      var off = (d && typeof d.seekOffset === 'number' && d.seekOffset > 0) ? d.seekOffset : 10;
+      mediaSessionSeekTo((state.tts.audio ? state.tts.audio.currentTime : 0) + off);
+    });
+    bind('seekto', function (d) { if (d && typeof d.seekTime === 'number') mediaSessionSeekTo(d.seekTime); });
+    bind('nexttrack', function () { mediaSessionSkipEpisode(1); });
+    bind('previoustrack', function () { mediaSessionSkipEpisode(-1); });
   }
   function hlSliceHtml(s, base, ranges) {
     var a = base, b = base + s.length, out = '', pos = 0;
@@ -8562,6 +8840,7 @@
     state.user = '';
     state.nickname = '';
     bindEvents();
+    setupMediaSessionHandlers();
     bindImageModal();
     applyTheme();
     updateFontSizeUI();
