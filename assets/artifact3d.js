@@ -16,6 +16,27 @@ const ROT_Y = 0.0085, ROT_X = 0.006;
 const VEL_MAX = 7;
 const CREDIT = 'British Museum BM 90920 · 3D Scan: artfletch (CC BY 4.0)';
 
+/* 3D 핫스팟 — 2024 8K 스캔을 Ry-90° 회전·길이 4.2 정규화한 로컬 좌표계 기준(모델 중심=원점, +X 끝면=90920).
+   pos: 표면 위 로컬 좌표(Raycast 확정) · n: 바깥 법선(카메라 방향 내적 < 0.02 → 뒤쪽 반투명) */
+const HOTSPOTS = [
+  { id: 1, label: '칙령 <span class="ar-chip-sub">(30~35행)</span>', name: '칙령 (30~35행)',
+    pos: [0.534, -0.227, 0.925], n: [0, -0.34, 0.94],
+    short: '포로 귀환·신전 재건 포고령 · 에스라 1장 배경',
+    long: '포로들을 고향으로 돌려보내고 무너진 신전을 재건하라는 관용 포고령 (유다 귀환·에스라 1장의 역사적 배경)' },
+  { id: 2, label: '바벨론 입성', name: '바벨론 입성',
+    pos: [0.270, 0.771, 0.468], n: [0, 0.855, 0.518],
+    short: 'BC 539년 무혈 입성 · 이사야 44:28·45:1 배경',
+    long: 'BC 539년 피 흘림 없이 바벨론에 입성한 사건 (이사야 44:28·45:1 역사 배경)' },
+  { id: 3, label: 'BM 90920', name: 'BM 90920',
+    pos: [2.076, 0.340, -0.360], n: [1, 0, 0],
+    short: '1879년 바빌론 출토 진품 · 대영박물관 BM 90920',
+    long: '1879년 바빌론에서 출토된 BC 539년 진품 점토 원통 · 대영박물관 소장번호' }
+];
+const DEFAULT_DESC = {
+  mini: '번호 핀을 누르면 해당 기록으로 이동합니다',
+  modal: '번호를 누르거나 원통을 돌려 쐐기문자 구역을 살펴보세요'
+};
+
 function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 function nowTs(e) {
   const t = (e && typeof e.timeStamp === 'number' && e.timeStamp > 0) ? e.timeStamp : performance.now();
@@ -48,6 +69,123 @@ function createApp(host, opts) {
   let pinchD0 = 0, pinchZoom0 = 1;
   const ptrs = new Map();
   let rcTween = null;     // 더블탭 리셋 애니메이션
+  let hsTween = null;     // 핫스팟 선택 회전 애니메이션
+  let selectedId = 0;
+  let hsRefs = { mini: null, modal: null };
+  const _hv = new THREE.Vector3();
+  const _hd = new THREE.Vector3();
+
+  /* ---------- 3D 핫스팟: 핀·칩·설명 바 ---------- */
+  function buildHs(root) {
+    if (!root) return null;
+    const layer = root.querySelector('[data-ar-hslayer]');
+    const chips = root.querySelector('[data-ar-chips]');
+    const descBox = root.querySelector('[data-ar-desc]');
+    if (!layer || !chips || !descBox) return null;
+    layer.innerHTML = ''; chips.innerHTML = '';
+    HOTSPOTS.forEach(function (h) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ar-hs-pin'; b.setAttribute('data-ar-hs', String(h.id));
+      b.setAttribute('aria-label', h.id + '번 핫스팟 — ' + h.name);
+      b.textContent = String(h.id);
+      layer.appendChild(b);
+      const c = document.createElement('button');
+      c.type = 'button'; c.className = 'ar-chip'; c.setAttribute('data-ar-hs', String(h.id));
+      c.setAttribute('role', 'tab'); c.setAttribute('aria-selected', 'false');
+      c.innerHTML = '<b>' + h.id + '</b> ' + h.label;
+      chips.appendChild(c);
+    });
+    return {
+      layer: layer,
+      pins: Array.prototype.slice.call(layer.querySelectorAll('.ar-hs-pin')),
+      chipsBox: chips, descBox: descBox,
+      descTxt: descBox.querySelector('[data-ar-desctxt]'),
+      descName: descBox.querySelector('[data-ar-hsname]'),
+      tok: 0
+    };
+  }
+
+  function setHsDesc(ref, text, name, instant) {
+    if (!ref || !ref.descTxt) return;
+    const tx = ref.descTxt, nm = ref.descName;
+    const wantName = nm ? (name || '') : null;
+    if (tx.textContent === text && (!nm || nm.textContent === wantName)) {
+      tx.classList.add('on'); if (nm) nm.classList.add('on');
+      return;
+    }
+    if (instant) {
+      tx.textContent = text; tx.classList.add('on');
+      if (nm) { nm.textContent = wantName; nm.classList.add('on'); }
+      return;
+    }
+    tx.classList.remove('on'); if (nm) nm.classList.remove('on');
+    ref.tok = (ref.tok || 0) + 1;
+    const tok = ref.tok;
+    setTimeout(function () {
+      if (ref.tok !== tok) return;
+      tx.textContent = text; tx.classList.add('on');
+      if (nm) { nm.textContent = wantName; nm.classList.add('on'); }
+    }, 140);
+  }
+
+  function applySelection(instant) {
+    const h = selectedId ? HOTSPOTS[selectedId - 1] : null;
+    [host, modal].forEach(function (root) {
+      if (!root) return;
+      root.querySelectorAll('[data-ar-hs]').forEach(function (el) {
+        const on = !!h && Number(el.getAttribute('data-ar-hs')) === selectedId;
+        el.classList.toggle('on', on);
+        if (el.classList.contains('ar-chip')) el.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    });
+    setHsDesc(hsRefs.mini, h ? h.short : DEFAULT_DESC.mini, null, instant);
+    setHsDesc(hsRefs.modal, h ? h.long : DEFAULT_DESC.modal, h ? h.name : '고레스 원통', instant);
+  }
+
+  function selectHotspot(id) {
+    const h = HOTSPOTS[id - 1];
+    if (!h || !loaded) return;
+    selectedId = id;
+    applySelection(false);
+    if (!gl) return;
+    cam.v.yaw = 0; cam.v.pitch = 0; rcTween = null;
+    const px = h.pos[0], py = h.pos[1], pz = h.pos[2];
+    const len = Math.sqrt(px * px + py * py + pz * pz) || 1;
+    const ty = Math.atan2(px, pz);
+    const tp = clamp(Math.asin(clamp(py / len, -1, 1)), PITCH_MIN, PITCH_MAX);
+    const y1 = cam.yaw + Math.atan2(Math.sin(ty - cam.yaw), Math.cos(ty - cam.yaw));
+    hsTween = { start: performance.now(), y0: cam.yaw, p0: cam.pitch, y1: y1, p1: tp, dur: 620 };
+    ensureLoop();
+    requestRender();
+  }
+
+  function updateHotspots() {
+    if (!gl || !loaded) return;
+    const ref = modalOpen ? hsRefs.modal : hsRefs.mini;
+    if (!ref) return;
+    _hd.copy(gl.camera.position).normalize();
+    for (let i = 0; i < HOTSPOTS.length; i++) {
+      const h = HOTSPOTS[i], el = ref.pins[i];
+      if (!el) continue;
+      _hv.set(h.pos[0], h.pos[1], h.pos[2]).project(gl.camera);
+      const sx = (_hv.x * 0.5 + 0.5) * width;
+      const sy = (-_hv.y * 0.5 + 0.5) * height;
+      el.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
+      const dot = h.n[0] * _hd.x + h.n[1] * _hd.y + h.n[2] * _hd.z;
+      el.classList.toggle('ar-hs-behind', dot < 0.02);
+      el.style.zIndex = dot >= 0.02 ? '2' : '1';
+      h._sx = sx; h._sy = sy; h._dot = dot;
+    }
+  }
+
+  function onHsClick(e) {
+    if (!e.target || !e.target.closest) return;
+    const el = e.target.closest('[data-ar-hs]');
+    if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    const id = Number(el.getAttribute('data-ar-hs'));
+    if (id) selectHotspot(id);
+  }
 
   /* ---------- 텍스처·모델 ---------- */
   function onModelLoaded(gltf) {
@@ -94,6 +232,7 @@ function createApp(host, opts) {
     loaded = true; loading = false;
     if (loadEl) loadEl.hidden = true;
     host.classList.add('ar-loaded');
+    if (modal) modal.classList.add('ar-loaded');
     resize();
     requestRender();
   }
@@ -203,6 +342,7 @@ function createApp(host, opts) {
     if (w && h && (w !== width || h !== height)) resize();
     applyCamera();
     gl.renderer.render(gl.scene, gl.camera);
+    updateHotspots();
     frames++;
   }
   function requestRender() {
@@ -222,7 +362,14 @@ function createApp(host, opts) {
     if (disposed || !gl) return;
     const dt = lastTick ? Math.min(0.05, Math.max(0.001, (now - lastTick) / 1000)) : 0.016;
     lastTick = now;
-    if (!dragging && !rcTween) {
+    if (!dragging && hsTween) {
+      const ht = clamp((now - hsTween.start) / hsTween.dur, 0, 1);
+      const e = ht < 0.5 ? 4 * ht * ht * ht : 1 - Math.pow(-2 * ht + 2, 3) / 2;
+      cam.yaw = hsTween.y0 + (hsTween.y1 - hsTween.y0) * e;
+      cam.pitch = hsTween.p0 + (hsTween.p1 - hsTween.p0) * e;
+      dirty = true;
+      if (ht >= 1) hsTween = null;
+    } else if (!dragging && !rcTween) {
       if (cam.v.yaw || cam.v.pitch) {
         cam.yaw += cam.v.yaw * dt;
         cam.pitch = clamp(cam.pitch + cam.v.pitch * dt, PITCH_MIN, PITCH_MAX);
@@ -242,7 +389,7 @@ function createApp(host, opts) {
       if (rcTween.t >= 1) rcTween = null;
     }
     if (dirty) { dirty = false; renderNow(); }
-    if (!dragging && (cam.v.yaw || cam.v.pitch || rcTween)) ensureLoop();
+    if (!dragging && (cam.v.yaw || cam.v.pitch || rcTween || hsTween)) ensureLoop();
   }
 
   /* ---------- 모달 ---------- */
@@ -278,6 +425,10 @@ function createApp(host, opts) {
     bindGestures();
     setPanelLock(true);
     resize();
+    try {
+      const pn = modal.querySelector('.ar3d-m-panel');
+      if (pn) modal.style.setProperty('--ar3d-panel-h', Math.round(pn.offsetHeight) + 'px');
+    } catch (err) {}
     requestRender();
   }
   function closeModal(silent) {
@@ -316,6 +467,7 @@ function createApp(host, opts) {
   }
   function onModalDown(e) {
     if (e.target && e.target.closest && e.target.closest('#ar3d-close')) return;
+    if (e.target && e.target.closest && e.target.closest('[data-ar-hs]')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     arDown(e, 'modal');
   }
@@ -330,6 +482,7 @@ function createApp(host, opts) {
   }
   function onMiniDown(e) {
     if (e.target && e.target.closest && e.target.closest('[data-ar-expand]')) return;
+    if (e.target && e.target.closest && e.target.closest('[data-ar-hs]')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (e.pointerType !== 'mouse' && ptrs.size >= 1) return;   // 미니는 한 손가락 회전만
     if (!loaded) return;
@@ -343,7 +496,7 @@ function createApp(host, opts) {
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const el = zone === 'modal' ? modalStage : miniStage;
     try { el.setPointerCapture(e.pointerId); } catch (err) {}
-    cam.v.yaw = 0; cam.v.pitch = 0; rcTween = null;
+    cam.v.yaw = 0; cam.v.pitch = 0; rcTween = null; hsTween = null;
     if (ptrs.size === 1) {
       dragging = true; dragZone = zone; moved = 0;
       lastX = e.clientX; lastY = e.clientY; lastT = nowTs(e);
@@ -393,7 +546,9 @@ function createApp(host, opts) {
     }
   }
   function resetView() {
-    cam.v.yaw = 0; cam.v.pitch = 0;
+    cam.v.yaw = 0; cam.v.pitch = 0; hsTween = null;
+    selectedId = 0;
+    applySelection(false);
     rcTween = { t: 0, y0: cam.yaw, p0: cam.pitch, z0: cam.zoom, y1: INIT.yaw, p1: INIT.pitch, z1: INIT.zoom };
     // 최단 회전 경로
     const tau = Math.PI * 2;
@@ -404,9 +559,10 @@ function createApp(host, opts) {
   /* ---------- 바인딩·관찰 ---------- */
   function onExpandClick(e) { e.preventDefault(); e.stopPropagation(); openModal(); }
   function onCloseClick(e) { e.preventDefault(); e.stopPropagation(); closeModal(); }
-  function onMiniDbl(e) { e.preventDefault(); resetView(); }
+  function onMiniDbl(e) { if (e.target && e.target.closest && e.target.closest('[data-ar-hs]')) return; e.preventDefault(); resetView(); }
   function onModalDbl(e) {
     if (e.target && e.target.closest && e.target.closest('#ar3d-close')) return;
+    if (e.target && e.target.closest && e.target.closest('[data-ar-hs]')) return;
     e.preventDefault(); resetView();
   }
   let ro = null, io = null;
@@ -415,6 +571,11 @@ function createApp(host, opts) {
 
   if (expandBtn) expandBtn.addEventListener('click', onExpandClick);
   if (closeBtn) closeBtn.addEventListener('click', onCloseClick);
+  hsRefs.mini = buildHs(host);
+  hsRefs.modal = buildHs(modal);
+  applySelection(true);
+  host.addEventListener('click', onHsClick);
+  if (modal) modal.addEventListener('click', onHsClick);
   if (miniStage) {
     miniStage.addEventListener('pointerdown', onMiniDown);
     miniStage.addEventListener('pointermove', onMiniMove);
@@ -452,6 +613,8 @@ function createApp(host, opts) {
     modalOpen = false;
     if (expandBtn) expandBtn.removeEventListener('click', onExpandClick);
     if (closeBtn) closeBtn.removeEventListener('click', onCloseClick);
+    host.removeEventListener('click', onHsClick);
+    if (modal) { modal.removeEventListener('click', onHsClick); modal.classList.remove('ar-loaded'); }
     if (miniStage) {
       miniStage.removeEventListener('pointerdown', onMiniDown);
       miniStage.removeEventListener('pointermove', onMiniMove);
@@ -499,9 +662,18 @@ function createApp(host, opts) {
         vyaw: Math.round(cam.v.yaw * 1000) / 1000, vpitch: Math.round(cam.v.pitch * 1000) / 1000,
         frames: frames, dpr: dpr, width: width, height: height, hasGL: !!gl,
         contextLost: contextLost, visible: visible, ptrs: ptrs.size,
-        tris: gl ? gl.tris : 0, verts: gl ? gl.verts : 0
+        tris: gl ? gl.tris : 0, verts: gl ? gl.verts : 0,
+        selected: selectedId,
+        descMini: hsRefs.mini && hsRefs.mini.descTxt ? hsRefs.mini.descTxt.textContent : '',
+        descModal: hsRefs.modal && hsRefs.modal.descTxt ? hsRefs.modal.descTxt.textContent : '',
+        hotspotName: hsRefs.modal && hsRefs.modal.descName ? hsRefs.modal.descName.textContent : '',
+        hotspots: HOTSPOTS.map(function (h) {
+          return { id: h.id, x: Math.round((h._sx || 0) * 10) / 10, y: Math.round((h._sy || 0) * 10) / 10,
+            dot: Math.round((h._dot || 0) * 100) / 100, behind: (h._dot || 0) < 0.02, on: selectedId === h.id };
+        })
       };
     },
+    selectHotspot: selectHotspot,
     settle: function () {
       if (!gl) return;
       cam.v.yaw = 0; cam.v.pitch = 0; rcTween = null;
@@ -529,12 +701,13 @@ export function unmountCard() {
 export function closeModal() { if (active) active.closeModal(); }
 export function openModal() { if (active) active.openModal(); }
 export function resetView() { if (active) active.resetView(); }
+export function selectHotspot(id) { if (active) active.selectHotspot(id); }
 export function getState() { return active ? active.getState() : { mounted: false }; }
 export function settle() { if (active) active.settle(); }
 
 if (typeof window !== 'undefined') {
   window.BDArtifact3D = {
     mount: mount, unmountCard: unmountCard, closeModal: closeModal, openModal: openModal,
-    resetView: resetView, getState: getState, settle: settle, CREDIT: CREDIT
+    resetView: resetView, selectHotspot: selectHotspot, getState: getState, settle: settle, CREDIT: CREDIT
   };
 }
