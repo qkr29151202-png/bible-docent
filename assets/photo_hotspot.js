@@ -89,6 +89,64 @@ function createApp(host, opts) {
 
   function findPin(n) { for (let i = 0; i < pins.length; i++) if (pins[i].id === n) return pins[i]; return null; }
 
+  /* ---------- [↺ 전체] 복귀 (선택 해제 + 1.0× 전체 보기) ---------- */
+  function isFocused() { return selected > 0 && !!findPin(selected); }
+
+  function ensureResetUI() {
+    if (host && !host.querySelector('[data-ph-reset]')) {
+      const topbar = host.querySelector('.ph-topbar');
+      if (topbar) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'ph-reset'; b.setAttribute('data-ph-reset', '');
+        b.setAttribute('aria-label', '전체 사진 보기로 되돌리기');
+        b.innerHTML = '<span class="ph-reset-ico" aria-hidden="true">↺</span> 전체';
+        b.hidden = true;
+        topbar.insertBefore(b, topbar.querySelector('[data-ph-expand]'));
+      }
+    }
+    if (modal && !modal.querySelector('[data-ph-reset]')) {
+      const top = modal.querySelector('.ph-m-top');
+      if (top) {
+        const b2 = document.createElement('button');
+        b2.type = 'button'; b2.className = 'ph-reset'; b2.setAttribute('data-ph-reset', '');
+        b2.setAttribute('aria-label', '전체 사진 보기로 되돌리기');
+        b2.innerHTML = '<span class="ph-reset-ico" aria-hidden="true">↺</span> 전체';
+        b2.hidden = true;
+        top.insertBefore(b2, top.querySelector('.ph-m-close') || null);
+      }
+    }
+    updateResetUI();
+  }
+
+  function updateResetUI() {
+    const on = isFocused();
+    [host, modal].forEach(function (root) {
+      if (!root) return;
+      root.querySelectorAll('[data-ph-reset]').forEach(function (b) { b.hidden = !on; });
+    });
+  }
+
+  function clearSelection() {
+    if (!selected) return;
+    makeActive();
+    selected = 0;
+    markPinSelection();
+    const sc = curScene();
+    const dd = (sc && sc.defaultDesc) || { mini: '', modal: '' };
+    setDesc(dd.mini, '', false);
+    if (modalOpen) {
+      if (mName) mName.textContent = '';
+      if (mDescTxt) { mDescTxt.textContent = dd.modal; mDescTxt.classList.add('on'); }
+    }
+    view.mini = { s: 1, tx: 0, ty: 0 };
+    layout('mini'); applyTransform('mini', false);
+    if (modalOpen) {
+      view.modal = { s: 1, tx: 0, ty: 0 };
+      layout('modal'); applyTransform('modal', false);
+    }
+    updateResetUI();
+  }
+
   /* ---------- 장면(scenes) ---------- */
   function normalizeScenes(it) {
     if (it && it.scenes && it.scenes.length) return it.scenes.slice();
@@ -183,6 +241,7 @@ function createApp(host, opts) {
         if (el.classList.contains('ph-chip')) el.setAttribute('aria-selected', on ? 'true' : 'false');
       });
     });
+    updateResetUI();
   }
 
   function setScene(sceneId, o) {
@@ -401,12 +460,14 @@ function createApp(host, opts) {
     }
   }
 
-  function selectPin(n, instant, noEnter) {
+  function selectPin(n, instant, noEnter, noToggle) {
     makeActive();
     if (!loaded) return;
     const p = findPin(n);
     if (!p) return;
     if (p.enterScene && !noEnter) { setScene(p.enterScene); return; }
+    // 이미 선택된 핀·칩을 한 번 더 탭하면 선택을 풀고 1.0× 전체 보기로 돌아간다
+    if (!noToggle && isFocused() && selected === n) { clearSelection(); return; }
     selected = n;
     refreshSelUI();
     focusPin('mini', p, instant);
@@ -489,7 +550,7 @@ function createApp(host, opts) {
       const ids = pins.map(function (p) { return p.id; });
       const i = ids.indexOf(selected);
       const ni = (i + (e.key === 'ArrowRight' ? 1 : -1) + ids.length) % ids.length;
-      selectPin(ids[ni]);
+      selectPin(ids[ni], false, false, true);
       return;
     }
     e.stopPropagation();
@@ -556,6 +617,7 @@ function createApp(host, opts) {
   }
 
   /* ---------- 모달 사진 핀치·드래그 ---------- */
+  let tapInfo = null;
   function onDown(e) {
     if (!modalOpen) return;
     if (e.target && e.target.closest && e.target.closest('[data-ph-pin]')) return;
@@ -564,9 +626,11 @@ function createApp(host, opts) {
     ptr.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (ptr.size === 1) {
       drag = { x: e.clientX, y: e.clientY };
+      tapInfo = { x: e.clientX, y: e.clientY, ok: true };
       if (mFrame) mFrame.classList.add('no-anim');
     } else if (ptr.size === 2) {
       drag = null;
+      tapInfo = null;
       const a = Array.from(ptr.values());
       pinch = { d0: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, s0: view.modal.s };
     }
@@ -585,6 +649,7 @@ function createApp(host, opts) {
       return;
     }
     if (drag && mFrame) {
+      if (tapInfo && (Math.abs(e.clientX - tapInfo.x) + Math.abs(e.clientY - tapInfo.y) > 8)) tapInfo.ok = false;
       const w = mFrame.clientWidth || 1, h = mFrame.clientHeight || 1;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag.x = e.clientX; drag.y = e.clientY;
@@ -601,8 +666,11 @@ function createApp(host, opts) {
       drag = { x: rest.x, y: rest.y };
       pinch = null;
     } else if (ptr.size === 0) {
-      drag = null; pinch = null;
+      const wasTap = !!(tapInfo && tapInfo.ok);
+      drag = null; pinch = null; tapInfo = null;
       if (mFrame) mFrame.classList.remove('no-anim');
+      // 사진 배경을 탭하면 선택 해제 + 1.0× 전체 보기로 복귀
+      if (wasTap && isFocused()) clearSelection();
     }
   }
   function onWheel(e) {
@@ -641,15 +709,19 @@ function createApp(host, opts) {
   /* ---------- 바인딩 ---------- */
   function onHostClick(e) {
     if (!e.target || !e.target.closest) return;
+    if (e.target.closest('[data-ph-reset]')) { e.preventDefault(); e.stopPropagation(); clearSelection(); return; }
     const sb = e.target.closest('[data-ph-scene]');
     if (sb) { e.preventDefault(); e.stopPropagation(); setScene(sb.getAttribute('data-ph-scene')); return; }
     if (e.target.closest('[data-ph-cta]')) { e.preventDefault(); e.stopPropagation(); toggleScene(); return; }
     if (e.target.closest('[data-ph-expand]')) { e.preventDefault(); e.stopPropagation(); openModal(); return; }
     const b = e.target.closest('[data-ph-pin]');
-    if (b) { e.preventDefault(); e.stopPropagation(); selectPin(Number(b.getAttribute('data-ph-pin'))); }
+    if (b) { e.preventDefault(); e.stopPropagation(); selectPin(Number(b.getAttribute('data-ph-pin'))); return; }
+    // 사진 배경 탭 → 선택 해제 + 1.0× 전체 보기
+    if (isFocused() && e.target.closest('[data-ph-view]')) { e.preventDefault(); e.stopPropagation(); clearSelection(); }
   }
   function onModalClick(e) {
     if (!modalOpen || !e.target || !e.target.closest) return;
+    if (e.target.closest('[data-ph-reset]')) { e.preventDefault(); e.stopPropagation(); clearSelection(); return; }
     const sb = e.target.closest('[data-ph-scene]');
     if (sb) { e.preventDefault(); e.stopPropagation(); setScene(sb.getAttribute('data-ph-scene')); return; }
     if (e.target.closest('[data-ph-cta]')) { e.preventDefault(); e.stopPropagation(); toggleScene(); return; }
@@ -662,6 +734,7 @@ function createApp(host, opts) {
     if (modalOpen) { layout('modal'); applyTransform('modal', true); }
   }
 
+  ensureResetUI();
   host.addEventListener('click', onHostClick);
   if (modal) modal.addEventListener('click', onModalClick);
   if (closeBtn) closeBtn.addEventListener('click', onCloseClick);
@@ -686,6 +759,7 @@ function createApp(host, opts) {
       modal.removeEventListener('click', onModalClick);
       modal.querySelectorAll('.ph-scenetog').forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
       modal.querySelectorAll('[data-ph-cta]').forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
+      modal.querySelectorAll('[data-ph-reset]').forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
     }
     if (closeBtn) closeBtn.removeEventListener('click', onCloseClick);
     window.removeEventListener('resize', onResize);
@@ -699,6 +773,7 @@ function createApp(host, opts) {
     openModal: openModal,
     closeModal: function () { closeModal(false); },
     resetFocus: function () { resetFocus(modalOpen ? 'modal' : 'mini'); },
+    clearSelection: clearSelection,
     selectPin: selectPin,
     setScene: setScene,
     toggleScene: toggleScene,
@@ -707,7 +782,9 @@ function createApp(host, opts) {
       const ctaEl = host.querySelector('[data-ph-cta]');
       return {
         mounted: !disposed, loaded: loaded, loading: loading, error: loadError,
-        photoId: id, selected: selected, pinCount: pins.length,
+        photoId: id, selected: selected, focused: isFocused(), pinCount: pins.length,
+        resetVisible: !!(host.querySelector('[data-ph-reset]') && !host.querySelector('[data-ph-reset]').hidden),
+        modalResetVisible: !!(modal && modal.querySelector('[data-ph-reset]') && !modal.querySelector('[data-ph-reset]').hidden),
         mode: modalOpen ? 'modal' : 'mini', modalOpen: modalOpen,
         scene: sc ? sc.id : '', scenes: scenes.map(function (s) { return s.id; }),
         sceneLabel: sc ? (sc.label || '') : '',
@@ -754,12 +831,13 @@ export function openModal() { if (active) active.openModal(); }
 export function closeModal() { if (active) active.closeModal(); }
 export function resetFocus() { if (active) active.resetFocus(); }
 export function selectPin(n) { if (active) active.selectPin(n); }
+export function clearSelection() { if (active) active.clearSelection(); }
 export function setScene(id) { if (active) active.setScene(id); }
 export function getState() { return active ? active.getState() : { mounted: false }; }
 
 if (typeof window !== 'undefined') {
   window.BDPhotoHotspot = {
     mount: mount, unmountCard: unmountCard, openModal: openModal, closeModal: closeModal,
-    resetFocus: resetFocus, selectPin: selectPin, setScene: setScene, getState: getState
+    resetFocus: resetFocus, clearSelection: clearSelection, selectPin: selectPin, setScene: setScene, getState: getState
   };
 }

@@ -283,6 +283,53 @@ function createApp(host, opts, cfg) {
     }, 140);
   }
 
+  /* ---------- [↺ 전체] — 핀 선택·회전·확대 뒤 초기 전체 뷰로 되돌리기 ---------- */
+  let miniResetBtn = null, modalResetBtn = null;
+  function ensureResetUI() {
+    if (host && !host.querySelector('[data-ar-reset]')) {
+      const top = host.querySelector('.ar-topbar');
+      if (top) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'ar-reset'; b.setAttribute('data-ar-reset', '');
+        b.setAttribute('aria-label', '전체 보기로 되돌리기');
+        b.innerHTML = '<span class="ar-reset-ico" aria-hidden="true">↺</span> 전체';
+        b.hidden = true;
+        top.insertBefore(b, top.querySelector('[data-ar-expand]'));
+        miniResetBtn = b;
+      }
+    }
+    if (modal && !modal.querySelector('[data-ar-reset]')) {
+      const top = modal.querySelector('.ar3d-m-top');
+      if (top) {
+        const b2 = document.createElement('button');
+        b2.type = 'button'; b2.className = 'ar-reset'; b2.setAttribute('data-ar-reset', '');
+        b2.setAttribute('aria-label', '전체 보기로 되돌리기');
+        b2.innerHTML = '<span class="ar-reset-ico" aria-hidden="true">↺</span> 전체';
+        b2.hidden = true;
+        top.insertBefore(b2, top.querySelector('#ar3d-close') || null);
+        modalResetBtn = b2;
+      }
+    }
+    updateResetUI();
+  }
+  function camMoved() {
+    if (Math.abs(cam.zoom - INIT.zoom) > 0.02) return true;
+    if (Math.abs(cam.yaw - INIT.yaw) > 0.05 || Math.abs(cam.pitch - INIT.pitch) > 0.05) return true;
+    if (Math.abs(cam.tx) + Math.abs(cam.ty) + Math.abs(cam.tz) > 0.05) return true;
+    return false;
+  }
+  function updateResetUI() {
+    const on = selectedId !== 0 || camMoved();
+    if (miniResetBtn && miniResetBtn.hidden === on) miniResetBtn.hidden = !on;
+    const mb = modal ? modal.querySelector('[data-ar-reset]') : null;
+    if (mb && mb.hidden === on) mb.hidden = !on;
+  }
+  function onResetClick(e) {
+    if (!e.target || !e.target.closest || !e.target.closest('[data-ar-reset]')) return;
+    e.preventDefault(); e.stopPropagation();
+    resetView();
+  }
+
   function applySelection(instant) {
     const h = selectedId ? HOTSPOTS[selectedId - 1] : null;
     [host, modal].forEach(function (root) {
@@ -295,6 +342,7 @@ function createApp(host, opts, cfg) {
     });
     setHsDesc(hsRefs.mini, h ? h.short : DEFAULT_DESC.mini, null, instant);
     setHsDesc(hsRefs.modal, h ? h.long : DEFAULT_DESC.modal, h ? h.name : DEFAULT_NAME, instant);
+    updateResetUI();
   }
 
   function selectHotspot(id) {
@@ -518,6 +566,7 @@ function createApp(host, opts, cfg) {
     applyCamera();
     gl.renderer.render(gl.scene, gl.camera);
     updateHotspots();
+    updateResetUI();
     frames++;
   }
   function requestRender() {
@@ -664,6 +713,7 @@ function createApp(host, opts, cfg) {
   }
   function onMiniDown(e) {
     if (e.target && e.target.closest && e.target.closest('[data-ar-expand]')) return;
+    if (e.target && e.target.closest && e.target.closest('[data-ar-reset]')) return;
     if (e.target && e.target.closest && e.target.closest('[data-ar-hs]')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (e.pointerType !== 'mouse' && ptrs.size >= 1) return;   // 미니는 한 손가락 회전만
@@ -744,6 +794,7 @@ function createApp(host, opts, cfg) {
   /* ---------- 바인딩·관찰 ---------- */
   function onExpandClick(e) { e.preventDefault(); e.stopPropagation(); openModal(); }
   function onCloseClick(e) { e.preventDefault(); e.stopPropagation(); closeModal(); }
+  ensureResetUI();
   function onMiniDbl(e) { if (e.target && e.target.closest && e.target.closest('[data-ar-hs]')) return; e.preventDefault(); resetView(); }
   function onModalDbl(e) {
     if (e.target && e.target.closest && e.target.closest('#ar3d-close')) return;
@@ -760,7 +811,8 @@ function createApp(host, opts, cfg) {
   hsRefs.modal = buildHs(modal);
   applySelection(true);
   host.addEventListener('click', onHsClick);
-  if (modal) modal.addEventListener('click', onHsClick);
+  host.addEventListener('click', onResetClick);
+  if (modal) { modal.addEventListener('click', onHsClick); modal.addEventListener('click', onResetClick); }
   if (miniStage) {
     miniStage.addEventListener('pointerdown', onMiniDown);
     miniStage.addEventListener('pointermove', onMiniMove);
@@ -799,7 +851,16 @@ function createApp(host, opts, cfg) {
     if (expandBtn) expandBtn.removeEventListener('click', onExpandClick);
     if (closeBtn) closeBtn.removeEventListener('click', onCloseClick);
     host.removeEventListener('click', onHsClick);
-    if (modal) { modal.removeEventListener('click', onHsClick); modal.classList.remove('ar-loaded'); }
+    host.removeEventListener('click', onResetClick);
+    if (modal) {
+      modal.removeEventListener('click', onHsClick);
+      modal.removeEventListener('click', onResetClick);
+      modal.classList.remove('ar-loaded');
+      const mr = modal.querySelector('[data-ar-reset]');
+      if (mr && mr.parentNode) mr.parentNode.removeChild(mr);
+      modalResetBtn = null;
+    }
+    miniResetBtn = null;
     if (miniStage) {
       miniStage.removeEventListener('pointerdown', onMiniDown);
       miniStage.removeEventListener('pointermove', onMiniMove);

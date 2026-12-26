@@ -207,6 +207,86 @@ function createApp(host, opts, cfg) {
 
   function findPin(id) { for (let i = 0; i < pins.length; i++) if (pins[i].id === id) return pins[i]; return null; }
 
+  /* ---------- [↺ 전체] — 핀 선택·회전·확대 뒤 초기 전체 뷰로 되돌리기 ---------- */
+  let miniResetBtn = null, modalResetBtn = null;
+  function ensureResetUI() {
+    if (host && !host.querySelector('[data-t3d-reset]')) {
+      const top = host.querySelector('.ar-topbar');
+      if (top) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'ar-reset'; b.setAttribute('data-t3d-reset', '');
+        b.setAttribute('aria-label', '전체 보기로 되돌리기');
+        b.innerHTML = '<span class="ar-reset-ico" aria-hidden="true">↺</span> 전체';
+        b.hidden = true;
+        top.insertBefore(b, top.querySelector('[data-t3d-expand]'));
+        miniResetBtn = b;
+      }
+    }
+    if (modal && !modal.querySelector('[data-t3d-reset]')) {
+      const top = modal.querySelector('.ar3d-m-top');
+      if (top) {
+        const b2 = document.createElement('button');
+        b2.type = 'button'; b2.className = 'ar-reset'; b2.setAttribute('data-t3d-reset', '');
+        b2.setAttribute('aria-label', '전체 보기로 되돌리기');
+        b2.innerHTML = '<span class="ar-reset-ico" aria-hidden="true">↺</span> 전체';
+        b2.hidden = true;
+        top.insertBefore(b2, top.querySelector('#t3d-close') || null);
+        modalResetBtn = b2;
+      }
+    }
+    updateResetUI();
+  }
+  function camMoved() {
+    if (Math.abs(cam.zoom - INIT.zoom) > 0.02) return true;
+    if (Math.abs(cam.yaw - INIT.yaw) > 0.05 || Math.abs(cam.pitch - INIT.pitch) > 0.05) return true;
+    if (Math.abs(cam.tx) + Math.abs(cam.ty) + Math.abs(cam.tz) > 0.05) return true;
+    return false;
+  }
+  function needsReset() {
+    if (modalOpen) {
+      if (modalView === 'photo') return selectedId !== 0 || photoView.modal.s > 1.02 || Math.abs(photoView.modal.tx) > 0.01 || Math.abs(photoView.modal.ty) > 0.01;
+      return selectedId !== 0 || camMoved();
+    }
+    if (viewMode === 'photo') return selectedId !== 0 || photoView.mini.s > 1.02 || Math.abs(photoView.mini.tx) > 0.01 || Math.abs(photoView.mini.ty) > 0.01;
+    return selectedId !== 0 || camMoved();
+  }
+  function updateResetUI() {
+    const on = needsReset();
+    if (miniResetBtn && miniResetBtn.hidden === on) miniResetBtn.hidden = !on;
+    const mb = modal ? modal.querySelector('[data-t3d-reset]') : null;
+    if (mb && mb.hidden === on) mb.hidden = !on;
+  }
+  function onResetClick(e) {
+    if (!e.target || !e.target.closest || !e.target.closest('[data-t3d-reset]')) return;
+    e.preventDefault(); e.stopPropagation();
+    resetAll();
+  }
+  /* [↺ 전체] — 모드(현장 사진 ↔ 3D)·핀 선택·회전·확대를 모조리 초기 전체 뷰로 되돌린다 */
+  function resetAll() {
+    makeActive();
+    clearTimeout(crossTimer); crossTimer = 0;
+    hsTween = null;
+    if (modalOpen) {
+      if (modalView === 'photo') setModalView('split');
+    } else if (viewMode === 'photo') {
+      setViewMode('3d');
+    }
+    resetPhotoView('mini', true);
+    if (modalOpen) resetPhotoView('modal', true);
+    selectedId = 0;
+    applySelection(false);
+    if (pins.length) setStripPhoto(pins[0]);
+    cam.v.yaw = 0; cam.v.pitch = 0;
+    rcTween = {
+      t: 0, y0: cam.yaw, p0: cam.pitch, z0: cam.zoom,
+      t0: [cam.tx, cam.ty, cam.tz],
+      y1: INIT.yaw, p1: INIT.pitch, z1: INIT.zoom, t1: [0, 0, 0]
+    };
+    rcTween.y1 = cam.yaw + Math.atan2(Math.sin(INIT.yaw - cam.yaw), Math.cos(INIT.yaw - cam.yaw));
+    ensureLoop();
+    updateResetUI();
+  }
+
   function applySelection(instant) {
     const h = selectedId ? findPin(selectedId) : null;
     [host, modalOpen ? modal : null].forEach(function (root) {
@@ -223,6 +303,7 @@ function createApp(host, opts, cfg) {
       syncPanelH();
       setTimeout(syncPanelH, 180);
     }
+    updateResetUI();
   }
 
   /* ---------- 현장 사진 레이어 ---------- */
@@ -297,6 +378,7 @@ function createApp(host, opts, cfg) {
     ref.frame.classList.toggle('no-anim', !!instant);
     ref.frame.style.transform = 'translate(-50%, -50%) translate(' + pv.tx.toFixed(3) + '%, ' + pv.ty.toFixed(3) + '%) scale(' + pv.s.toFixed(4) + ')';
     ref.frame.style.setProperty('--t3d-zoom', pv.s.toFixed(4));
+    updateResetUI();
     if (instant) {
       // 다음 프레임부터 애니메이션 복원
       requestAnimationFrame(function () { if (ref.frame) ref.frame.classList.remove('no-anim'); });
@@ -804,6 +886,7 @@ function createApp(host, opts, cfg) {
     applyCamera();
     gl.renderer.render(gl.scene, gl.camera);
     updateHotspots();
+    updateResetUI();
     frames++;
   }
   function requestRender() { dirty = true; ensureLoop(); }
@@ -1016,6 +1099,7 @@ function createApp(host, opts, cfg) {
   }
   function onMiniDown(e) {
     if (e.target && e.target.closest && e.target.closest('[data-t3d-expand]')) return;
+    if (e.target && e.target.closest && e.target.closest('[data-t3d-reset]')) return;
     if (e.target && e.target.closest && e.target.closest('[data-t3d-hs]')) return;
     if (e.target && e.target.closest && e.target.closest('[data-t3d-mode]')) return;
     if (e.target && e.target.closest && e.target.closest('[data-t3d-photo]')) return;
@@ -1187,6 +1271,7 @@ function createApp(host, opts, cfg) {
     clearTimeout(crossTimer); crossTimer = 0;
     selectedId = 0;
     applySelection(false);
+    if (pins.length) setStripPhoto(pins[0]);
     rcTween = {
       t: 0, y0: cam.yaw, p0: cam.pitch, z0: cam.zoom,
       t0: [cam.tx, cam.ty, cam.tz],
@@ -1199,6 +1284,7 @@ function createApp(host, opts, cfg) {
   /* ---------- 바인딩·관찰 ---------- */
   function onExpandClick(e) { e.preventDefault(); e.stopPropagation(); openModal(); }
   function onCloseClick(e) { if (!modalOpen) return; e.preventDefault(); e.stopPropagation(); closeModal(); }
+  ensureResetUI();
   function onMiniDbl(e) {
     if (e.target && e.target.closest && (e.target.closest('[data-t3d-hs]') || e.target.closest('[data-t3d-mode]') || e.target.closest('[data-t3d-photo]'))) return;
     e.preventDefault(); resetView();
@@ -1215,10 +1301,12 @@ function createApp(host, opts, cfg) {
   if (closeBtn) closeBtn.addEventListener('click', onCloseClick);
   host.addEventListener('click', onHsClick);
   host.addEventListener('click', onModeClick);
+  host.addEventListener('click', onResetClick);
   if (modal) {
     modal.addEventListener('click', onHsClick);
     modal.addEventListener('click', onModeClick);
     modal.addEventListener('click', onModalViewClick);
+    modal.addEventListener('click', onResetClick);
   }
   if (miniStage) {
     miniStage.addEventListener('pointerdown', onMiniDown);
@@ -1260,11 +1348,16 @@ function createApp(host, opts, cfg) {
     if (closeBtn) closeBtn.removeEventListener('click', onCloseClick);
     host.removeEventListener('click', onHsClick);
     host.removeEventListener('click', onModeClick);
+    host.removeEventListener('click', onResetClick);
     if (modal) {
       modal.removeEventListener('click', onHsClick);
       modal.removeEventListener('click', onModeClick);
       modal.removeEventListener('click', onModalViewClick);
+      modal.removeEventListener('click', onResetClick);
+      if (modalResetBtn && modalResetBtn.parentNode) modalResetBtn.parentNode.removeChild(modalResetBtn);
+      modalResetBtn = null;
     }
+    miniResetBtn = null;
     if (miniStage) {
       miniStage.removeEventListener('pointerdown', onMiniDown);
       miniStage.removeEventListener('pointermove', onMiniMove);
@@ -1318,6 +1411,8 @@ function createApp(host, opts, cfg) {
         mode: modalOpen ? 'modal' : 'mini', modalOpen: modalOpen, dragging: dragging,
         viewMode: viewMode,
         modalView: modalView,
+        resetVisible: !!(miniResetBtn && !miniResetBtn.hidden),
+        modalResetVisible: !!(modalResetBtn && !modalResetBtn.hidden),
         split: modalOpen && modalView === 'split',
         stripPin: stripPinId,
         stripSrc: (stripImgs[stripActive] && stripImgs[stripActive].classList.contains('on')) ? (stripImgs[stripActive].getAttribute('data-src') || '') : '',
