@@ -1,8 +1,8 @@
 {
  "name": "성경 도슨트 오프라인 매니페스트",
- "version": "20261227-0240",
- "generatedAt": "2026-12-27T02:42:47+09:00",
- "totalBytes": 196366155,
+ "version": "20261227-0424",
+ "generatedAt": "2026-12-27T04:24:09+09:00",
+ "totalBytes": 198571275,
  "count": 423,
  "shell": {
   "count": 23,
@@ -10,7 +10,7 @@
  },
  "media": {
   "count": 400,
-  "bytes": 192537660
+  "bytes": 194742780
  },
  "files": [
   {
@@ -140,7 +140,7 @@
   },
   {
    "url": "assets/audio/r02-full.mp3",
-   "bytes": 5324396,
+   "bytes": 5304812,
    "kind": "media"
   },
   {
@@ -150,7 +150,7 @@
   },
   {
    "url": "assets/audio/r03-full.mp3",
-   "bytes": 5409068,
+   "bytes": 5543084,
    "kind": "media"
   },
   {
@@ -160,7 +160,7 @@
   },
   {
    "url": "assets/audio/r04-full.mp3",
-   "bytes": 5276012,
+   "bytes": 5920748,
    "kind": "media"
   },
   {
@@ -170,7 +170,7 @@
   },
   {
    "url": "assets/audio/r05-full.mp3",
-   "bytes": 5274284,
+   "bytes": 5378540,
    "kind": "media"
   },
   {
@@ -200,7 +200,7 @@
   },
   {
    "url": "assets/audio/r08-full.mp3",
-   "bytes": 5435372,
+   "bytes": 5694380,
    "kind": "media"
   },
   {
@@ -210,7 +210,7 @@
   },
   {
    "url": "assets/audio/r09-full.mp3",
-   "bytes": 5957996,
+   "bytes": 6003116,
    "kind": "media"
   },
   {
@@ -230,7 +230,7 @@
   },
   {
    "url": "assets/audio/r11-full.mp3",
-   "bytes": 5607404,
+   "bytes": 6199532,
    "kind": "media"
   },
   {
@@ -280,7 +280,7 @@
   },
   {
    "url": "assets/audio/r16-full.mp3",
-   "bytes": 5050028,
+   "bytes": 5495468,
    "kind": "media"
   },
   {

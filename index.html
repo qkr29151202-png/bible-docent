@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261227-0240">
+<meta name="app-version" content="20261227-0424">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v2'); if (!_fs) { var _fs1 = localStorage.getItem('bible_docent_fontsize_v1'); _fs = _fs1 === 'sm' ? 'xs' : (_fs1 === 'lg' ? 'xl' : (_fs1 === 'md' ? 'md' : '')); } if (_fs === 'xs' || _fs === 'sm' || _fs === 'md' || _fs === 'lg' || _fs === 'xl') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon4">
@@ -8754,21 +8754,21 @@
      ============================================================ */
   var AUDIO_TRACKS = {
     r01: { summaryKey: 'assets/audio/r01-summary.mp3', fullKey: 'assets/audio/r01-full.mp3', chapters: { summary: [0.0, 53.8, 103.6, 182.5, 182.5], full: [0.0, 129.9, 311.0, 447.3, 566.9] } },
-    r02: { summaryKey: 'assets/audio/r02-summary.mp3', fullKey: 'assets/audio/r02-full.mp3', chapters: { summary: [0.0, 71.3, 139.3, 232.5, 232.5], full: [0.0, 133.3, 247.9, 374.9, 501.3] } },
-    r03: { summaryKey: 'assets/audio/r03-summary.mp3', fullKey: 'assets/audio/r03-full.mp3', chapters: { summary: [0.0, 53.8, 102.8, 196.0, 196.0], full: [0.0, 129.9, 269.4, 385.4, 533.8] } },
-    r04: { summaryKey: 'assets/audio/r04-summary.mp3', fullKey: 'assets/audio/r04-full.mp3', chapters: { summary: [0.0, 60.9, 114.3, 212.2, 212.2], full: [0.0, 128.4, 241.6, 396.1, 508.3] } },
-    r05: { summaryKey: 'assets/audio/r05-summary.mp3', fullKey: 'assets/audio/r05-full.mp3', chapters: { summary: [0.0, 53.3, 109.0, 199.0, 199.0], full: [0.0, 127.8, 265.4, 400.4, 535.4] } },
+    r02: { summaryKey: 'assets/audio/r02-summary.mp3', fullKey: 'assets/audio/r02-full.mp3', chapters: { summary: [0.0, 71.3, 139.3, 232.5, 232.5], full: [0.0, 119.3, 239.3, 372.4, 498.8] } },
+    r03: { summaryKey: 'assets/audio/r03-summary.mp3', fullKey: 'assets/audio/r03-full.mp3', chapters: { summary: [0.0, 53.8, 102.8, 196.0, 196.0], full: [0.0, 120.0, 299.5, 416.3, 563.1] } },
+    r04: { summaryKey: 'assets/audio/r04-summary.mp3', fullKey: 'assets/audio/r04-full.mp3', chapters: { summary: [0.0, 60.9, 114.3, 212.2, 212.2], full: [0.0, 113.0, 222.5, 437.0, 539.5] } },
+    r05: { summaryKey: 'assets/audio/r05-summary.mp3', fullKey: 'assets/audio/r05-full.mp3', chapters: { summary: [0.0, 53.3, 109.0, 199.0, 199.0], full: [0.0, 127.8, 265.4, 397.0, 549.5] } },
     r06: { summaryKey: 'assets/audio/r06-summary.mp3', fullKey: 'assets/audio/r06-full.mp3', chapters: { summary: [0.0, 74.7, 132.5, 220.9, 220.9], full: [0.0, 137.6, 265.1, 392.9, 524.0] } },
     r07: { summaryKey: 'assets/audio/r07-summary.mp3', fullKey: 'assets/audio/r07-full.mp3', chapters: { summary: [0.0, 57.8, 118.2, 215.6, 215.6], full: [0.0, 129.5, 255.8, 391.3, 530.0] } },
-    r08: { summaryKey: 'assets/audio/r08-summary.mp3', fullKey: 'assets/audio/r08-full.mp3', chapters: { summary: [0.0, 53.3, 99.8, 187.3, 187.3], full: [0.0, 129.5, 259.3, 432.3, 550.9] } },
-    r09: { summaryKey: 'assets/audio/r09-summary.mp3', fullKey: 'assets/audio/r09-full.mp3', chapters: { summary: [0.0, 65.4, 121.0, 208.7, 208.7], full: [0.0, 130.4, 281.9, 422.2, 572.1] } },
+    r08: { summaryKey: 'assets/audio/r08-summary.mp3', fullKey: 'assets/audio/r08-full.mp3', chapters: { summary: [0.0, 53.3, 99.8, 187.3, 187.3], full: [0.0, 129.5, 259.3, 445.8, 567.7] } },
+    r09: { summaryKey: 'assets/audio/r09-summary.mp3', fullKey: 'assets/audio/r09-full.mp3', chapters: { summary: [0.0, 65.4, 121.0, 208.7, 208.7], full: [0.0, 130.4, 281.9, 420.9, 570.7] } },
     r10: { summaryKey: 'assets/audio/r10-summary.mp3', fullKey: 'assets/audio/r10-full.mp3', chapters: { summary: [0.0, 58.2, 106.3, 195.7, 195.7], full: [0.0, 133.8, 286.6, 418.2, 591.3] } },
-    r11: { summaryKey: 'assets/audio/r11-summary.mp3', fullKey: 'assets/audio/r11-full.mp3', chapters: { summary: [0.0, 53.4, 102.6, 186.2, 186.2], full: [0.0, 115.1, 269.0, 413.5, 562.5] } },
+    r11: { summaryKey: 'assets/audio/r11-summary.mp3', fullKey: 'assets/audio/r11-full.mp3', chapters: { summary: [0.0, 53.4, 102.6, 186.2, 186.2], full: [0.0, 116.9, 325.7, 474.6, 627.9] } },
     r12: { summaryKey: 'assets/audio/r12-summary.mp3', fullKey: 'assets/audio/r12-full.mp3', chapters: { summary: [0.0, 64.1, 119.3, 204.5, 204.5], full: [0.0, 137.9, 278.8, 433.4, 564.3] } },
     r13: { summaryKey: 'assets/audio/r13-summary.mp3', fullKey: 'assets/audio/r13-full.mp3', chapters: { summary: [0.0, 59.1, 108.0, 188.6, 188.6], full: [0.0, 130.6, 253.0, 395.2, 541.5] } },
     r14: { summaryKey: 'assets/audio/r14-summary.mp3', fullKey: 'assets/audio/r14-full.mp3', chapters: { summary: [0.0, 67.6, 121.0, 182.8, 182.8], full: [0.0, 129.7, 305.9, 424.4, 565.8] } },
     r15: { summaryKey: 'assets/audio/r15-summary.mp3', fullKey: 'assets/audio/r15-full.mp3', chapters: { summary: [0.0, 76.5, 130.7, 207.4, 207.4], full: [0.0, 125.2, 265.4, 393.9, 537.9] } },
-    r16: { summaryKey: 'assets/audio/r16-summary.mp3', fullKey: 'assets/audio/r16-full.mp3', chapters: { summary: [0.0, 75.6, 124.7, 195.3, 195.3], full: [0.0, 116.9, 250.2, 392.1, 510.3] } },
+    r16: { summaryKey: 'assets/audio/r16-summary.mp3', fullKey: 'assets/audio/r16-full.mp3', chapters: { summary: [0.0, 75.6, 124.7, 195.3, 195.3], full: [0.0, 131.3, 296.9, 437.1, 555.9] } },
     r17: { summaryKey: 'assets/audio/r17-summary.mp3', fullKey: 'assets/audio/r17-full.mp3', chapters: { summary: [0.0, 61.3, 115.3, 185.3, 185.3], full: [0.0, 132.2, 264.2, 426.9, 541.2] } },
   };
   var TTS_PLAY_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>';

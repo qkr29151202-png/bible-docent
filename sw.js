@@ -17,7 +17,7 @@
    ============================================================ */
 'use strict';
 
-const SW_VERSION = '20261227-0240';
+const SW_VERSION = '20261227-0424';
 
 const SHELL_PREFIX = 'bd-shell-';
 const SHELL_CACHE = SHELL_PREFIX + SW_VERSION;   // 앱 버전별 — activate 때 이전 버전 삭제
