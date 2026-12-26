@@ -1,0 +1,2122 @@
+{
+ "name": "성경 도슨트 오프라인 매니페스트",
+ "version": "20261227-0100",
+ "generatedAt": "2026-12-27T01:09:46+09:00",
+ "totalBytes": 194644224,
+ "count": 421,
+ "shell": {
+  "count": 23,
+  "bytes": 3764879
+ },
+ "media": {
+  "count": 398,
+  "bytes": 190879345
+ },
+ "files": [
+  {
+   "url": "index.html",
+   "bytes": 765738,
+   "kind": "shell"
+  },
+  {
+   "url": "manifest.json",
+   "bytes": 622,
+   "kind": "shell"
+  },
+  {
+   "url": "apple-touch-icon.png",
+   "bytes": 31476,
+   "kind": "shell"
+  },
+  {
+   "url": "favicon-32.png",
+   "bytes": 1500,
+   "kind": "shell"
+  },
+  {
+   "url": "icon-192.png",
+   "bytes": 35557,
+   "kind": "shell"
+  },
+  {
+   "url": "icon-512.png",
+   "bytes": 240298,
+   "kind": "shell"
+  },
+  {
+   "url": "icon-1024.png",
+   "bytes": 744990,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/artifact3d.js",
+   "bytes": 46948,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/creation3d.js",
+   "bytes": 68943,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/photo_hotspot.js",
+   "bytes": 34024,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/terrain3d.js",
+   "bytes": 64423,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/photo_hotspots.json",
+   "bytes": 60178,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/vendor/BufferGeometryUtils.js",
+   "bytes": 31784,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/vendor/DRACOLoader.js",
+   "bytes": 13715,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/vendor/GLTFLoader.js",
+   "bytes": 110282,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/vendor/draco/draco_decoder.js",
+   "bytes": 512465,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/vendor/draco/draco_decoder.wasm",
+   "bytes": 192420,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/vendor/draco/draco_wasm_wrapper.js",
+   "bytes": 58456,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/vendor/three.module.min.js",
+   "bytes": 691648,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/maps/bible_base_map.json",
+   "bytes": 147,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/maps/bible_borders.js",
+   "bytes": 31533,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/maps/bible_nt_borders.js",
+   "bytes": 27585,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/maps/bible_nt_map.json",
+   "bytes": 147,
+   "kind": "shell"
+  },
+  {
+   "url": "assets/audio/r01-full.mp3",
+   "bytes": 5554988,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r01-summary.mp3",
+   "bytes": 1875692,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r02-full.mp3",
+   "bytes": 5324396,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r02-summary.mp3",
+   "bytes": 2272364,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r03-full.mp3",
+   "bytes": 5409068,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r03-summary.mp3",
+   "bytes": 1946732,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r04-full.mp3",
+   "bytes": 5276012,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r04-summary.mp3",
+   "bytes": 2120684,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r05-full.mp3",
+   "bytes": 5274284,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r05-summary.mp3",
+   "bytes": 1979372,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r06-full.mp3",
+   "bytes": 5111852,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r06-summary.mp3",
+   "bytes": 2188844,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r07-full.mp3",
+   "bytes": 5317292,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r07-summary.mp3",
+   "bytes": 2141036,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r08-full.mp3",
+   "bytes": 5435372,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r08-summary.mp3",
+   "bytes": 1922732,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r09-full.mp3",
+   "bytes": 5957996,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r09-summary.mp3",
+   "bytes": 2125100,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r10-full.mp3",
+   "bytes": 5762348,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r10-summary.mp3",
+   "bytes": 1955564,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r11-full.mp3",
+   "bytes": 5607404,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r11-summary.mp3",
+   "bytes": 1894124,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r12-full.mp3",
+   "bytes": 5942828,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r12-summary.mp3",
+   "bytes": 2068268,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r13-full.mp3",
+   "bytes": 5630828,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r13-summary.mp3",
+   "bytes": 1916972,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r14-full.mp3",
+   "bytes": 5814380,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r14-summary.mp3",
+   "bytes": 1856300,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r15-full.mp3",
+   "bytes": 5412332,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r15-summary.mp3",
+   "bytes": 2086700,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r16-full.mp3",
+   "bytes": 5050028,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r16-summary.mp3",
+   "bytes": 1968044,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r17-full.mp3",
+   "bytes": 5565740,
+   "kind": "media"
+  },
+  {
+   "url": "assets/audio/r17-summary.mp3",
+   "bytes": 1897196,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r01-adam.webp",
+   "bytes": 316778,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r01-euphrates.webp",
+   "bytes": 223304,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r01-gilgamesh.webp",
+   "bytes": 592384,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r02-beersheba.webp",
+   "bytes": 409778,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r02-mari.webp",
+   "bytes": 274984,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r02-ur.webp",
+   "bytes": 88464,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r03-merneptah.webp",
+   "bytes": 589016,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r03-redsea-nuweiba.webp",
+   "bytes": 152500,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r03-sinai-jebel.webp",
+   "bytes": 267812,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r04-nebo-view.webp",
+   "bytes": 141964,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r04-paran-wadi.webp",
+   "bytes": 102666,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r04-zin-valley.webp",
+   "bytes": 183800,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r05-amarna-megiddo.webp",
+   "bytes": 401404,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r05-jordan-yardenit.webp",
+   "bytes": 525310,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r05-telles-sultan.webp",
+   "bytes": 422858,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r06-elah-valley.webp",
+   "bytes": 344098,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r06-gihon-spring.webp",
+   "bytes": 179290,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r06-teldan.webp",
+   "bytes": 144914,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r07-holyland-model.webp",
+   "bytes": 321828,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r07-megiddo-aerial.webp",
+   "bytes": 313460,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r07-templemount-aerial.webp",
+   "bytes": 486614,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r08-carmel-hill.webp",
+   "bytes": 344118,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r08-mesha-stele.webp",
+   "bytes": 280798,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r08-obelisk.webp",
+   "bytes": 308678,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r09-ishtar.webp",
+   "bytes": 270588,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r09-lachish.webp",
+   "bytes": 426752,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r09-siloam-inscription.webp",
+   "bytes": 234168,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r10-cyrus.webp",
+   "bytes": 112474,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r10-persepolis.webp",
+   "bytes": 221654,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r10-yehud-coins.webp",
+   "bytes": 305636,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r11-capernaum-synagogue.webp",
+   "bytes": 321220,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r11-galilee-lake.webp",
+   "bytes": 83910,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r11-jordan-baptism.webp",
+   "bytes": 379836,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r12-caiaphas-ossuary.webp",
+   "bytes": 123930,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r12-pilate-stone.webp",
+   "bytes": 145386,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r12-titus-menorah.webp",
+   "bytes": 369990,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r13-caesarea-harbor.webp",
+   "bytes": 196424,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r13-pentecost.webp",
+   "bytes": 135002,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r13-theodotus-inscription.webp",
+   "bytes": 344094,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r14-bema-corinth.webp",
+   "bytes": 435044,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r14-erastus.webp",
+   "bytes": 518012,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r14-gallio-inscription.webp",
+   "bytes": 156366,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r15-appian-way.webp",
+   "bytes": 450786,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r15-ephesus-theatre.webp",
+   "bytes": 245128,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r15-rome.webp",
+   "bytes": 297270,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r16-cappadocia.webp",
+   "bytes": 115436,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r16-john-epistle-page.webp",
+   "bytes": 131740,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r16-sinaiticus.webp",
+   "bytes": 180510,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r17-apocalypse-cave.webp",
+   "bytes": 197192,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r17-horsemen.webp",
+   "bytes": 704338,
+   "kind": "media"
+  },
+  {
+   "url": "assets/art/r17-patmos-view.webp",
+   "bytes": 250860,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r01-dark.webp",
+   "bytes": 36004,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r01-light.webp",
+   "bytes": 36004,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r02-dark.webp",
+   "bytes": 25900,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r02-light.webp",
+   "bytes": 25900,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r03-dark.webp",
+   "bytes": 16574,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r03-light.webp",
+   "bytes": 16574,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r04-dark.webp",
+   "bytes": 15772,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r04-light.webp",
+   "bytes": 15772,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r05-dark.webp",
+   "bytes": 8994,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r05-light.webp",
+   "bytes": 8994,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r06-dark.webp",
+   "bytes": 8534,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r06-light.webp",
+   "bytes": 8534,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r07-dark.webp",
+   "bytes": 7832,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r07-light.webp",
+   "bytes": 7832,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r08-dark.webp",
+   "bytes": 19458,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r08-light.webp",
+   "bytes": 19458,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r09-dark.webp",
+   "bytes": 22610,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r09-light.webp",
+   "bytes": 22610,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r10-dark.webp",
+   "bytes": 15878,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r10-light.webp",
+   "bytes": 15878,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r11-dark.webp",
+   "bytes": 8042,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r11-light.webp",
+   "bytes": 8042,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r12-dark.webp",
+   "bytes": 3880,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r12-light.webp",
+   "bytes": 3880,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r13-dark.webp",
+   "bytes": 22918,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r13-light.webp",
+   "bytes": 22918,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r14-dark.webp",
+   "bytes": 39350,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r14-light.webp",
+   "bytes": 39350,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r15-dark.webp",
+   "bytes": 40774,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r15-light.webp",
+   "bytes": 40774,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r16-dark.webp",
+   "bytes": 43548,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r16-light.webp",
+   "bytes": 43548,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r17-dark.webp",
+   "bytes": 26968,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_r17-light.webp",
+   "bytes": 26968,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_jacob-dark.webp",
+   "bytes": 9022,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_jacob-light.webp",
+   "bytes": 9022,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_jacob2-dark.webp",
+   "bytes": 21506,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_jacob2-light.webp",
+   "bytes": 21506,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_joseph-dark.webp",
+   "bytes": 12910,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_joseph-light.webp",
+   "bytes": 12910,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_antioch-dark.webp",
+   "bytes": 21376,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_antioch-light.webp",
+   "bytes": 21376,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_arrest-dark.webp",
+   "bytes": 8128,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_arrest-light.webp",
+   "bytes": 8128,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_assyria-dark.webp",
+   "bytes": 18896,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_assyria-light.webp",
+   "bytes": 18896,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_begin-dark.webp",
+   "bytes": 7944,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_begin-light.webp",
+   "bytes": 7944,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_conquest-dark.webp",
+   "bytes": 7966,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_conquest-light.webp",
+   "bytes": 7966,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_corinth-dark.webp",
+   "bytes": 27828,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_corinth-light.webp",
+   "bytes": 27828,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_david-dark.webp",
+   "bytes": 8900,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_david-light.webp",
+   "bytes": 8900,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_dispersion-dark.webp",
+   "bytes": 30664,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_dispersion-light.webp",
+   "bytes": 30664,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_edict-dark.webp",
+   "bytes": 16646,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_edict-light.webp",
+   "bytes": 16646,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_elijah-dark.webp",
+   "bytes": 7778,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_elijah-light.webp",
+   "bytes": 7778,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_emmaus-dark.webp",
+   "bytes": 5852,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_emmaus-light.webp",
+   "bytes": 5852,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_entry-dark.webp",
+   "bytes": 6798,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_entry-light.webp",
+   "bytes": 6798,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_fall-dark.webp",
+   "bytes": 17744,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_fall-light.webp",
+   "bytes": 17744,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_fortress-dark.webp",
+   "bytes": 7726,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_fortress-light.webp",
+   "bytes": 7726,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_galilee-dark.webp",
+   "bytes": 7956,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_galilee-light.webp",
+   "bytes": 7956,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_hezekiah-dark.webp",
+   "bytes": 8672,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_hezekiah-light.webp",
+   "bytes": 8672,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_journey1-dark.webp",
+   "bytes": 30894,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_journey1-light.webp",
+   "bytes": 30894,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_judges-dark.webp",
+   "bytes": 8190,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_judges-light.webp",
+   "bytes": 8190,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_kadesh-dark.webp",
+   "bytes": 12024,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_kadesh-light.webp",
+   "bytes": 12024,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_kingdom-dark.webp",
+   "bytes": 8098,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_kingdom-light.webp",
+   "bytes": 8098,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_moab-dark.webp",
+   "bytes": 7760,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_moab-light.webp",
+   "bytes": 7760,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_pastoral-dark.webp",
+   "bytes": 32586,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_pastoral-light.webp",
+   "bytes": 32586,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_patmos-dark.webp",
+   "bytes": 23300,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_patmos-light.webp",
+   "bytes": 23300,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_prison-dark.webp",
+   "bytes": 40968,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_prison-light.webp",
+   "bytes": 40968,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_saul-dark.webp",
+   "bytes": 8622,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_saul-light.webp",
+   "bytes": 8622,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_scatter-dark.webp",
+   "bytes": 8816,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_scatter-light.webp",
+   "bytes": 8816,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_split-dark.webp",
+   "bytes": 8092,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_split-light.webp",
+   "bytes": 8092,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_temple-dark.webp",
+   "bytes": 8084,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_temple-light.webp",
+   "bytes": 8084,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_thessalonica-dark.webp",
+   "bytes": 27722,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_thessalonica-light.webp",
+   "bytes": 27722,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_voyage-dark.webp",
+   "bytes": 40930,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_voyage-light.webp",
+   "bytes": 40930,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_wall-dark.webp",
+   "bytes": 8336,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/mini/b_t_t_wall-light.webp",
+   "bytes": 8336,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r01-ararat.webp",
+   "bytes": 65632,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r01-babel.webp",
+   "bytes": 119312,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r01-eden.webp",
+   "bytes": 30032,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r01-map.webp",
+   "bytes": 71140,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r02-beersheba.webp",
+   "bytes": 103334,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r02-bethel.webp",
+   "bytes": 78224,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r02-canaan.webp",
+   "bytes": 31190,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r02-egypt.webp",
+   "bytes": 85004,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r02-haran.webp",
+   "bytes": 38842,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r02-hebron.webp",
+   "bytes": 72406,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r02-map.webp",
+   "bytes": 36428,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r02-moriah.webp",
+   "bytes": 56234,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r02-shechem.webp",
+   "bytes": 131822,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r02-ur.webp",
+   "bytes": 59560,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r02-yabbok.webp",
+   "bytes": 105324,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r03-goshen.webp",
+   "bytes": 85004,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r03-map.webp",
+   "bytes": 42866,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r03-redsea.webp",
+   "bytes": 83554,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r03-sinai.webp",
+   "bytes": 54560,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r04-aqaba.webp",
+   "bytes": 112930,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r04-arnon.webp",
+   "bytes": 89660,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r04-hor.webp",
+   "bytes": 77450,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r04-kadesh.webp",
+   "bytes": 138916,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r04-map.webp",
+   "bytes": 32294,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r04-nebo.webp",
+   "bytes": 93578,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r05-bethlehem.webp",
+   "bytes": 66132,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r05-gibeon.webp",
+   "bytes": 83040,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r05-hazor.webp",
+   "bytes": 130340,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r05-jericho.webp",
+   "bytes": 210412,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r05-jezreel.webp",
+   "bytes": 70670,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r05-map.webp",
+   "bytes": 33536,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r05-shiloh.webp",
+   "bytes": 114012,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r05-zorah.webp",
+   "bytes": 157482,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r06-elah.webp",
+   "bytes": 120532,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r06-engedi.webp",
+   "bytes": 103052,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r06-gihon-interior.webp",
+   "bytes": 226026,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r06-gilboa.webp",
+   "bytes": 37916,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r06-jerusalem.webp",
+   "bytes": 127676,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r06-map.webp",
+   "bytes": 31598,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r07-gezer.webp",
+   "bytes": 212974,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r07-map.webp",
+   "bytes": 33182,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r07-megiddo.webp",
+   "bytes": 203104,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r07-temple-mount.webp",
+   "bytes": 176230,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r07-tyre.webp",
+   "bytes": 83236,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r08-carmel.webp",
+   "bytes": 42384,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r08-damascus.webp",
+   "bytes": 139916,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r08-dan.webp",
+   "bytes": 142936,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r08-nineveh.webp",
+   "bytes": 69122,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r08-samaria.webp",
+   "bytes": 66380,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r08-wide.webp",
+   "bytes": 41710,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r08-zoom.webp",
+   "bytes": 25964,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r09-babylon.webp",
+   "bytes": 125258,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r09-carchemish.webp",
+   "bytes": 130616,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r09-lachish.webp",
+   "bytes": 143474,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r09-wide.webp",
+   "bytes": 42380,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r10-cyrus.webp",
+   "bytes": 87394,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r10-ecbatana.webp",
+   "bytes": 70042,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r10-mizpah.webp",
+   "bytes": 168198,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r10-wide.webp",
+   "bytes": 42380,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r11-baniyas.webp",
+   "bytes": 182892,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r11-capernaum-interior.webp",
+   "bytes": 256178,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r11-capernaum.webp",
+   "bytes": 95716,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r11-jordan.webp",
+   "bytes": 110034,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r11-map.webp",
+   "bytes": 33758,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r11-nazareth.webp",
+   "bytes": 95796,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r12-bethany.webp",
+   "bytes": 108578,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r12-emmaus.webp",
+   "bytes": 85306,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r12-gethsemane.webp",
+   "bytes": 115818,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r12-holysepulchre.webp",
+   "bytes": 127150,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r12-map.webp",
+   "bytes": 345382,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r13-antioch.webp",
+   "bytes": 109080,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r13-caesarea.webp",
+   "bytes": 70400,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r13-map.webp",
+   "bytes": 45884,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r13-tarsus.webp",
+   "bytes": 120770,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r13-zoom.webp",
+   "bytes": 645884,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r14-asia.webp",
+   "bytes": 149186,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r14-athens.webp",
+   "bytes": 154622,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r14-corinth.webp",
+   "bytes": 14294,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r14-ephesus.webp",
+   "bytes": 127200,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r14-greece.webp",
+   "bytes": 238076,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r14-lystra.webp",
+   "bytes": 71686,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r14-med.webp",
+   "bytes": 91098,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r14-philippi.webp",
+   "bytes": 175108,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r14-pisidian.webp",
+   "bytes": 71940,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r14-thessalonica.webp",
+   "bytes": 111004,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r15-aegean.webp",
+   "bytes": 202882,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r15-colossae.webp",
+   "bytes": 93302,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r15-fairhavens.webp",
+   "bytes": 101696,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r15-judea.webp",
+   "bytes": 645884,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r15-malta.webp",
+   "bytes": 99236,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r15-med.webp",
+   "bytes": 91098,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r15-myra.webp",
+   "bytes": 157400,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r15-rome.webp",
+   "bytes": 88500,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r16-bithynia.webp",
+   "bytes": 130354,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r16-cappadocia.webp",
+   "bytes": 94504,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r16-crete.webp",
+   "bytes": 174790,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r16-galatia.webp",
+   "bytes": 168582,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r16-map.webp",
+   "bytes": 70982,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r16-pontus.webp",
+   "bytes": 172690,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r17-apocalypse-cave-interior.webp",
+   "bytes": 246486,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r17-laodicea.webp",
+   "bytes": 82756,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r17-map.webp",
+   "bytes": 48106,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r17-patmos.webp",
+   "bytes": 51424,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r17-pergamon.webp",
+   "bytes": 145902,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r17-philadelphia.webp",
+   "bytes": 162630,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r17-sardis.webp",
+   "bytes": 87566,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r17-smyrna.webp",
+   "bytes": 61946,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/r17-thyatira.webp",
+   "bytes": 56296,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/appian.json",
+   "bytes": 40430,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/appian.webp",
+   "bytes": 334848,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/baptism.json",
+   "bytes": 40600,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/baptism.webp",
+   "bytes": 295146,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/beersheba.json",
+   "bytes": 40632,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/beersheba.webp",
+   "bytes": 288774,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/caesarea.json",
+   "bytes": 40097,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/caesarea.webp",
+   "bytes": 165918,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/cappadocia.json",
+   "bytes": 40398,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/cappadocia.webp",
+   "bytes": 400524,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/carmel.json",
+   "bytes": 39855,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/carmel.webp",
+   "bytes": 322376,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/elah.json",
+   "bytes": 40060,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/elah.webp",
+   "bytes": 325548,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/euphrates.json",
+   "bytes": 40499,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/euphrates.webp",
+   "bytes": 329962,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/galilee.json",
+   "bytes": 40076,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/galilee.webp",
+   "bytes": 183548,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/jericho.json",
+   "bytes": 40646,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/jericho.webp",
+   "bytes": 360498,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/jordan.json",
+   "bytes": 40023,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/jordan.webp",
+   "bytes": 228154,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/megiddo.json",
+   "bytes": 40400,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/megiddo.webp",
+   "bytes": 271444,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/nebo.json",
+   "bytes": 40413,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/nebo.webp",
+   "bytes": 315732,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/paran.json",
+   "bytes": 40406,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/paran.webp",
+   "bytes": 331416,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/patmos.json",
+   "bytes": 40167,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/patmos.webp",
+   "bytes": 159716,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/appian-1.webp",
+   "bytes": 402734,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/appian-2.webp",
+   "bytes": 336660,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/appian-3.webp",
+   "bytes": 345030,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/baptism-1.webp",
+   "bytes": 297386,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/baptism-2.webp",
+   "bytes": 337206,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/baptism-3.webp",
+   "bytes": 214118,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/beersheba-1.webp",
+   "bytes": 375310,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/beersheba-2.webp",
+   "bytes": 247832,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/beersheba-3.webp",
+   "bytes": 275688,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/caesarea-1.webp",
+   "bytes": 174030,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/caesarea-2.webp",
+   "bytes": 127234,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/caesarea-3.webp",
+   "bytes": 187804,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/cappadocia-1.webp",
+   "bytes": 344038,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/cappadocia-2.webp",
+   "bytes": 301494,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/cappadocia-3.webp",
+   "bytes": 238004,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/carmel-1.webp",
+   "bytes": 297304,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/carmel-2.webp",
+   "bytes": 87882,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/carmel-3.webp",
+   "bytes": 214938,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/elah-1.webp",
+   "bytes": 304808,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/elah-2.webp",
+   "bytes": 279384,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/elah-3.webp",
+   "bytes": 311328,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/euphrates-1.webp",
+   "bytes": 196890,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/euphrates-2.webp",
+   "bytes": 113584,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/euphrates-3.webp",
+   "bytes": 270908,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/galilee-1.webp",
+   "bytes": 73246,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/galilee-2.webp",
+   "bytes": 260730,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/galilee-3.webp",
+   "bytes": 302158,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/jericho-1.webp",
+   "bytes": 388538,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/jericho-2.webp",
+   "bytes": 408678,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/jericho-3.webp",
+   "bytes": 262572,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/jordan-1.webp",
+   "bytes": 458732,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/jordan-2.webp",
+   "bytes": 343750,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/jordan-3.webp",
+   "bytes": 338310,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/megiddo-1.webp",
+   "bytes": 276216,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/megiddo-2.webp",
+   "bytes": 266252,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/megiddo-3.webp",
+   "bytes": 165966,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/nebo-1.webp",
+   "bytes": 304030,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/nebo-2.webp",
+   "bytes": 127052,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/nebo-3.webp",
+   "bytes": 161026,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/paran-1.webp",
+   "bytes": 101304,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/paran-2.webp",
+   "bytes": 102118,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/paran-3.webp",
+   "bytes": 267098,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/patmos-1.webp",
+   "bytes": 223374,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/patmos-2.webp",
+   "bytes": 121802,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/patmos-3.webp",
+   "bytes": 263372,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/redsea-1.webp",
+   "bytes": 123908,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/redsea-2.webp",
+   "bytes": 339184,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/redsea-3.webp",
+   "bytes": 255352,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/sinai-1.webp",
+   "bytes": 228734,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/sinai-2.webp",
+   "bytes": 330334,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/sinai-3.webp",
+   "bytes": 129682,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/temple-1.webp",
+   "bytes": 439304,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/temple-2.webp",
+   "bytes": 232456,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/temple-3.webp",
+   "bytes": 336458,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/zin-1.webp",
+   "bytes": 162616,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/zin-2.webp",
+   "bytes": 339220,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/photos/zin-3.webp",
+   "bytes": 442660,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/redsea.json",
+   "bytes": 40121,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/redsea.webp",
+   "bytes": 207102,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/sinai.json",
+   "bytes": 40122,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/sinai.webp",
+   "bytes": 291102,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/temple.json",
+   "bytes": 40496,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/temple.webp",
+   "bytes": 397846,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/zin.json",
+   "bytes": 40034,
+   "kind": "media"
+  },
+  {
+   "url": "assets/terrain/zin.webp",
+   "bytes": 251726,
+   "kind": "media"
+  },
+  {
+   "url": "assets/models/cyrus_cylinder.glb",
+   "bytes": 2840376,
+   "kind": "media"
+  },
+  {
+   "url": "assets/models/lachish_relief.glb",
+   "bytes": 2958612,
+   "kind": "media"
+  },
+  {
+   "url": "assets/models/obelisk.glb",
+   "bytes": 3124808,
+   "kind": "media"
+  },
+  {
+   "url": "assets/models/teldan.glb",
+   "bytes": 3489924,
+   "kind": "media"
+  },
+  {
+   "url": "assets/maps/bible_base_map.webp",
+   "bytes": 351942,
+   "kind": "media"
+  },
+  {
+   "url": "assets/maps/bible_nt_map.webp",
+   "bytes": 245256,
+   "kind": "media"
+  },
+  {
+   "url": "assets/maps/detail_nt.webp",
+   "bytes": 81610,
+   "kind": "media"
+  },
+  {
+   "url": "assets/maps/detail_ot.webp",
+   "bytes": 42706,
+   "kind": "media"
+  }
+ ]
+}

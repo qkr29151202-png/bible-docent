@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261227-0040">
+<meta name="app-version" content="20261227-0100">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon4">
@@ -2253,6 +2253,29 @@
   html[data-theme="light"] .cr-card .cr-chip.on { color: #57401a; background: rgba(140, 107, 45, .12); border-color: rgba(140, 107, 45, .55); }
   html[data-theme="light"] .cr-card .cr-next { color: #8c6b2d; border-color: rgba(140, 107, 45, .34); background: rgba(140, 107, 45, .08); }
 
+  /* ---------- 오프라인 저장 카드 (오늘 탭 · 도록 톤 1px 헤어라인) ---------- */
+  .offline-card { margin-top: 22px; border: 1px solid var(--line); border-radius: 8px; background: transparent; padding: 13px; }
+  .oc-head { display: flex; align-items: flex-start; gap: 10px; }
+  .oc-ico { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--accent-line); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+  .oc-ico svg { width: 18px; height: 18px; }
+  .oc-text { min-width: 0; flex: 1; }
+  .oc-title { font-size: 14.5px; font-weight: 700; letter-spacing: -.02em; line-height: 1.35; }
+  .oc-sub { margin-top: 4px; font-size: 11.5px; line-height: 1.55; color: var(--quiet); font-weight: 400; }
+  .offline-card[data-state="done"] .oc-title { color: var(--good); }
+  .offline-card[data-state="done"] .oc-ico { border-color: var(--good); color: var(--good); }
+  .offline-card[data-state="unsupported"] .oc-sub { color: var(--faint); }
+  .oc-progress { margin-top: 12px; }
+  .oc-bar { height: 4px; border-radius: 999px; background: var(--fill-2); overflow: hidden; }
+  .oc-bar i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width .18s linear; }
+  .oc-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 7px; font-size: 11px; color: var(--quiet); }
+  .oc-meta .pct { font-weight: 700; color: var(--accent); }
+  .oc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .oc-btn { flex: 1 1 auto; min-height: 46px; padding: 0 14px; border-radius: 8px; font-size: 14px; font-weight: 700; letter-spacing: -.01em; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .oc-btn.primary { background: var(--text); color: var(--ground); }
+  .oc-btn.primary:disabled { opacity: .4; }
+  .oc-btn.primary.danger { background: var(--rose); color: #fff; }
+  .oc-btn.ghost { flex: 0 0 auto; border: 1px solid var(--line); background: transparent; color: var(--quiet); font-weight: 600; font-size: 12.5px; }
+
 </style>
 </head>
 <body>
@@ -2470,6 +2493,27 @@
 
     <div class="section-cap"><span>다음 편</span></div>
     <div id="next-card-wrap"></div>
+
+    <div class="offline-card" id="offline-card" data-state="loading" aria-live="polite">
+      <div class="oc-head">
+        <div class="oc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></svg></div>
+        <div class="oc-text">
+          <div class="oc-title" id="oc-title">오프라인 저장</div>
+          <div class="oc-sub" id="oc-sub">저장 현황을 확인하는 중…</div>
+        </div>
+      </div>
+      <div class="oc-progress" id="oc-progress" hidden>
+        <div class="oc-bar"><i id="oc-bar"></i></div>
+        <div class="oc-meta"><span id="oc-count" class="num">0 / 0 · 0MB</span><span id="oc-pct" class="pct num">0%</span></div>
+      </div>
+      <div class="oc-actions" id="oc-actions" hidden>
+        <button type="button" id="oc-start" class="oc-btn primary" hidden>오프라인 저장 (약 186MB)</button>
+        <button type="button" id="oc-confirm-ok" class="oc-btn primary" hidden>저장 시작</button>
+        <button type="button" id="oc-cancel" class="oc-btn ghost" hidden>취소</button>
+        <button type="button" id="oc-stop" class="oc-btn ghost" hidden>중지</button>
+        <button type="button" id="oc-delete" class="oc-btn ghost" hidden>오프라인 저장 삭제</button>
+      </div>
+    </div>
 
     <div class="settings-row">
       <span class="settings-user" id="settings-user"></span>
@@ -3209,6 +3253,100 @@
   }
 
   /* ============================================================
+     오프라인 캐시 — 17편 본문(IndexedDB bd_offline_items_v1) · 목차 · 승인 사용자 · 진도 스냅샷(localStorage)
+     · 온라인으로 받은 것은 자동으로 쌓아 두고, 네트워크가 끊기면 이 캐시로 바로 연다.
+     ============================================================ */
+  var LS_OFFLINE_CATALOG = 'bd_offline_catalog_v1';
+  var LS_OFFLINE_USER = 'bd_offline_user_v1';
+  var LS_OFFLINE_PROGRESS = 'bd_offline_progress_v1';
+  var LS_OFFLINE_MANIFEST = 'bd_offline_manifest_v1';
+  var LS_OFFLINE_READY = 'bd_offline_ready_v1';
+  var LS_OFFLINE_ITEMS_META = 'bd_offline_items_meta_v1';
+  var OFFLINE_IDB_NAME = 'bd_offline_items_v1';
+  var OFFLINE_IDB_STORE = 'items';
+
+  function lsReadJson(key) {
+    try { var t = localStorage.getItem(key); return t ? JSON.parse(t) : null; } catch (e) { return null; }
+  }
+  function lsWriteJson(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+  }
+  function cacheOfflineCatalog(catalog) {
+    if (!catalog) return;
+    lsWriteJson(LS_OFFLINE_CATALOG, { at: todayIso(), data: catalog });
+  }
+  function readOfflineCatalog() {
+    var o = lsReadJson(LS_OFFLINE_CATALOG);
+    return (o && o.data && Array.isArray(o.data.tracks)) ? o.data : null;
+  }
+  function cacheOfflineUserDoc(uid, data) {
+    if (!uid || !data) return;
+    lsWriteJson(LS_OFFLINE_USER, { uid: uid, at: todayIso(), data: data });
+  }
+  function readOfflineUserDoc(uid) {
+    var o = lsReadJson(LS_OFFLINE_USER);
+    if (!o || o.uid !== uid || !o.data) return null;
+    return o.data;
+  }
+  function cacheOfflineProgress(uid, data) {
+    if (!uid) return;
+    lsWriteJson(LS_OFFLINE_PROGRESS, { uid: uid, at: todayIso(), data: data || null });
+  }
+  function readOfflineProgress(uid) {
+    var o = lsReadJson(LS_OFFLINE_PROGRESS);
+    if (!o || o.uid !== uid) return null;
+    return o.data || null;
+  }
+  function saveProgressSnapshot() {
+    if (!state.authed || !state.user || !state.progress) return;
+    cacheOfflineProgress(state.user, state.progress);
+  }
+
+  /* IndexedDB — 17편 본문 JSON(약 1.7MB). localStorage 한도(≈5MB)를 피하려고 IndexedDB에 둔다. */
+  var _offlineDbPromise = null;
+  function offlineDb() {
+    if (_offlineDbPromise) return _offlineDbPromise;
+    _offlineDbPromise = new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { reject(new Error('no indexedDB')); return; }
+      var req;
+      try { req = indexedDB.open(OFFLINE_IDB_NAME, 1); } catch (e) { reject(e); return; }
+      req.onupgradeneeded = function () { try { req.result.createObjectStore(OFFLINE_IDB_STORE); } catch (e) {} };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error || new Error('idb open failed')); };
+    });
+    _offlineDbPromise.catch(function () { _offlineDbPromise = null; });
+    return _offlineDbPromise;
+  }
+  function offlineIdbTx(mode, fn) {
+    return offlineDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx, store, out;
+        try { tx = db.transaction(OFFLINE_IDB_STORE, mode); store = tx.objectStore(OFFLINE_IDB_STORE); } catch (e) { reject(e); return; }
+        try { out = fn(store); } catch (e) { reject(e); return; }
+        tx.oncomplete = function () { resolve(out && out.result !== undefined ? out.result : out); };
+        tx.onerror = function () { reject(tx.error || new Error('idb tx error')); };
+        tx.onabort = function () { reject(tx.error || new Error('idb tx abort')); };
+      });
+    });
+  }
+  function idbPutItem(id, data) {
+    if (!id || !data) return Promise.resolve(false);
+    return offlineIdbTx('readwrite', function (store) { store.put({ at: todayIso(), data: data }, id); })
+      .then(function () { return true; }, function () { return false; });
+  }
+  function idbGetItem(id) {
+    if (!id) return Promise.resolve(null);
+    return offlineIdbTx('readonly', function (store) { return store.get(id); }).then(function (rec) {
+      return (rec && rec.data) ? rec.data : null;
+    }, function () { return null; });
+  }
+  function idbItemIds() {
+    return offlineIdbTx('readonly', function (store) { return store.getAllKeys(); }).then(function (keys) {
+      return Array.isArray(keys) ? keys.map(String) : [];
+    }, function () { return []; });
+  }
+
+  /* ============================================================
      SHA-256 (crypto.subtle + 순수 JS 폴백)
      ============================================================ */
   function sha256Fallback(text) {
@@ -3436,6 +3574,7 @@
       infoPromise = fsGet(userDocPath(uid)).then(function (doc) {
         if (!doc) return null;
         var d = doc.data || {};
+        cacheOfflineUserDoc(uid, d);
         if (!d.pinSalt || !d.pinHash) return { googleOnly: true, nickname: d.name || d.nickname || uid };
         return { salt: d.pinSalt, hash: d.pinHash, nickname: d.name || d.nickname || uid, approvalStatus: approvalStatusOf(d) };
       });
@@ -3604,6 +3743,7 @@
         state.nickname = d.name || d.nickname || a.name || a.uid;
         state.userDoc = d;
         state.userReady = true;
+        cacheOfflineUserDoc(a.uid, d);
         updateProfileUI();
         loadData().then(function () {
           writeSession(a.uid, state.nickname, a.provider || 'password');
@@ -3646,11 +3786,18 @@
     fsGet(userDocPath(uid)).then(function (doc) {
       if (!doc) { clearSession(); prefillLoginName(); showLoginScreen(); return; }
       var d = doc.data || {};
+      cacheOfflineUserDoc(uid, d);
       var nm = d.name || d.nickname || sess.nickname || uid;
       var st = approvalStatusOf(d);
       if (st !== 'approved') { showApprovalScreen(st, uid, nm, sess.provider || d.authProvider || 'password'); return; }
       enter(nm);
     }).catch(function () {
+      // 오프라인 — 캐시된 승인 사용자 문서가 있으면 승인 게이트 없이 바로 본문으로
+      var cached = readOfflineUserDoc(uid);
+      if (cached && approvalStatusOf(cached) === 'approved') {
+        enter(cached.name || cached.nickname || sess.nickname || uid);
+        return;
+      }
       prefillLoginName();
       showLoginScreen();
       var err = $('login-error');
@@ -3977,6 +4124,7 @@
     state.userDoc = rec;
     state.userReady = true;
     state.authTab = 'login';
+    cacheOfflineUserDoc(rec.userId, rec);
     updateProfileUI();
     var st = approvalStatusOf(rec);
     if (st !== 'approved') {
@@ -4330,20 +4478,48 @@
   }
   function loadData() {
     return Promise.all([fsGet(DOC_CATALOG), fsGet(progressDocPath())]).then(function (res) {
-      state.catalog = res[0] ? res[0].data : { tracks: [], totalRecipes: TOTAL_RECIPES };
+      state.offlineMode = false;
+      try { document.documentElement.removeAttribute('data-offline'); } catch (e0) {}
+      if (res[0]) { state.catalog = res[0].data; cacheOfflineCatalog(state.catalog); }
+      else state.catalog = { tracks: [], totalRecipes: TOTAL_RECIPES };
       state.progress = normalizeProgress(res[1] ? res[1].data : null);
+      cacheOfflineProgress(state.user, state.progress);
       adoptLocalLastActive();
+      scheduleOfflineItemPrefetch();
       var latest = todayRecipe();
       if (!latest) return null;
       return ensureItem(latest.id).catch(function (e) { throw e; });
+    }).catch(function (e) {
+      return loadOfflineData(e);
     });
+  }
+  /* 네트워크 실패 시 — 캐시된 목차·진도·본문으로 즉시 연다(오프라인 모드) */
+  function loadOfflineData(err) {
+    var cat = readOfflineCatalog();
+    if (!cat) return Promise.reject(err);
+    state.catalog = cat;
+    state.progress = normalizeProgress(readOfflineProgress(state.user));
+    adoptLocalLastActive();
+    state.offlineMode = true;
+    try { document.documentElement.setAttribute('data-offline', '1'); } catch (e2) {}
+    var latest = todayRecipe();
+    if (!latest) return Promise.resolve(null);
+    return ensureItem(latest.id).catch(function () { return null; });
   }
   function ensureItem(id) {
     if (state.items[id]) return Promise.resolve(state.items[id]);
     return fsGet(ITEM_PATH + id).then(function (doc) {
       if (!doc) throw new Error('docent item missing: ' + id);
       state.items[id] = doc.data;
+      idbPutItem(id, doc.data);   // 온라인으로 읽은 편은 자동으로 오프라인 보관
       return doc.data;
+    }).catch(function (e) {
+      return idbGetItem(id).then(function (cached) {
+        if (cached) { state.items[id] = cached; return cached; }
+        var err = new Error((e && e.message) || 'docent item unavailable');
+        err.offlineMissing = true;
+        throw err;
+      });
     });
   }
   function catalogRecipes() {
@@ -4519,6 +4695,7 @@
     if (state.lastActiveTimer) { clearTimeout(state.lastActiveTimer); state.lastActiveTimer = null; }
     if (!state.lastActiveDirty || !state.authed || !state.progress) return;
     state.lastActiveDirty = false;
+    saveProgressSnapshot();
     fsCommit(progressDocPath(), {
       lastActiveId: state.progress.lastActiveId || '',
       lastActiveAt: state.progress.lastActiveAt || '',
@@ -5753,6 +5930,7 @@
     updateProfileUI();
     updateAdminUi();
     if (isAdminUser()) refreshAdminApprovals();
+    try { offlineRefresh(); } catch (e) {}
   }
   function setTab(name) {
     state.tab = name === 'toc' ? 'toc' : 'today';
@@ -6011,8 +6189,9 @@
       markLastActive(it.id);
       setMediaSessionMeta();
       maybeShowCoach();
-    }).catch(function () {
-      showToast('도슨트를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+    }).catch(function (e) {
+      if (e && e.offlineMissing && navigator.onLine === false) showToast('오프라인 상태예요. 이 편은 아직 오프라인 저장이 안 됐어요.');
+      else showToast('도슨트를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
     });
   }
   function closeViewer(silent) {
@@ -7165,6 +7344,7 @@
     if (state.bookmarkTimer) { clearTimeout(state.bookmarkTimer); state.bookmarkTimer = null; }
     if (!state.bookmarkDirty) return;
     state.bookmarkDirty = false;
+    saveProgressSnapshot();
     fsCommit(progressDocPath(), { bookmarks: bookmarksMap(), updatedAt: todayIso() }, ['bookmarks', 'updatedAt'])
       .catch(function () { state.bookmarkDirty = true; });
   }
@@ -7479,6 +7659,7 @@
         state.progress.completed = completed;
         state.progress.bookmarks = bm;
         state.progress.updatedAt = nowIso;
+        saveProgressSnapshot();
         if (btn) btn.disabled = false;
         // 다음 회독은 다시 1페이지부터 끝까지 스크롤해야 인정된다
         state.read = { key: readKeyFor(it), visited: {} };
@@ -7514,6 +7695,7 @@
       .then(function () {
         state.progress.completed = completed;
         state.progress.updatedAt = nowIso;
+        saveProgressSnapshot();
         updateDoneBtn();
         renderToday();
         renderToc();
@@ -7579,6 +7761,7 @@
       .then(function () {
         state.progress.memos = memos;
         state.progress.updatedAt = nowIso;
+        saveProgressSnapshot();
         saveBtn.disabled = false;
         $('memo-modal').hidden = true;
         updateMemoDot();
@@ -7833,6 +8016,7 @@
       .then(function () {
         state.progress.highlights = map;
         state.progress.updatedAt = nowIso;
+        saveProgressSnapshot();
       });
   }
   function saveHighlight() {
@@ -9239,6 +9423,14 @@
       if (b) openRecipe(b.getAttribute('data-next-id'));
     });
     $('lock-now-btn').addEventListener('click', lockNow);
+    // 오프라인 저장
+    if ($('oc-start')) $('oc-start').addEventListener('click', offlineOnStartClick);
+    if ($('oc-confirm-ok')) $('oc-confirm-ok').addEventListener('click', offlineOnConfirmOk);
+    if ($('oc-cancel')) $('oc-cancel').addEventListener('click', offlineOnCancel);
+    if ($('oc-stop')) $('oc-stop').addEventListener('click', offlineOnStop);
+    if ($('oc-delete')) $('oc-delete').addEventListener('click', offlineOnDeleteClick);
+    window.addEventListener('online', function () { if (!offline.running) { offline.status = offlineComputeStatus(); offlineRender(); } });
+    window.addEventListener('offline', function () { if (!offline.running) { offline.status = offlineComputeStatus(); offlineRender(); } });
     $('error-retry').addEventListener('click', function () {
       showErrorBanner('');
       if (!state.authed) return;
@@ -9564,6 +9756,450 @@
   }
 
   /* ============================================================
+     오프라인 저장 — 전체 자산(약 186MB) 내려받기 · 진행률 · 취소/이어받기 · 삭제
+     · sw.js(Service Worker)가 앱 셸(bd-shell-<버전>)을 미리 캐시하고,
+       이 UI 는 사용자가 버튼을 눌렀을 때만 미디어(bd-media-v1)를 받는다.
+     · 파일 목록은 assets/offline-manifest.json (scripts/build_offline_manifest.py 가 생성).
+     ============================================================ */
+  var OFFLINE_SHELL_PREFIX = 'bd-shell-';
+  var OFFLINE_MEDIA_CACHE = 'bd-media-v1';
+  var OFFLINE_MANIFEST_URL = 'assets/offline-manifest.json';
+  var OFFLINE_DL_CONCURRENCY = 3;
+  var offline = {
+    supported: null,
+    manifest: null,
+    status: 'loading',          // loading | unsupported | idle | confirm | downloading | partial | done
+    confirmAction: '',          // 'save' | 'delete'
+    running: false,
+    abort: null,
+    total: 0, totalBytes: 0,
+    cachedCount: 0, cachedBytes: 0, mediaCached: 0,
+    doneCount: 0, doneBytes: 0,
+    phase: '',
+    fromCache: {},
+    loadingPromise: null,
+    bgPromise: null,
+    regPromise: null
+  };
+  var offlineBgBusy = false;
+
+  function offlineSupported() {
+    return !!(window.isSecureContext !== false && 'serviceWorker' in navigator && window.caches && window.caches.open);
+  }
+  function offlineCanon(url) {
+    try { var u = new URL(url, location.href); return u.origin + u.pathname; } catch (e) { return String(url); }
+  }
+  function offlineShellCacheName() {
+    var v = (offline.manifest && offline.manifest.version) || APP_VERSION || '';
+    return OFFLINE_SHELL_PREFIX + v;
+  }
+  function offlineFmtMB(bytes) {
+    var mb = (Number(bytes) || 0) / 1048576;
+    return (mb >= 100 ? Math.round(mb) : Math.round(mb * 10) / 10) + 'MB';
+  }
+  function offlineFmtTotalMB(bytes) {
+    return Math.round((Number(bytes) || 0) / 1048576) + 'MB';
+  }
+
+  /* 서비스 워커 등록 — 로그인 전(init)에도 불러 앱 셸을 미리 캐시한다 */
+  function offlineRegisterSw() {
+    if (!offlineSupported()) return Promise.resolve(null);
+    if (offline.regPromise) return offline.regPromise;
+    offline.regPromise = navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+      .then(function (reg) { try { reg.update(); } catch (e) {} return reg; })
+      .catch(function () { offline.regPromise = null; return null; });
+    return offline.regPromise;
+  }
+  function offlineWaitSwActive(timeoutMs) {
+    if (!offlineSupported()) return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      var settled = false;
+      function finish(v) { if (!settled) { settled = true; resolve(v); } }
+      var timer = setTimeout(function () { finish(!!navigator.serviceWorker.controller); }, timeoutMs || 8000);
+      offlineRegisterSw().then(function (reg) {
+        if (!reg) { clearTimeout(timer); finish(false); return; }
+        if (reg.active) { clearTimeout(timer); finish(true); return; }
+        var w = reg.installing || reg.waiting;
+        if (!w) { clearTimeout(timer); finish(!!navigator.serviceWorker.controller); return; }
+        w.addEventListener('statechange', function () {
+          if (w.state === 'activated') { clearTimeout(timer); finish(true); }
+        });
+      });
+    });
+  }
+
+  function offlineLoadManifest(force) {
+    var url = OFFLINE_MANIFEST_URL + (force ? '?_=' + Date.now() : '');
+    return fetch(url, force ? { cache: 'no-store' } : undefined)
+      .then(function (res) { if (!res.ok) throw new Error('manifest ' + res.status); return res.json(); })
+      .then(function (man) {
+        if (!man || !Array.isArray(man.files) || !man.files.length) throw new Error('manifest empty');
+        offline.manifest = man;
+        lsWriteJson(LS_OFFLINE_MANIFEST, { at: todayIso(), data: man });
+        return man;
+      })
+      .catch(function (e) {
+        if (offline.manifest) return offline.manifest;
+        var cached = lsReadJson(LS_OFFLINE_MANIFEST);
+        if (cached && cached.data && Array.isArray(cached.data.files)) { offline.manifest = cached.data; return offline.manifest; }
+        throw e;
+      });
+  }
+
+  /* 지금 캐시(bd-shell-* · bd-media-v1)에 실제로 들어 있는 파일 수·용량 */
+  function offlineScanCaches() {
+    return caches.keys().then(function (names) {
+      var want = [];
+      var exactShell = offlineShellCacheName();
+      var shellName = names.indexOf(exactShell) >= 0 ? exactShell : null;
+      if (!shellName) {
+        for (var i = 0; i < names.length; i++) { if (names[i].indexOf(OFFLINE_SHELL_PREFIX) === 0) shellName = names[i]; }
+      }
+      if (shellName) want.push(shellName);
+      if (names.indexOf(OFFLINE_MEDIA_CACHE) >= 0) want.push(OFFLINE_MEDIA_CACHE);
+      var have = {};
+      return Promise.all(want.map(function (n) {
+        return caches.open(n).then(function (c) { return c.keys(); }).then(function (reqs) {
+          reqs.forEach(function (r) { have[offlineCanon(r.url)] = true; });
+        }).catch(function () {});
+      })).then(function () {
+        var man = offline.manifest;
+        var cachedCount = 0, cachedBytes = 0, mediaCached = 0;
+        (man.files || []).forEach(function (f) {
+          if (have[offlineCanon(f.url)]) {
+            cachedCount++; cachedBytes += (Number(f.bytes) || 0);
+            if (f.kind === 'media') mediaCached++;
+          }
+        });
+        offline.total = man.count || man.files.length;
+        offline.totalBytes = man.totalBytes || 0;
+        offline.cachedCount = cachedCount;
+        offline.cachedBytes = cachedBytes;
+        offline.mediaCached = mediaCached;
+        offline.fromCache = have;
+        return { cachedCount: cachedCount, cachedBytes: cachedBytes, mediaCached: mediaCached, total: offline.total };
+      });
+    });
+  }
+
+  function offlineComputeStatus() {
+    if (offline.supported === false) return 'unsupported';
+    if (!offline.manifest) return 'loading';
+    if (offline.running) return 'downloading';
+    if (offline.total > 0 && offline.cachedCount >= offline.total) return 'done';
+    if (offline.mediaCached > 0) return 'partial';
+    return 'idle';
+  }
+
+  function offlineRender() {
+    var card = $('offline-card');
+    if (!card) return;
+    var man = offline.manifest;
+    var st = offline.status;
+    var total = offline.total || (man && man.count) || 0;
+    var totalMB = offlineFmtTotalMB(offline.totalBytes || (man && man.totalBytes) || 0);
+    var title = $('oc-title'), sub = $('oc-sub');
+    var btnStart = $('oc-start'), btnOk = $('oc-confirm-ok'), btnCancel = $('oc-cancel'), btnStop = $('oc-stop'), btnDel = $('oc-delete');
+    var prog = $('oc-progress'), bar = $('oc-bar'), cnt = $('oc-count'), pct = $('oc-pct');
+    var actions = $('oc-actions');
+    card.setAttribute('data-state', st);
+    [btnStart, btnOk, btnCancel, btnStop, btnDel].forEach(function (b) { if (b) b.hidden = true; });
+    if (prog) prog.hidden = true;
+    if (actions) actions.hidden = true;
+    if (!title || !sub) return;
+
+    if (st === 'loading') {
+      title.textContent = '오프라인 저장';
+      sub.textContent = '저장 현황을 확인하는 중…';
+      return;
+    }
+    if (st === 'unsupported') {
+      title.textContent = '오프라인 저장';
+      sub.textContent = '이 브라우저에서는 오프라인 저장을 지원하지 않아요. 홈 화면에 추가한 앱이나 Safari·Chrome에서 이용해 주세요.';
+      return;
+    }
+    if (st === 'idle') {
+      title.textContent = '오프라인 저장';
+      if (!man) { sub.textContent = '인터넷에 연결되면 오프라인 저장을 시작할 수 있어요.'; return; }
+      sub.textContent = '인터넷이 없어도 17편 본문·사진·오디오를 모두 볼 수 있어요 · 약 ' + totalMB + ' · Wi-Fi에서 받는 걸 권해요';
+      actions.hidden = false; btnStart.hidden = false;
+      btnStart.textContent = '오프라인 저장 (약 ' + totalMB + ')';
+      btnStart.disabled = (navigator.onLine === false);
+      if (navigator.onLine === false) sub.textContent = '인터넷에 연결되면 오프라인 저장을 시작할 수 있어요 · 약 ' + totalMB;
+      return;
+    }
+    if (st === 'confirm') {
+      actions.hidden = false; btnOk.hidden = false; btnCancel.hidden = false;
+      if (offline.confirmAction === 'delete') {
+        title.textContent = '오프라인 저장 삭제';
+        sub.textContent = '이 기기에 받아 둔 오프라인 파일(약 ' + offlineFmtMB(offline.cachedBytes) + ')을 지울까요? 나중에 다시 받을 수 있어요.';
+        btnOk.textContent = '삭제';
+        btnOk.classList.add('danger');
+      } else {
+        title.textContent = '오프라인 저장';
+        sub.textContent = '약 ' + totalMB + '를 이 기기에 저장할까요? Wi-Fi에서 받는 걸 권해요.';
+        btnOk.textContent = '저장 시작';
+        btnOk.classList.remove('danger');
+      }
+      return;
+    }
+    if (st === 'downloading') {
+      actions.hidden = false; btnStop.hidden = false;
+      prog.hidden = false;
+      title.textContent = offline.phase || '오프라인 저장 중…';
+      sub.textContent = '이 화면을 켜 둔 채로 기다려 주세요';
+      var p = total > 0 ? Math.min(100, Math.floor(offline.doneCount / total * 100)) : 0;
+      bar.style.width = p + '%';
+      cnt.textContent = offline.doneCount + ' / ' + total + ' · ' + offlineFmtMB(offline.doneBytes) + ' / ' + offlineFmtMB(offline.totalBytes);
+      pct.textContent = p + '%';
+      return;
+    }
+    if (st === 'partial') {
+      var remainB = Math.max(0, offline.totalBytes - offline.cachedBytes);
+      title.textContent = '오프라인 저장 (일부 저장됨)';
+      sub.textContent = offline.cachedCount + ' / ' + total + '개 저장됨 · 남은 약 ' + offlineFmtMB(remainB) + ' · 이어서 받을 수 있어요';
+      actions.hidden = false; btnStart.hidden = false; btnDel.hidden = false;
+      btnStart.textContent = '이어서 받기 (' + offline.cachedCount + ' / ' + total + ')';
+      btnStart.disabled = (navigator.onLine === false);
+      btnDel.textContent = '삭제';
+      return;
+    }
+    if (st === 'done') {
+      title.textContent = '✓ 오프라인 사용 가능 (' + totalMB + ')';
+      sub.textContent = '17편 본문·사진·오디오가 이 기기에 저장됐어요. 인터넷이 없어도 그대로 열려요.';
+      actions.hidden = false; btnDel.hidden = false;
+      btnDel.textContent = '오프라인 저장 삭제';
+      return;
+    }
+  }
+
+  function offlineRefresh() {
+    if (offline.supported === null) offline.supported = offlineSupported();
+    if (!offline.supported) { offline.status = 'unsupported'; offlineRender(); return Promise.resolve(); }
+    if (offline.running) { offlineRender(); return Promise.resolve(); }
+    if (offline.loadingPromise) return offline.loadingPromise;
+    if (offline.manifest) {
+      return offlineScanCaches().then(function () {
+        if (offline.running) return;
+        offline.status = offlineComputeStatus(); offlineRender();
+      }).catch(function () { offline.status = offlineComputeStatus(); offlineRender(); });
+    }
+    offline.status = 'loading'; offlineRender();
+    offline.loadingPromise = offlineLoadManifest(false).then(function () { return offlineScanCaches(); }).then(function () {
+      offline.status = offlineComputeStatus();
+    }).catch(function () {
+      offline.status = 'idle';
+    }).then(function () {
+      offline.loadingPromise = null;
+      offlineRender();
+    });
+    return offline.loadingPromise;
+  }
+
+  /* Firestore 17편 본문 + 목차를 캐시(IndexedDB · localStorage)에 보관 */
+  function offlineFirestoreItemIds() {
+    var ids = [];
+    catalogRecipes().forEach(function (r) { if (r && r.id && (r.uploaded || r.status === 'available')) ids.push(r.id); });
+    if (ids.length < TOTAL_RECIPES) {
+      ids = [];
+      for (var i = 1; i <= TOTAL_RECIPES; i++) ids.push('r' + pad2(i));
+    }
+    return ids;
+  }
+  function offlineCacheFirestoreItems(skipCatalog) {
+    var okN = 0, failN = 0;
+    var catP = Promise.resolve();
+    if (!skipCatalog) {
+      catP = fsGet(DOC_CATALOG).then(function (doc) {
+        if (doc && doc.data) { state.catalog = doc.data; cacheOfflineCatalog(doc.data); }
+      }).catch(function () {});
+    }
+    return catP.then(function () {
+      var ids = offlineFirestoreItemIds();
+      var chain = Promise.resolve();
+      ids.forEach(function (id) {
+        chain = chain.then(function () {
+          if (offline.abort && offline.abort.signal.aborted) return;
+          if (state.items[id]) return idbPutItem(id, state.items[id]).then(function () { okN++; });
+          return fsGet(ITEM_PATH + id).then(function (doc) {
+            if (doc && doc.data) { okN++; return idbPutItem(id, doc.data); }
+            failN++;
+          }).catch(function () { failN++; });
+        });
+      });
+      return chain.then(function () {
+        lsWriteJson(LS_OFFLINE_ITEMS_META, { at: todayIso(), ok: okN, fail: failN, total: ids.length });
+        return { ok: okN, fail: failN, total: ids.length };
+      });
+    });
+  }
+
+  /* 로그인 직후 온라인 — 17편 본문을 조용히 백그라운드로 캐시(6시간에 한 번꼴, 3.7MB) */
+  function scheduleOfflineItemPrefetch() {
+    if (offlineBgBusy || offline.running) return;
+    if (navigator.onLine === false) return;
+    var meta = lsReadJson(LS_OFFLINE_ITEMS_META);
+    var at = meta && meta.at ? Date.parse(meta.at) : 0;
+    if (at && (Date.now() - at) < 6 * 3600 * 1000) return;
+    setTimeout(function () {
+      if (offlineBgBusy || offline.running || navigator.onLine === false) return;
+      offlineBgBusy = true;
+      offline.bgPromise = offlineCacheFirestoreItems(true).catch(function () {}).then(function () {
+        offlineBgBusy = false; offline.bgPromise = null;
+      });
+    }, 1500);
+  }
+
+  function offlineDownloadList(pending, signal) {
+    var queue = pending.slice();
+    var idx = 0;
+    var shellCache = offlineShellCacheName();
+    function one(f) {
+      if (signal.aborted) return Promise.resolve();
+      var key = offlineCanon(f.url);
+      var cacheName = f.kind === 'media' ? OFFLINE_MEDIA_CACHE : shellCache;
+      return fetch(f.url, { headers: { 'X-BD-Prefetch': '1' }, signal: signal })
+        .then(function (res) {
+          if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : '0'));
+          return caches.open(cacheName).then(function (cache) { return cache.put(key, res); });
+        })
+        .then(function () {
+          if (offline.fromCache[key]) return;
+          offline.fromCache[key] = true;
+          offline.doneCount++;
+          offline.doneBytes += (Number(f.bytes) || 0);
+          offlineRender();
+        })
+        .catch(function () { /* 개별 실패는 건너뛰고 계속 — 다음 [이어서 받기] 때 다시 시도 */ });
+    }
+    function worker() {
+      if (signal.aborted) return Promise.resolve();
+      var f = queue[idx++];
+      if (!f) return Promise.resolve();
+      return one(f).then(worker);
+    }
+    var workers = [];
+    for (var i = 0; i < OFFLINE_DL_CONCURRENCY; i++) workers.push(worker());
+    return Promise.all(workers);
+  }
+
+  function offlineRunSave() {
+    var signal = offline.abort.signal;
+    var persistP = Promise.resolve();
+    try { if (navigator.storage && navigator.storage.persist) persistP = navigator.storage.persist().catch(function () {}); } catch (e) {}
+    var swP = offlineWaitSwActive(8000);
+    return Promise.all([persistP, swP])
+      .then(function () { return offline.bgPromise || null; })
+      .then(function () { return offlineCacheFirestoreItems(false); })
+      .then(function () {
+        if (signal.aborted) return null;
+        offline.phase = '오프라인 파일을 받는 중…';
+        offlineRender();
+        return offlineLoadManifest(true);
+      })
+      .then(function (man) {
+        if (!man || signal.aborted) return null;
+        return offlineScanCaches().then(function () { return man; });
+      })
+      .then(function (man) {
+        if (!man || signal.aborted) return null;
+        offline.total = man.count || man.files.length;
+        offline.totalBytes = man.totalBytes || 0;
+        offline.doneCount = offline.cachedCount;
+        offline.doneBytes = offline.cachedBytes;
+        offlineRender();
+        var pending = man.files.filter(function (f) { return !offline.fromCache[offlineCanon(f.url)]; });
+        if (!pending.length) return null;
+        return offlineDownloadList(pending, signal);
+      })
+      .catch(function () {})
+      .then(function () { return offlineScanCaches().catch(function () {}); })
+      .then(function () {
+        offline.running = false;
+        if (signal.aborted) {
+          offline.status = offlineComputeStatus();
+          offlineRender();
+          showToast('오프라인 저장을 멈췄어요. 받은 만큼은 남아 있어요.');
+          return;
+        }
+        offline.status = offlineComputeStatus();
+        if (offline.status === 'done') {
+          lsWriteJson(LS_OFFLINE_READY, { version: offline.manifest && offline.manifest.version, at: todayIso(), bytes: offline.totalBytes, count: offline.total });
+          offlineRender();
+          showToast('오프라인 저장 완료! 인터넷이 없어도 볼 수 있어요.');
+        } else {
+          offlineRender();
+          showToast('일부 파일을 받지 못했어요. [이어서 받기]를 다시 눌러 주세요.');
+        }
+      });
+  }
+
+  function offlineBeginSave() {
+    if (offline.running) return;
+    if (navigator.onLine === false) { showToast('인터넷에 연결되면 오프라인 저장을 시작할 수 있어요.'); return; }
+    offline.running = true;
+    offline.abort = new AbortController();
+    offline.status = 'downloading';
+    offline.phase = '본문 17편을 저장하는 중…';
+    offline.doneCount = offline.cachedCount;
+    offline.doneBytes = offline.cachedBytes;
+    offlineRender();
+    offlineRunSave().catch(function () {}).then(function () {
+      offline.running = false;
+      offline.abort = null;
+      offline.phase = '';
+    });
+  }
+  function offlineOnStop() {
+    if (!offline.running || !offline.abort) return;
+    try { offline.abort.abort(); } catch (e) {}
+    offline.phase = '멈추는 중…';
+    offlineRender();
+  }
+  function offlineDelete() {
+    var p = (window.caches ? caches.delete(OFFLINE_MEDIA_CACHE) : Promise.resolve(false));
+    return p.catch(function () {}).then(function () {
+      try { localStorage.removeItem(LS_OFFLINE_READY); } catch (e) {}
+      return offlineScanCaches();
+    }).then(function () {
+      offline.status = offlineComputeStatus();
+      offlineRender();
+      showToast('오프라인 저장 파일을 삭제했어요.');
+    });
+  }
+  function offlineOnStartClick() {
+    if (offline.running) return;
+    offline.confirmAction = 'save';
+    offline.status = 'confirm';
+    offlineRender();
+  }
+  function offlineOnConfirmOk() {
+    if (offline.confirmAction === 'delete') {
+      offline.status = offlineComputeStatus();
+      offlineDelete();
+      return;
+    }
+    offline.confirmAction = '';
+    offlineBeginSave();
+  }
+  function offlineOnCancel() {
+    offline.confirmAction = '';
+    offline.status = offlineComputeStatus();
+    offlineRender();
+  }
+  function offlineOnDeleteClick() {
+    offline.confirmAction = 'delete';
+    offline.status = 'confirm';
+    offlineRender();
+  }
+  function offlineInit() {
+    offline.supported = offlineSupported();
+    if (!offline.supported) { offline.status = 'unsupported'; offlineRender(); return; }
+    offlineRegisterSw();
+    offlineRefresh();
+  }
+
+  /* ============================================================
      초기화
      ============================================================ */
   function init() {
@@ -9575,10 +10211,11 @@
     applyTheme();
     updateFontSizeUI();
     initAutoUpdate();
-    window.addEventListener('pagehide', saveAudioPosOnHide);
+    window.addEventListener('pagehide', function () { try { saveProgressSnapshot(); } catch (e) {} saveAudioPosOnHide(); });
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden') saveAudioPosOnHide();
+      if (document.visibilityState === 'hidden') { try { saveProgressSnapshot(); } catch (e) {} saveAudioPosOnHide(); }
     });
+    offlineInit();
     var sess = readSession();
     if (handleGoogleOAuthReturn()) {
       // Google OAuth(id_token) 리다이렉트에서 돌아온 결과를 처리 중
