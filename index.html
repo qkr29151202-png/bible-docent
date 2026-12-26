@@ -9,14 +9,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-1150">
+<meta name="app-version" content="20261226-1230">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon3">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon3">
 <link rel="manifest" href="manifest.json?v=icon3">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <meta name="ai-guide" content="https://qkr29151202-png.github.io/bible-docent/AI_GUIDE.md">
 <title>성경 도슨트</title>
 <style>
@@ -1160,10 +1158,12 @@
   .mmv .mmv-pin .mmv-pin-halo, .mmv .mmv-dot .mmv-pin-halo { fill: var(--pin); stroke: none; opacity: .17; }
   .mmv .mmv-dot circle { fill: var(--pin); stroke: #FFFFFF; stroke-width: 3; }
   .mmv .mmv-pino { fill: var(--on-pin); font-family: var(--font-num); font-size: 26px; font-weight: 800; text-anchor: middle; }
-  .mmv .mmv-flab { fill: var(--mml-label); font-family: var(--font-sans); font-size: 27px; font-weight: 700; letter-spacing: -.02em; paint-order: stroke; stroke: var(--mml-halo); stroke-width: 7px; stroke-linejoin: round; }
-  .mmv .mmv-geo { fill: var(--mml-label-dim); font-family: var(--font-sans); font-size: 25px; font-weight: 600; letter-spacing: .01em; paint-order: stroke; stroke: var(--mml-halo); stroke-width: 7px; stroke-linejoin: round; }
+  .mmv .mmv-flab { fill: var(--mml-label); font-family: var(--font-sans); font-size: 27px; font-weight: 700; letter-spacing: -.02em; paint-order: stroke; stroke: var(--mml-halo); stroke-width: 5px; stroke-linejoin: round; }
+  .mmv .mmv-geo { fill: var(--mml-label-dim); font-family: var(--font-sans); font-size: 25px; font-weight: 600; letter-spacing: .01em; paint-order: stroke; stroke: var(--mml-halo); stroke-width: 4.5px; stroke-linejoin: round; }
   .mmv .mmv-geo.mmv-region { font-size: 29px; font-weight: 800; letter-spacing: .2em; opacity: .9; }
 
+  /* 미니 지도도 밝은 일러스트 위 — 테마와 무관하게 어두운 잉크 라벨 */
+  .ov-mini-map, .tr-map { --mml-sea: #D2E3EC; --mml-label: #22303A; --mml-label-dim: #46617A; --mml-halo: rgba(251, 250, 244, .94); --mml-minor: #7F8D99; }
   /* 본문 전환 미니 지도 카드 (인물·무대가 바뀌는 구간 시작에만) */
   .tr-map { display: block; width: 100%; margin: 20px 0 24px; padding: 0; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--card); overflow: hidden; text-align: left; font: inherit; color: var(--text); cursor: pointer; }
   .trm-head { display: flex; align-items: center; gap: 8px; padding: 9px 13px 8px; border-bottom: 1px solid var(--line); }
@@ -1478,104 +1478,85 @@
   .mm-chip.active { background: var(--pin); border-color: var(--pin); color: var(--on-pin); }
   .mm-chip.active .mm-chip-no { color: color-mix(in srgb, var(--on-pin) 82%, transparent); }
 
-  /* ---- 인터랙티브 사건 지도 (01~03편 · Leaflet) ---- */
+  /* ---- 일러스트 사건 지도 (01~03편 · 단일 이미지 + GPU 스테이지) ---- */
+  :root { --mm-chev: #D9BD8E; --mm-ink: #22303A; }
+  html[data-theme="light"] { --mm-chev: #3C434A; }
   .mm-live { position: absolute; inset: 0; z-index: 0; }
-  .mm-live-map { position: absolute; inset: 0; background: var(--mml-sea); touch-action: none; -webkit-user-select: none; user-select: none; }
-  html[data-theme="light"] .mm-live-map { background: radial-gradient(130% 95% at 50% 0%, #EDF3F6 0%, #DFEAF1 42%, #CBDDE9 100%); }
-  html:not([data-theme="light"]) .mm-live-map { background: radial-gradient(130% 95% at 50% 0%, #1C2A39 0%, #141F2C 45%, #0C141E 100%); }
-  .mm-live-map .leaflet-tile-pane { opacity: 1; }
-  html:not([data-theme="light"]) .mm-live-map .leaflet-tile { filter: brightness(1.22) contrast(1.04); }
-  .mm-live-map.leaflet-container { font-family: var(--font-sans); }
-  .mm-live .leaflet-control-zoom { margin: 10px 0 0 10px; border: 0; border-radius: 8px; overflow: hidden; box-shadow: 0 3px 12px rgba(0, 0, 0, .24); }
-  .mm-live .leaflet-control-zoom a { width: 34px; height: 34px; line-height: 32px; font-size: 18px; color: var(--text); background: var(--card); border-bottom: 1px solid var(--line); }
-  .mm-live .leaflet-control-zoom a:last-child { border-bottom: 0; }
-  .mm-live .leaflet-control-zoom a:hover { background: var(--card-2); color: var(--text); }
-  .mm-live .leaflet-control-zoom a.leaflet-disabled { color: var(--faint); }
-  .mm-live-map .leaflet-bottom { bottom: var(--mm-ov, 0px); transition: bottom .2s ease; }
-  .mm-live-map .leaflet-control-attribution { font-size: 8.5px; line-height: 1.35; padding: 1px 5px; background: rgba(16, 18, 24, .55); color: rgba(232, 228, 218, .7); border-radius: 4px 0 0 0; }
-  .mm-live-map .leaflet-control-attribution a { color: rgba(232, 228, 218, .78); }
-  html[data-theme="light"] .mm-live-map .leaflet-control-attribution { background: rgba(246, 244, 239, .8); color: #6C675D; }
-  html[data-theme="light"] .mm-live-map .leaflet-control-attribution a { color: #6C675D; }
-  .mm-flow { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); z-index: 700; max-width: calc(100% - 108px); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card); color: var(--text); font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 4px 14px rgba(0, 0, 0, .24); pointer-events: none; }
-  .mm-flow:empty { display: none; }
-  /* 전체 보기 · 접히는 하단 카드 (01~03편 라이브 지도) */
-  .mm-fit-btn { position: absolute; top: 10px; right: 10px; z-index: 800; height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--card); color: var(--text); font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; box-shadow: 0 4px 14px rgba(0, 0, 0, .24); }
-  .mm-fit-btn:active { background: var(--card-2); }
-  html[data-theme="light"] .mm-fit-btn { box-shadow: 0 3px 12px rgba(17, 17, 17, .14); }
-  .mm-events.live .mm-sheet { position: absolute; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom)); z-index: 5; transition: transform .32s cubic-bezier(.22, .8, .24, 1); will-change: transform; }
-  .mm-events.live .mm-sheet .mm-card { position: relative; left: auto; right: auto; bottom: auto; margin: 0 10px; }
-  .mm-sheet-toggle { display: flex; align-items: center; justify-content: center; gap: 3px; margin: 0 auto 6px; height: 32px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--card); color: var(--quiet); font-size: 11.5px; font-weight: 700; letter-spacing: -.02em; box-shadow: 0 3px 12px rgba(0, 0, 0, .24); }
-  .mm-sheet-toggle .chev { font-size: 13px; line-height: 1; color: var(--faint); }
-  html[data-theme="light"] .mm-sheet-toggle { box-shadow: 0 2px 10px rgba(17, 17, 17, .12); }
-  .mm-sheet.collapsed { transform: translateY(calc(100% - 38px)); }
-  .mm-sheet.collapsed .mm-card { pointer-events: none; }
-  .mm-events:not(.live) .mm-sheet-toggle { display: none; }
-  .mm-events:not(.live) .mm-fit-btn { display: none; }
-  .mm-live-map .leaflet-marker-icon { background: transparent; border: 0; }
-
-  /* ---- 모노톤 베이스 지도 · 시대/현대 지명 토글 (01~03편) ---- */
-  :root {
-    --mml-sea: #121B29;
-    --mml-land: #272B33;
-    --mml-lake: #121B29;
-    --mml-border: #3C424D;
-    --mml-river: #2D4359;
-    --mml-halo: rgba(39, 43, 51, .92);
-    --mml-label: #E8E3D7;
-    --mml-label-dim: #9AA5B1;
-    --mml-minor: #6E7885;
-  }
-  html[data-theme="light"] {
-    --mml-sea: #DFE9F1;
-    --mml-land: #F6F4EF;
-    --mml-lake: #DFE9F1;
-    --mml-border: #D2CEC5;
-    --mml-river: #B5CADB;
-    --mml-halo: rgba(246, 244, 239, .92);
-    --mml-label: #343A42;
-    --mml-label-dim: #6B7987;
-    --mml-minor: #98A1AA;
-  }
-  .mm-live-map .mml-land { fill: var(--mml-land) !important; stroke: none !important; }
-  .mm-live-map .mml-lake { fill: var(--mml-lake) !important; stroke: none !important; }
-  .mm-live-map .mml-border { fill: none !important; stroke: var(--mml-border) !important; stroke-linecap: round; stroke-linejoin: round; }
-  .mm-live-map .mml-river { fill: none !important; stroke: var(--mml-river) !important; stroke-linecap: round; stroke-linejoin: round; }
+  .mm-live-map { position: absolute; inset: 0; overflow: hidden; background: #D2E3EC; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #mm-live .mm-stage { position: absolute; left: 0; top: 0; width: 3600px; height: 3120px; transform-origin: 0 0; transform: translate3d(0, 0, 0) scale(.13); will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  #mm-live .mm-world { position: absolute; left: 0; top: 0; width: 3600px; height: 3120px; }
+  #mm-live .mm-base-img { position: absolute; left: 0; top: 0; display: block; width: 3600px; height: 3120px; max-width: none; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+  #mm-live .mm-borders { position: absolute; left: 0; top: 0; width: 3600px; height: 3120px; pointer-events: none; opacity: 0; transition: opacity .16s ease; }
+  #mm-live .mm-borders path { fill: none; stroke: rgba(122, 104, 82, .55); stroke-width: 1.2; stroke-dasharray: 4.5 3.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  #mm-live[data-mode="modern"] .mm-borders { opacity: 1; }
+  #mm-live[data-mode="ancient"] .mm-borders { opacity: 0; }
+  #mm-live .mm-route { position: absolute; left: 0; top: 0; width: 3600px; height: 3120px; pointer-events: none; overflow: visible; }
+  #mm-live .mm-route path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  #mm-live .mm-route .mm-r-halo { stroke: rgba(255, 255, 255, .92); stroke-width: 6.4; }
+  #mm-live .mm-route .mm-r-line { stroke: var(--pin); stroke-width: 3.2; }
+  #mm-live .mm-geos, #mm-live .mm-pins { position: absolute; left: 0; top: 0; width: 3600px; height: 3120px; }
+  /* 지형 지명 라벨 — --k(=1/s) 역스케일로 화면 크기 일정 */
+  #mm-live .mm-geo { position: absolute; width: 0; height: 0; display: none; pointer-events: none; z-index: 1; }
+  #mm-live .mm-geo.on { display: block; }
+  #mm-live .mm-geo-in { position: absolute; left: 0; top: 0; display: block; white-space: nowrap; transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(var(--k, 1)); font-family: var(--font-sans); font-size: 11.5px; font-weight: 700; letter-spacing: .01em; line-height: 1; color: #35493D; text-shadow: 0 0 2px rgba(252, 252, 244, .96), 0 0 5px rgba(252, 252, 244, .88), 0 0 9px rgba(252, 252, 244, .68); }
+  #mm-live .mm-geo.k-region .mm-geo-in { font-size: 12.5px; font-weight: 800; letter-spacing: .17em; color: #4C5A49; }
+  #mm-live .mm-geo.k-sea .mm-geo-in { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; color: #48708C; }
+  #mm-live .mm-geo.k-river .mm-geo-in { font-size: 10.5px; font-weight: 600; letter-spacing: .04em; color: #48708C; }
+  #mm-live .mm-geo.k-modern .mm-geo-in { font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #62594C; }
+  /* 사건 핀 — 원형 번호 + 흰색 지명 태그 + 선택 핀 말풍선 사진 */
+  #mm-live .mm-pin { position: absolute; width: 0; height: 0; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; display: block; overflow: visible; font-size: inherit; -webkit-tap-highlight-color: transparent; z-index: 3; }
+  #mm-live .mm-pin.off { display: none; }
+  #mm-live .mm-pin-in { position: absolute; left: 0; top: 0; display: block; width: 0; height: 0; transform: scale(var(--k, 1)); transform-origin: 0 0; }
+  #mm-live .mm-pin-dot { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; background: #FFFFFF; color: #20262C; border: 1.5px solid rgba(32, 38, 44, .45); box-shadow: 0 2px 6px rgba(25, 38, 50, .30); font-family: var(--font-num); font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+  #mm-live .mm-pin.active { z-index: 4; }
+  #mm-live .mm-pin.active .mm-pin-dot { background: var(--pin); color: var(--on-pin); border-color: #FFFFFF; box-shadow: 0 0 0 4px var(--pin-soft), 0 2px 8px rgba(0, 0, 0, .34); z-index: 2; }
+  #mm-live .mm-pin-tag { position: absolute; top: -11px; height: 22px; transform: none; pointer-events: auto; display: none; align-items: center; padding: 0 8px; border-radius: 6px; background: rgba(255, 255, 255, .94); color: #1E2830; border: 1px solid rgba(30, 42, 52, .12); font-family: var(--font-sans); font-size: 11.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; box-shadow: 0 1px 4px rgba(20, 30, 40, .22); }
+  #mm-live .mm-pin-tag.side-r { left: 21px; }
+  #mm-live .mm-pin-tag.side-l { right: 21px; }
+  #mm-live .mm-pin.tag-on .mm-pin-tag, #mm-live .mm-pin.active .mm-pin-tag { display: inline-flex; }
+  #mm-live .mm-pin.active .mm-pin-tag { background: var(--pin); border-color: var(--pin); color: var(--on-pin); }
+  #mm-live .mm-callout { position: absolute; left: 0; bottom: 21px; display: none; flex-direction: column; align-items: center; width: 80px; transform: translateX(-50%); }
+  #mm-live.map-detail .mm-pin.active .mm-callout { display: flex; }
+  #mm-live .mm-callout-photo { display: block; width: 80px; height: 50px; border-radius: 9px 9px 0 0; overflow: hidden; background: #E6E1D4; border: 1.5px solid #FFFFFF; border-bottom: 0; box-shadow: 0 3px 8px rgba(20, 30, 40, .32); box-sizing: border-box; }
+  #mm-live .mm-callout-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  #mm-live .mm-callout-cap { width: 80px; padding: 3px 5px; border-radius: 0 0 9px 9px; border: 1.5px solid #FFFFFF; border-top: 0; background: var(--pin); color: var(--on-pin); font-size: 10.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; box-shadow: 0 3px 8px rgba(20, 30, 40, .28); box-sizing: border-box; }
+  #mm-live .mm-callout-tail { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid var(--pin); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+  #mm-live .mm-cluster-bub { position: absolute; left: -25px; top: -25px; width: 50px; height: 50px; border-radius: 50%; background: var(--pin); color: var(--on-pin); border: 2.5px solid #FFFFFF; box-shadow: 0 3px 10px rgba(0, 0, 0, .34); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.02; box-sizing: border-box; font-family: var(--font-sans); }
+  #mm-live .mm-cluster-bub b { font-family: var(--font-num); font-size: 15px; font-weight: 800; }
+  #mm-live .mm-cluster-bub i { font-style: normal; font-size: 8px; font-weight: 700; letter-spacing: .04em; opacity: .92; }
+  /* 상단/우측 컨트롤 */
   .mm-mode { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 800; display: flex; gap: 2px; padding: 2px; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--card); box-shadow: 0 4px 14px rgba(0, 0, 0, .24); }
   html[data-theme="light"] .mm-mode { box-shadow: 0 3px 12px rgba(17, 17, 17, .14); }
-  .mm-mode button { height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--quiet); font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+  .mm-mode button { height: 30px; padding: 0 11px; border: 0; border-radius: 7px; background: transparent; color: var(--quiet); font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
   .mm-mode button[aria-selected="true"] { background: var(--text); color: var(--ground); }
-  .mml-label-icon { background: transparent; border: 0; }
-  #mm-live-map .mml-lbl { position: absolute; left: 0; top: 0; display: block; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none; font-family: var(--font-sans); font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; color: var(--mml-label); text-shadow: 0 0 2px var(--mml-halo), 0 0 4px var(--mml-halo), 0 0 7px var(--mml-halo), 0 0 10px var(--mml-halo); }
-  #mm-live-map .mml-lbl.mml-region { font-size: 12px; font-weight: 800; letter-spacing: .22em; color: var(--mml-label-dim); }
-  #mm-live-map .mml-lbl.mml-sea { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--mml-label-dim); }
-  #mm-live-map .mml-lbl.mml-river { font-size: 10.5px; font-weight: 600; letter-spacing: .02em; color: var(--mml-label-dim); }
-
-  /* 말풍선 사진 마커 */
-  .mm-balloon-icon { width: 78px; height: 80px; }
-  .mmb { position: relative; width: 78px; height: 80px; font-family: var(--font-sans); }
-  .mmb-photo { position: relative; width: 78px; height: 46px; border-radius: 9px 9px 0 0; overflow: hidden; background: var(--card-2); border: 1.5px solid #FFFFFF; border-bottom: 0; box-shadow: 0 2px 7px rgba(0, 0, 0, .3); box-sizing: border-box; }
-  .mm-live-map .mmb-photo img { display: block; width: 100% !important; max-width: none !important; min-width: 100%; height: 100% !important; max-height: none !important; object-fit: cover; object-position: center; }
-  .mmb-no { position: absolute; left: 3px; top: 3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #FFFFFF; color: #1C1C1E; border: 1px solid rgba(28, 28, 30, .35); font-family: var(--font-num); font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
-  .mmb-cap { width: 78px; padding: 2px 5px 3px; border-radius: 0 0 9px 9px; border: 1.5px solid #FFFFFF; border-top: 0; background: #FFFFFF; color: #1C1C1E; box-shadow: 0 3px 8px rgba(0, 0, 0, .26); line-height: 1.15; box-sizing: border-box; }
-  .mmb-name { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
-  .mmb-who { display: block; font-size: 8.5px; font-weight: 600; color: #7A7468; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
-  .mmb-tail { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid #FFFFFF; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .28)); }
-  .mm-balloon-icon.active .mmb-photo, .mm-balloon-icon.active .mmb-cap { border-color: var(--pin); }
-  .mm-balloon-icon.active .mmb-cap { background: var(--pin); }
-  .mm-balloon-icon.active .mmb-name { color: var(--on-pin); }
-  .mm-balloon-icon.active .mmb-who { color: var(--on-pin); opacity: .78; }
-  .mm-balloon-icon.active .mmb-no { background: var(--pin); color: var(--on-pin); border-color: #FFFFFF; }
-  .mm-balloon-icon.active .mmb-tail { border-top-color: var(--pin); }
-
-  /* 클러스터 · 진행 방향 화살표 */
-  .mm-cluster-icon { background: transparent; border: 0; }
-  .mm-cluster { width: 46px; height: 46px; border-radius: 50%; background: var(--pin); border: 2.5px solid #FFFFFF; box-shadow: 0 3px 10px rgba(0, 0, 0, .35); color: var(--on-pin); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; box-sizing: border-box; }
-  .mm-cluster b { font-family: var(--font-num); font-size: 14px; font-weight: 800; }
-  .mm-cluster i { font-style: normal; font-size: 7.5px; font-weight: 700; letter-spacing: .04em; opacity: .92; }
-  .mm-arr-icon { background: transparent; border: 0; }
-  .mm-arr-rot { display: block; width: 22px; height: 22px; transform-origin: 50% 50%; }
-  .mm-arr-halo { fill: none; stroke: #FFFFFF; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
-  .mm-arr-line { fill: none; stroke: var(--pin); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .mm-zoom { position: absolute; top: 10px; left: 10px; z-index: 800; display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: 9px; overflow: hidden; background: var(--card); box-shadow: 0 4px 14px rgba(0, 0, 0, .24); }
+  html[data-theme="light"] .mm-zoom { box-shadow: 0 3px 12px rgba(17, 17, 17, .14); }
+  .mm-zoom button { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 600; color: var(--text); border-bottom: 1px solid var(--line); }
+  .mm-zoom button:last-child { border-bottom: 0; }
+  .mm-zoom button:active { background: var(--card-2); }
+  .mm-fit-btn { position: absolute; top: 10px; right: 10px; z-index: 800; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--card); color: var(--text); font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; box-shadow: 0 4px 14px rgba(0, 0, 0, .24); }
+  .mm-fit-btn:active { background: var(--card-2); }
+  html[data-theme="light"] .mm-fit-btn { box-shadow: 0 3px 12px rgba(17, 17, 17, .14); }
+  .mm-flow { position: absolute; left: 50%; bottom: calc(var(--mm-ov, 0px) + 8px); transform: translateX(-50%); z-index: 700; max-width: calc(100% - 28px); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .55); background: rgba(26, 30, 34, .62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #F7F4EC; font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; transition: bottom .25s ease; }
+  .mm-flow:empty { display: none; }
+  /* 접히는 하단 시트 — 손잡이 바(46px)+카드, 우측 구석 큼직한 화살표 버튼 */
+  .mm-events.live .mm-sheet { position: absolute; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom)); z-index: 5; transition: transform .3s cubic-bezier(.22, .8, .24, 1); will-change: transform; }
+  .mm-events.live .mm-sheet .mm-card { position: relative; left: auto; right: auto; bottom: auto; margin: 0 10px; border-radius: 0 0 10px 10px; border-top: 0; box-shadow: 0 12px 28px rgba(0, 0, 0, .3); }
+  html[data-theme="light"] .mm-events.live .mm-sheet .mm-card { box-shadow: 0 10px 24px rgba(17, 17, 17, .14); }
+  .mm-handle { display: none; }
+  .mm-events.live .mm-handle { display: flex; align-items: center; gap: 9px; margin: 0 10px; height: 46px; min-height: 46px; padding: 0 4px 0 15px; background: var(--card); border: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); border-radius: 10px 10px 0 0; box-shadow: 0 12px 28px rgba(0, 0, 0, .3); touch-action: none; cursor: pointer; }
+  html[data-theme="light"] .mm-events.live .mm-handle { box-shadow: 0 10px 24px rgba(17, 17, 17, .14); }
+  .mm-handle-grip { flex: 0 0 auto; width: 26px; height: 4px; border-radius: 2px; background: var(--line-strong); }
+  .mm-handle-title { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 700; letter-spacing: -.02em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mm-handle-title b { font-family: var(--font-num); font-weight: 800; color: var(--accent); margin-right: 5px; }
+  .mm-sheet-toggle { flex: 0 0 auto; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: transparent; color: var(--mm-chev); }
+  .mm-sheet-toggle:active { background: var(--fill); }
+  .mm-sheet-toggle svg { display: block; width: 24px; height: 24px; transition: transform .25s ease; }
+  .mm-sheet.collapsed .mm-sheet-toggle svg { transform: rotate(180deg); }
+  .mm-sheet.collapsed { transform: translateY(calc(100% - 46px)); }
+  .mm-sheet.collapsed .mm-card { pointer-events: none; }
+  .mm-events:not(.live) .mm-handle { display: none; }
+  .mm-events:not(.live) .mm-fit-btn, .mm-events:not(.live) .mm-zoom, .mm-events:not(.live) .mm-mode { display: none; }
 
   /* 카드 상단 인물·시기 태그 */
   .mm-card-tags { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
@@ -1584,7 +1565,7 @@
 
   /* 인터랙티브 지도 카드 (r01~r03) — 지도 영역을 넓게 쓰도록 슬림하게 */
   .mm-events.live .mm-card-body { padding: 7px 13px 8px; }
-  .mm-events.live .mm-photo { height: 56px; }
+  .mm-events.live .mm-photo { height: 54px; }
   .mm-events.live .mm-no { width: 20px; height: 20px; font-size: 11.5px; }
   .mm-events.live .mm-card-head { gap: 7px; }
   .mm-events.live .mm-card-title { font-size: 15.5px; letter-spacing: -.025em; }
@@ -1597,7 +1578,7 @@
   .mm-events.live .mm-now-v { flex: 1 1 0; min-width: 0; font-size: 13px; line-height: 1.45; }
   .mm-events.live .mm-now-note { flex: 0 0 100%; font-size: 11.5px; line-height: 1.4; }
   .mm-events.live .mm-card-cap { margin-top: 3px; font-size: 11px; line-height: 1.4; }
-  .mm-events.live .mm-sheet-toggle { margin-bottom: 5px; height: 30px; }
+  .mm-card-credit { margin-top: 2px; font-size: 9.5px; font-weight: 500; color: var(--faint); letter-spacing: .01em; }
 
   /* ---- 다른 강의 · 부록 지도 페이지 ---- */
   .mm-doc { position: absolute; inset: 0; display: flex; flex-direction: column; }
@@ -2197,21 +2178,40 @@
   </div>
   <div class="mm-body" id="mm-body">
     <div id="mm-events" class="mm-events" hidden>
-      <div id="mm-live" class="mm-live" hidden>
-        <div id="mm-live-map" class="mm-live-map"></div>
-        <div id="mm-mode" class="mm-mode" role="tablist" aria-label="지도 지명">
-          <button type="button" data-mm-mode="ancient" role="tab" aria-selected="true">시대 지명</button>
-          <button type="button" data-mm-mode="modern" role="tab" aria-selected="false">현대 지도</button>
+      <div id="mm-live" class="mm-live" hidden data-mode="ancient">
+        <div id="mm-live-map" class="mm-live-map">
+          <div id="mm-stage" class="mm-stage">
+            <div id="mm-world" class="mm-world">
+              <img id="mm-base-img" class="mm-base-img" src="assets/maps/bible_base_map.webp?v=20261226-1230" alt="성경 시대 근동 지형 일러스트 지도" draggable="false">
+              <svg id="mm-borders" class="mm-borders" viewBox="0 0 3600 3120" preserveAspectRatio="none" aria-hidden="true"><path id="mm-borders-p" d=""/></svg>
+              <svg id="mm-route" class="mm-route" viewBox="0 0 3600 3120" preserveAspectRatio="none" aria-hidden="true"></svg>
+              <div id="mm-geos" class="mm-geos" aria-hidden="true"></div>
+              <div id="mm-pins" class="mm-pins"></div>
+              <button type="button" id="mm-cluster" class="mm-pin mm-cluster" hidden aria-label="모인 사건 확대"><span class="mm-pin-in"><span class="mm-cluster-bub"><b id="mm-cluster-n">0</b><i>사건</i></span></span></button>
+            </div>
+          </div>
+          <div class="mm-zoom">
+            <button type="button" id="mm-zoom-in" aria-label="확대">+</button>
+            <button type="button" id="mm-zoom-out" aria-label="축소">−</button>
+          </div>
+          <div id="mm-mode" class="mm-mode" role="tablist" aria-label="지도 지명">
+            <button type="button" data-mm-mode="ancient" role="tab" aria-selected="true">시대 지명</button>
+            <button type="button" data-mm-mode="modern" role="tab" aria-selected="false">현재 지명</button>
+          </div>
+          <button type="button" id="mm-fit" class="mm-fit-btn" aria-label="전체 보기로 돌아가기">전체 보기</button>
+          <div id="mm-flow" class="mm-flow"></div>
         </div>
-        <div id="mm-flow" class="mm-flow"></div>
-        <button type="button" id="mm-fit" class="mm-fit-btn" aria-label="전체 보기로 돌아가기">전체 보기</button>
       </div>
       <div class="mm-scroll" id="mm-scroll">
         <div id="mm-panels"></div>
         <div class="mm-pad" id="mm-pad" aria-hidden="true"></div>
       </div>
       <div class="mm-sheet" id="mm-sheet">
-        <button type="button" id="mm-sheet-toggle" class="mm-sheet-toggle" aria-expanded="true"><span id="mm-sheet-toggle-label">지도 넓게 보기</span><span class="chev" aria-hidden="true">⌄</span></button>
+        <div class="mm-handle" id="mm-handle" role="button" aria-label="사건 설명 접기 또는 펼치기">
+          <span class="mm-handle-grip" aria-hidden="true"></span>
+          <span class="mm-handle-title" id="mm-handle-title"></span>
+          <button type="button" id="mm-sheet-toggle" class="mm-sheet-toggle" aria-label="사건 설명 접기" aria-expanded="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+        </div>
         <div class="mm-card" id="mm-card"></div>
       </div>
       <div class="mm-chips" id="mm-chips" role="tablist" aria-label="사건 순서"></div>
@@ -2244,8 +2244,7 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="assets/maps/bible_borders.js?v=20261226-1230"></script>
 <script>
 (function () {
   'use strict';
@@ -4118,7 +4117,7 @@
      · overview: 첫 페이지 "이 시대의 무대" 카드 (탭 → 큰 지도)
      · trans: 본문 인물·무대 전환 지점 카드 (탭 → 큰 지도, 해당 핀 포커스)
      ============================================================ */
-  var MINI_MAPS = {"overview":{"r01":{"base":"b_r01","pins":[{"no":1,"x":628,"y":507,"label":"에덴","side":"l","hi":false},{"no":2,"x":505,"y":33,"label":"아라랏산","side":"r","hi":false},{"no":3,"x":511,"y":427,"label":"시날 평지","side":"l","hi":false}],"minor":[],"route":"M628 507L511 427L505 33","labels":[{"x":341,"y":355,"text":"메소포타미아","kind":"region"},{"x":319,"y":197,"text":"유프라테스강","kind":"river"},{"x":501,"y":301,"text":"티그리스강","kind":"river"}]},"r02":{"base":"b_r02","pins":[{"no":1,"x":873,"y":458,"label":"우르","side":"l","hi":false},{"no":2,"x":486,"y":68,"label":"하란","side":"r","hi":false},{"no":3,"x":280,"y":378,"label":"가나안 · 세겜","side":"l","hi":false},{"no":9,"x":87,"y":472,"label":"애굽","side":"r","hi":false}],"minor":[{"x":278,"y":406},{"x":270,"y":422},{"x":253,"y":440},{"x":277,"y":396},{"x":299,"y":381}],"route":"M873 458L486 68L280 378L270 422L253 440L87 472","labels":[{"x":67,"y":267,"text":"지중해","kind":"sea"},{"x":670,"y":221,"text":"메소포타미아","kind":"region"}]},"r03":{"base":"b_r03","pins":[{"no":1,"x":310,"y":52,"label":"고센","side":"r","hi":false},{"no":2,"x":419,"y":183,"label":"홍해","side":"l","hi":false},{"no":3,"x":600,"y":399,"label":"시내산","side":"r","hi":false}],"minor":[],"route":"M310 52L419 183L600 399","labels":[{"x":530,"y":245,"text":"시내 반도","kind":"region"},{"x":663,"y":480,"text":"홍해","kind":"sea"},{"x":197,"y":37,"text":"나일 삼각주","kind":"river"}]}},"trans":{"r01":[{"base":"b_r01","pins":[{"no":1,"x":628,"y":507,"label":"에덴","side":"l","hi":false},{"no":2,"x":505,"y":33,"label":"아라랏산","side":"r","hi":true},{"no":3,"x":511,"y":427,"label":"시날 평지","side":"l","hi":false}],"minor":[],"route":"M628 507L511 427L505 33","labels":[{"x":341,"y":355,"text":"메소포타미아","kind":"region"},{"x":319,"y":197,"text":"유프라테스강","kind":"river"},{"x":501,"y":301,"text":"티그리스강","kind":"river"}],"id":"t_flood","section":"s_flood","afterParagraph":-1,"pin":1,"kicker":"무대 전환 · 홍수 이후","title":"방주가 머문 곳 · 아라랏산"}],"r02":[{"base":"b_t_jacob","pins":[{"no":7,"x":420,"y":279,"label":"벧엘","side":"l","hi":true},{"no":8,"x":553,"y":189,"label":"얍복","side":"r","hi":false}],"minor":[{"x":440,"y":168},{"x":425,"y":338},{"x":380,"y":434}],"route":"M420 279L487 243L553 189","labels":[{"x":241,"y":478,"text":"가나안","kind":"region"},{"x":530,"y":427,"text":"사해","kind":"sea"}],"id":"t_jacob","section":"s_jacob","afterParagraph":0,"pin":6,"kicker":"인물 전환 · 야곱","title":"야곱의 무대 · 벧엘에서 얍복으로"},{"base":"b_t_joseph","pins":[{"no":0,"x":887,"y":245,"label":"가나안 · 브엘세바","side":"l","hi":false,"plain":true},{"no":0,"x":243,"y":369,"label":"애굽 · 고센","side":"r","hi":true,"plain":true}],"minor":[],"route":"M887 245L550 307L243 369","labels":[{"x":783,"y":129,"text":"가나안","kind":"region"},{"x":122,"y":307,"text":"나일 삼각주","kind":"river"}],"id":"t_joseph","section":"s_joseph","afterParagraph":0,"pin":8,"kicker":"무대 전환 · 애굽","title":"요셉의 무대 · 가나안에서 애굽으로"}],"r03":[{"base":"b_r03","pins":[{"no":1,"x":310,"y":52,"label":"고센","side":"r","hi":false},{"no":2,"x":419,"y":183,"label":"홍해","side":"l","hi":false},{"no":3,"x":600,"y":399,"label":"시내산","side":"r","hi":true}],"minor":[],"route":"M310 52L419 183L600 399","labels":[{"x":530,"y":245,"text":"시내 반도","kind":"region"},{"x":663,"y":480,"text":"홍해","kind":"sea"}],"id":"t_sinai","section":"s_sinai","afterParagraph":-1,"pin":2,"kicker":"무대 전환 · 시내산","title":"시내 광야 · 시내산 언약"}]}};
+  var MINI_MAPS = {"overview":{"r01":{"base":"b_r01","pins":[{"no":1,"x":678.2,"y":506.8,"label":"에덴","side":"l","hi":false},{"no":2,"x":555.8,"y":33.2,"label":"아라랏산","side":"r","hi":false},{"no":3,"x":561.5,"y":426.7,"label":"시날 평지","side":"l","hi":false}],"minor":[],"route":"M678.2 506.8L561.5 426.7L555.8 33.2","labels":[{"x":392.0,"y":354.5,"text":"메소포타미아","kind":"region"},{"x":369.9,"y":197.0,"text":"유프라테스강","kind":"river"},{"x":551.5,"y":300.8,"text":"티그리스강","kind":"river"}]},"r02":{"base":"b_r02","pins":[{"no":1,"x":873.4,"y":458.2,"label":"우르","side":"l","hi":false},{"no":2,"x":485.7,"y":68.3,"label":"하란","side":"r","hi":false},{"no":3,"x":280.1,"y":377.7,"label":"가나안 · 세겜","side":"l","hi":false},{"no":9,"x":86.6,"y":471.7,"label":"애굽","side":"r","hi":false}],"minor":[{"x":277.6,"y":405.8},{"x":270.2,"y":421.6},{"x":253.2,"y":439.8},{"x":276.8,"y":396.0},{"x":298.7,"y":381.1}],"route":"M873.4 458.2L485.7 68.3L280.1 377.7L270.2 421.6L253.2 439.8L86.6 471.7","labels":[{"x":67.4,"y":267.3,"text":"지중해","kind":"sea"},{"x":670.4,"y":220.9,"text":"메소포타미아","kind":"region"}]},"r03":{"base":"b_r03","pins":[{"no":1,"x":310.2,"y":52.3,"label":"고센","side":"r","hi":false},{"no":2,"x":419.4,"y":183.4,"label":"홍해","side":"l","hi":false},{"no":3,"x":599.8,"y":398.7,"label":"시내산","side":"r","hi":false}],"minor":[],"route":"M310.2 52.3L419.4 183.4L599.8 398.7","labels":[{"x":529.9,"y":244.8,"text":"시내 반도","kind":"region"},{"x":663.1,"y":480.2,"text":"홍해","kind":"sea"},{"x":197.1,"y":36.8,"text":"나일 삼각주","kind":"river"}]}},"trans":{"r01":[{"base":"b_r01","pins":[{"no":1,"x":678.2,"y":506.8,"label":"에덴","side":"l","hi":false},{"no":2,"x":555.8,"y":33.2,"label":"아라랏산","side":"r","hi":true},{"no":3,"x":561.5,"y":426.7,"label":"시날 평지","side":"l","hi":false}],"minor":[],"route":"M678.2 506.8L561.5 426.7L555.8 33.2","labels":[{"x":392.0,"y":354.5,"text":"메소포타미아","kind":"region"},{"x":369.9,"y":197.0,"text":"유프라테스강","kind":"river"},{"x":551.5,"y":300.8,"text":"티그리스강","kind":"river"}],"id":"t_flood","section":"s_flood","afterParagraph":-1,"pin":1,"kicker":"무대 전환 · 홍수 이후","title":"방주가 머문 곳 · 아라랏산"}],"r02":[{"base":"b_t_jacob","pins":[{"no":7,"x":420.2,"y":278.7,"label":"벧엘","side":"l","hi":true},{"no":8,"x":553.0,"y":188.6,"label":"얍복","side":"r","hi":false}],"minor":[{"x":440.5,"y":167.8},{"x":425.2,"y":338.1},{"x":380.1,"y":434.1}],"route":"M420.2 278.7L486.6 243.4L553.0 188.6","labels":[{"x":241.0,"y":477.7,"text":"가나안","kind":"region"},{"x":529.8,"y":427.1,"text":"사해","kind":"sea"}],"id":"t_jacob","section":"s_jacob","afterParagraph":0,"pin":6,"kicker":"인물 전환 · 야곱","title":"야곱의 무대 · 벧엘에서 얍복으로"},{"base":"b_t_joseph","pins":[{"no":6,"x":886.7,"y":245.4,"label":"브엘세바","side":"l","hi":false},{"no":9,"x":242.8,"y":369.0,"label":"애굽","side":"r","hi":true}],"minor":[],"route":"M886.7 245.4L549.9 307.3L242.8 369.0","labels":[{"x":782.9,"y":128.6,"text":"가나안","kind":"region"},{"x":122.0,"y":307.3,"text":"나일 삼각주","kind":"river"}],"id":"t_joseph","section":"s_joseph","afterParagraph":0,"pin":8,"kicker":"무대 전환 · 애굽","title":"요셉의 무대 · 가나안에서 애굽으로"}],"r03":[{"base":"b_r03","pins":[{"no":1,"x":310.2,"y":52.3,"label":"고센","side":"r","hi":false},{"no":2,"x":419.4,"y":183.4,"label":"홍해","side":"l","hi":false},{"no":3,"x":599.8,"y":398.7,"label":"시내산","side":"r","hi":true}],"minor":[],"route":"M310.2 52.3L419.4 183.4L599.8 398.7","labels":[{"x":529.9,"y":244.8,"text":"시내 반도","kind":"region"},{"x":663.1,"y":480.2,"text":"홍해","kind":"sea"}],"id":"t_sinai","section":"s_sinai","afterParagraph":-1,"pin":2,"kicker":"무대 전환 · 시내산","title":"시내 광야 · 시내산 언약"}]}};
   function mmNum(v) { return Math.round(v * 10) / 10; }
   function mmParsePts(str) { var n = String(str || '').match(/-?\d+(?:\.\d+)?/g) || []; var out = []; for (var i = 0; i + 1 < n.length; i += 2) out.push([Number(n[i]), Number(n[i + 1])]); return out; }
   /* 유선형(베지어) 경로 — 점 2개면 살짝 휘는 호, 3개 이상이면 Catmull-Rom 곡선 */
@@ -4190,49 +4189,41 @@
       '</button>';
   }
 
-  /* 큰 지도 지명 (01~03편 · 시대 지명 / 현대 지도) */
+  /* 큰 지도 지명 (01~03편 · 시대 지명 / 현재 지명) — minS/maxS: 화면 배율(s) 표시 범위 */
   var MAP_LABELS = {
     ancient: [
-      { lat: 34.2, lng: 41.0, text: '메소포타미아', kind: 'region', minZoom: 4.25, maxZoom: 8.5 },
-      { lat: 31.35, lng: 34.85, text: '가나안', kind: 'region', minZoom: 5.5, maxZoom: 10 },
-      { lat: 29.4, lng: 30.6, text: '애굽', kind: 'region', minZoom: 4.25, maxZoom: 9 },
-      { lat: 29.35, lng: 32.55, text: '시내 반도', kind: 'region', minZoom: 5.5, maxZoom: 9.5 },
-      { lat: 36.3, lng: 39.0, text: '유프라테스강', kind: 'river', minZoom: 4.5, maxZoom: 9 },
-      { lat: 35.55, lng: 43.3, text: '티그리스강', kind: 'river', minZoom: 4.5, maxZoom: 9.5 },
-      { lat: 35.4, lng: 31.5, text: '지중해', kind: 'sea', minZoom: 4.25, maxZoom: 9.5 },
-      { lat: 25.4, lng: 35.6, text: '홍해', kind: 'sea', minZoom: 4.25, maxZoom: 6.4 },
-      { lat: 28.3, lng: 33.8, text: '홍해', kind: 'sea', minZoom: 6.5, maxZoom: 9.5 },
-      { lat: 31.42, lng: 35.42, text: '사해', kind: 'sea', minZoom: 6.5, maxZoom: 11 },
-      { lat: 32.66, lng: 35.30, text: '갈릴리', kind: 'region', minZoom: 6.5, maxZoom: 11 },
-      { lat: 32.55, lng: 35.62, text: '요단강', kind: 'river', minZoom: 7.5, maxZoom: 11 },
-      { lat: 30.95, lng: 30.62, text: '나일 삼각주', kind: 'river', minZoom: 5.5, maxZoom: 9 },
-      { lat: 28.75, lng: 34.85, text: '아카바만', kind: 'sea', minZoom: 7.0, maxZoom: 11 },
-      { lat: 42.3, lng: 50.3, text: '카스피해', kind: 'sea', minZoom: 4.25, maxZoom: 8 }
+      { lat: 34.2, lng: 42.2, text: '메소포타미아', kind: 'region' },
+      { lat: 31.85, lng: 34.42, text: '가나안', kind: 'region' },
+      { lat: 29.35, lng: 30.05, text: '애굽', kind: 'region' },
+      { lat: 29.55, lng: 33.8, text: '시내 반도', kind: 'region' },
+      { lat: 34.4, lng: 37.15, text: '아람', kind: 'region', maxS: 1.05 },
+      { lat: 28.75, lng: 36.2, text: '미디안', kind: 'region', maxS: 0.85 },
+      { lat: 34.15, lng: 32.2, text: '지중해', kind: 'sea' },
+      { lat: 35.5, lng: 40.55, text: '유프라테스강', kind: 'river', rot: 38 },
+      { lat: 35.25, lng: 43.85, text: '티그리스강', kind: 'river', rot: 56 },
+      { lat: 27.65, lng: 34.25, text: '홍해', kind: 'sea' },
+      { lat: 28.7, lng: 32.95, text: '수에즈만', kind: 'sea', rot: 62, minS: 0.42 },
+      { lat: 28.5, lng: 31.0, text: '나일강', kind: 'river', rot: 72, minS: 0.28 },
+      { lat: 31.05, lng: 31.0, text: '나일 삼각주', kind: 'river', minS: 0.33, maxS: 1.0 },
+      { lat: 32.95, lng: 35.25, text: '갈릴리', kind: 'region', minS: 0.4 },
+      { lat: 31.45, lng: 35.32, text: '사해', kind: 'sea', minS: 0.42 },
+      { lat: 32.3, lng: 35.53, text: '요단강', kind: 'river', rot: 76, minS: 0.42 }
     ],
     modern: [
-      { lat: 38.9, lng: 43.5, text: '튀르키예', kind: 'region', minZoom: 4.25, maxZoom: 9 },
-      { lat: 35.0, lng: 38.4, text: '시리아', kind: 'region', minZoom: 4.4, maxZoom: 9 },
-      { lat: 35.2, lng: 46.2, text: '이라크', kind: 'region', minZoom: 4.4, maxZoom: 9 },
-      { lat: 32.5, lng: 53.5, text: '이란', kind: 'region', minZoom: 4.25, maxZoom: 9 },
-      { lat: 31.35, lng: 34.9, text: '이스라엘', kind: 'region', minZoom: 6.5, maxZoom: 11 },
-      { lat: 30.6, lng: 36.8, text: '요르단', kind: 'region', minZoom: 5.5, maxZoom: 10 },
-      { lat: 27.0, lng: 29.5, text: '이집트', kind: 'region', minZoom: 4.25, maxZoom: 5.9 },
-      { lat: 29.5, lng: 31.0, text: '이집트', kind: 'region', minZoom: 6.0, maxZoom: 9 },
-      { lat: 9.0, lng: 29.5, text: '남수단', kind: 'region', minZoom: 4.25, maxZoom: 6.5 },
-      { lat: 24.5, lng: 44.5, text: '사우디아라비아', kind: 'region', minZoom: 4.25, maxZoom: 8.5 },
-      { lat: 34.1, lng: 35.9, text: '레바논', kind: 'region', minZoom: 7.75, maxZoom: 11 },
-      { lat: 35.0, lng: 33.2, text: '키프로스', kind: 'region', minZoom: 5.75, maxZoom: 9 },
-      { lat: 39.3, lng: 22.3, text: '그리스', kind: 'region', minZoom: 4.25, maxZoom: 9 },
-      { lat: 27.0, lng: 17.5, text: '리비아', kind: 'region', minZoom: 4.25, maxZoom: 8.5 },
-      { lat: 15.5, lng: 30.2, text: '수단', kind: 'region', minZoom: 4.25, maxZoom: 8 },
-      { lat: 35.4, lng: 31.5, text: '지중해', kind: 'sea', minZoom: 4.25, maxZoom: 9.5 },
-      { lat: 24.6, lng: 35.5, text: '홍해', kind: 'sea', minZoom: 4.25, maxZoom: 6.4 },
-      { lat: 28.3, lng: 33.8, text: '홍해', kind: 'sea', minZoom: 6.5, maxZoom: 9.5 },
-      { lat: 28.75, lng: 34.85, text: '아카바만', kind: 'sea', minZoom: 6.75, maxZoom: 11 },
-      { lat: 31.42, lng: 35.42, text: '사해', kind: 'sea', minZoom: 6.5, maxZoom: 11 },
-      { lat: 27.0, lng: 51.0, text: '페르시아만', kind: 'sea', minZoom: 4.75, maxZoom: 8.5 },
-      { lat: 42.0, lng: 50.5, text: '카스피해', kind: 'sea', minZoom: 4.25, maxZoom: 8.5 },
-      { lat: 43.0, lng: 34.5, text: '흑해', kind: 'sea', minZoom: 4.25, maxZoom: 8.5 }
+      { lat: 38.7, lng: 42.0, text: '튀르키예', kind: 'modern' },
+      { lat: 35.2, lng: 38.9, text: '시리아', kind: 'modern' },
+      { lat: 32.9, lng: 45.0, text: '이라크', kind: 'modern' },
+      { lat: 33.2, lng: 48.7, text: '이란', kind: 'modern' },
+      { lat: 30.6, lng: 36.8, text: '요르단', kind: 'modern' },
+      { lat: 29.2, lng: 29.95, text: '이집트', kind: 'modern' },
+      { lat: 28.8, lng: 40.3, text: '사우디아라비아', kind: 'modern' },
+      { lat: 31.1, lng: 34.45, text: '이스라엘·팔레스타인', kind: 'modern', minS: 0.22 },
+      { lat: 34.0, lng: 35.9, text: '레바논', kind: 'modern', minS: 0.4 },
+      { lat: 35.15, lng: 33.2, text: '키프로스', kind: 'modern', minS: 0.25 },
+      { lat: 29.35, lng: 47.5, text: '쿠웨이트', kind: 'modern', minS: 0.3 },
+      { lat: 34.15, lng: 32.2, text: '지중해', kind: 'sea' },
+      { lat: 27.65, lng: 34.3, text: '홍해', kind: 'sea' },
+      { lat: 27.6, lng: 49.5, text: '페르시아만', kind: 'sea', minS: 0.25 }
     ]
   };
 
@@ -4284,18 +4275,18 @@
     var em = currentEventMap();
     if (!em) return;
     $('mm-events').hidden = false;
-    mmSetCardCollapsed(!!state.mapModal.cardCollapsed);
+    mmSetCardCollapsed(!!state.mapModal.cardCollapsed, true);
     $('mm-events').classList.toggle('compact', !!em.compact);
     $('mm-title').textContent = em.title;
     $('mm-sub').textContent = em.sub;
     var pins = em.pins;
-    // 01~03편은 Leaflet 인터랙티브 지도(live), 04~17편은 기존 정적 지도
-    var live = !!(em.live && window.L);
+    // 01~03편은 일러스트 GPU 지도(live), 04~17편은 기존 정적 지도
+    var live = !!em.live;
     $('mm-events').classList.toggle('live', live);
     $('mm-live').hidden = !live;
     $('mm-scroll').hidden = live;
     if (live) {
-      var lsig = mm.mapId + '|live|' + em.pins.length;
+      var lsig = mm.mapId + '|live|' + pins.length;
       if (mm.builtSig !== lsig) {
         mm.builtSig = lsig;
         $('mm-panels').innerHTML = '';
@@ -4307,16 +4298,16 @@
         $('mm-flow').textContent = em.flow || '';
         mmLiveBuild(em);
       }
+      mmSetLabelMode(mmLive.mode || 'ancient');
       if (mm.focusPin >= 0) {
         var fpi = mm.focusPin;
         mm.focusPin = -1;
-        mmSelect(fpi, false, true);
+        mmSelect(fpi, { initial: true, focus: true });
       } else {
-        mmSelect(mm.focusPin >= 0 ? mm.focusPin : (mm.sel || 0), true);
+        mmSelect(mm.sel || 0, { initial: true });
       }
       return;
     }
-    if (mmLive.map) mmLiveClear();
     var sig = mm.mapId + '|' + mm.rid + '|' + em.pins.length;
     if (mm.builtSig !== sig) {
       mm.builtSig = sig;
@@ -4352,16 +4343,17 @@
       });
       $('mm-chips').innerHTML = ch;
     }
-    mmSelect(mm.sel || 0, true);
+    mmSelect(mm.sel || 0, { initial: true });
   }
 
-  function mmSelect(idx, fromOpen, focusPin) {
+  function mmSelect(idx, opts) {
+    opts = opts || {};
     var em = currentEventMap();
     if (!em) return;
     var pins = em.pins;
     if (!(idx >= 0 && idx < pins.length)) return;
     state.mapModal.sel = idx;
-    qsa('#mm-events .mm-pin').forEach(function (b) {
+    qsa('#mm-events .mm-pin[data-pin]').forEach(function (b) {
       var on = Number(b.getAttribute('data-pin')) === idx;
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -4375,17 +4367,24 @@
     var chip = chips && chips.querySelector('.mm-chip[data-chip="' + idx + '"]');
     if (chips && chip) {
       var tl = chip.offsetLeft - (chips.clientWidth - chip.offsetWidth) / 2;
-      try { chips.scrollTo({ left: Math.max(0, tl), behavior: fromOpen ? 'auto' : 'smooth' }); } catch (e) { chips.scrollLeft = Math.max(0, tl); }
+      try { chips.scrollTo({ left: Math.max(0, tl), behavior: opts.initial ? 'auto' : 'smooth' }); } catch (e) { chips.scrollLeft = Math.max(0, tl); }
     }
-    mmRenderCard(pins[idx]);
+    var p = pins[idx];
+    mmRenderCard(p);
+    mmUpdateHandleTitle(p);
     mmLayoutPad();
     if (isLiveMap()) {
-      mmLiveSyncActive();
-      if (focusPin) mmLiveFocus(idx);
-      else mmLiveGoTo(idx, !!fromOpen);
+      if (opts.move === false) { mmUpdateDecor(); return; }
+      if (opts.initial) {
+        mmSetView(opts.focus ? mmPinTarget(p, mmPinZoom(p)) : mmFitTarget(pins));
+        return;
+      }
+      var zs = mmPinZoom(p);
+      var targetS = opts.fromPin ? Math.max(mmV.s, zs) : zs;
+      mmTweenTo(mmPinTarget(p, targetS), 380);
       return;
     }
-    if (fromOpen) {
+    if (opts.initial) {
       requestAnimationFrame(function () {
         requestAnimationFrame(function () { mmScrollToPin(idx, true); });
       });
@@ -4395,449 +4394,485 @@
   }
 
   /* ============================================================
-     인터랙티브 사건 지도 — 01~03편 (Leaflet + CARTO Voyager 타일)
-     · pinch zoom / drag, 핀 위 말풍선 사진 마커, 사건 순서 오렌지 점선 + 방향 화살표
-     · 탭/칩 → flyTo·panTo + 하단 카드 동기화. 04~17편은 기존 정적 지도 유지.
+     일러스트 사건 지도 — 01~03편 (단일 이미지 + GPU translate3d/scale)
+     · 핀치 줌·드래그 중에는 #mm-stage 1개 transform과 --k 한 줄만 rAF로 갱신 (DOM 생성/재배치 없음)
+     · 핀·말풍선·지명 라벨은 --k(=1/s) 역스케일로 화면 크기를 일정하게 유지
      ============================================================ */
-  var mmLive = { map: null, layer: null, cluster: null, route: null, routeHalo: null, markers: [], arrows: [], baseGroup: null, baseLoading: false, labelGroup: null, labelSets: null, labelMode: 'ancient', tiles: null, tilesOn: null, touchBound: false };
-  var MM_TERR_W = 26.72, MM_TERR_E = 53.44, MM_TERR_S = 21.95, MM_TERR_N = 44.08;
+  var MM_BASE = { w: 3600, h: 3120, lonW: 29.5, lonE: 50.0, latN: 41.6, latS: 27.0, mN: 0.7998022679923784, mS: 0.48971537442745056 };
+  var MM_MIN_S = 0.105, MM_MAX_S = 1.5;
+  var MM_ZOOM = {
+    r01: { 1: 0.5, 2: 0.5, 3: 0.5 },
+    r02: { 1: 0.45, 2: 0.45, 3: 1.2, 4: 1.2, 5: 1.2, 6: 1.2, 7: 1.2, 8: 1.2, 9: 0.45 },
+    r03: { 1: 0.9, 2: 0.9, 3: 0.9 }
+  };
+  var mmV = { s: 0.13, tx: 0, ty: 0 };
+  var mmLive = { mode: 'ancient', bound: false, raf: 0, anim: 0, pins: [], geoEls: [], cluster: null, touch: null, lastMoveEnd: 0, lastTap: 0, lastTapX: 0, lastTapY: 0 };
 
-  /* 하단에 가려진 UI(카드·칩) 높이 — 지도 가시영역 계산용 */
+  function mmPx(lat, lng) {
+    var x = (lng - MM_BASE.lonW) / (MM_BASE.lonE - MM_BASE.lonW) * MM_BASE.w;
+    var m = Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+    var y = (MM_BASE.mN - m) / (MM_BASE.mN - MM_BASE.mS) * MM_BASE.h;
+    return [x, y];
+  }
+  function mmPinZoom(p) {
+    var id = state.mapModal.mapId;
+    var z = MM_ZOOM[id] && MM_ZOOM[id][p.no];
+    return z || 0.9;
+  }
+  function mmUpdateHandleTitle(p) {
+    var el = $('mm-handle-title');
+    if (el) el.innerHTML = '<b>' + esc(String(p.no)) + '</b>' + esc(p.title || '');
+  }
+
+  /* 하단에 가려진 UI(칩·시트) 높이 — 지도 가시영역 계산용 */
   function mmBottomUiH() {
     var chips = $('mm-chips'), sheet = $('mm-sheet'), card = $('mm-card');
     var ch = chips ? chips.offsetHeight : 0;
     var sh;
-    if (state.mapModal.cardCollapsed) sh = 38;
+    if (state.mapModal.cardCollapsed) sh = 46;
     else if (sheet && sheet.offsetHeight) sh = sheet.offsetHeight;
     else sh = card ? card.offsetHeight : 0;
     return ch + sh;
   }
-  function mmSetCardCollapsed(collapsed) {
+  function mmSetCardCollapsed(collapsed, silent) {
     collapsed = !!collapsed;
     state.mapModal.cardCollapsed = collapsed;
-    var sheet = $('mm-sheet'), btn = $('mm-sheet-toggle'), lab = $('mm-sheet-toggle-label');
-    if (sheet) sheet.classList.toggle('collapsed', collapsed);
-    if (btn) btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-    if (lab) lab.textContent = collapsed ? '설명 보기' : '지도 넓게 보기';
-    var chev = btn && btn.querySelector('.chev');
-    if (chev) chev.textContent = collapsed ? '⌃' : '⌄';
+    var sheet = $('mm-sheet'), btn = $('mm-sheet-toggle');
+    if (sheet) { sheet.classList.toggle('collapsed', collapsed); sheet.style.transform = ''; }
+    if (btn) {
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      btn.setAttribute('aria-label', collapsed ? '사건 설명 펼치기' : '사건 설명 접기');
+    }
     if (state.mapModal.open) {
-      mmLayoutPad(); mmLiveSyncLabels();
-      // 카드를 접거나 펼치면 바뀐 가시 지도 영역의 중앙으로 현재 핀을 다시 맞춘다
-      if (isLiveMap()) setTimeout(function () { if (state.mapModal.open && isLiveMap()) mmLiveGoTo(state.mapModal.sel || 0, false); }, 40);
+      mmLayoutPad();
+      if (silent) return;
+      // 카드를 접거나 펴면 바뀐 가시 지도 영역의 중앙으로 현재 핀을 다시 맞춘다
+      if (isLiveMap()) {
+        var em = currentEventMap();
+        var p = em && em.pins[state.mapModal.sel || 0];
+        if (p) mmTweenTo(mmPinTarget(p, mmV.s), 300);
+      }
     }
   }
 
   function isLiveMap() {
     var em = currentEventMap();
-    return !!(em && em.live && window.L && mmLive.map && !$('mm-live').hidden);
+    return !!(em && em.live && !$('mm-live').hidden && !$('map-modal').hidden);
   }
 
-  function mmLiveClear() {
-    var map = mmLive.map;
-    if (map) {
-      if (mmLive.layer) { try { map.removeLayer(mmLive.layer); } catch (e) {} }
-      if (mmLive.routeHalo) { try { map.removeLayer(mmLive.routeHalo); } catch (e) {} }
-      if (mmLive.route) { try { map.removeLayer(mmLive.route); } catch (e) {} }
-      mmLive.arrows.forEach(function (ar) { try { map.removeLayer(ar.marker); } catch (e) {} });
+  /* 가시 지도 영역 (상단 컨트롤·하단 칩/시트 제외) */
+  function mmVis() {
+    var el = $('mm-live-map');
+    var W = el ? el.clientWidth : 390, H = el ? el.clientHeight : 700;
+    if (!W) W = 390; if (!H) H = 700;
+    var top = 60;
+    var flow = $('mm-flow');
+    var fh = (flow && flow.textContent) ? 34 : 0;
+    var bottom = Math.min(H - 140, mmBottomUiH() + 6 + fh);
+    return { w: W, h: H, x0: 0, y0: top, x1: W, y1: H - bottom, cx: W / 2, cy: top + (H - bottom - top) / 2 };
+  }
+  function mmClampView(s, tx, ty) {
+    var v = mmVis();
+    var w = MM_BASE.w * s, h = MM_BASE.h * s;
+    var vw = v.x1 - v.x0, vh = v.y1 - v.y0;
+    if (w <= vw) tx = v.x0 + (vw - w) / 2; else tx = Math.max(v.x1 - w, Math.min(v.x0, tx));
+    if (h <= vh) ty = v.y0 + (vh - h) / 2; else ty = Math.max(v.y1 - h, Math.min(v.y0, ty));
+    return [tx, ty];
+  }
+  function mmFitTarget(pins, tight) {
+    var v = mmVis();
+    var xs = [], ys = [];
+    pins.forEach(function (p) { var q = mmPx(p.lat, p.lng); xs.push(q[0]); ys.push(q[1]); });
+    var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+    var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+    var padX = tight ? 22 : 58, padT = tight ? 26 : 96, padB = tight ? 22 : 36;
+    var availW = Math.max(60, (v.x1 - v.x0) - padX * 2);
+    var availH = Math.max(60, (v.y1 - v.y0) - padT - padB);
+    var s = Math.min(availW / Math.max(1, maxX - minX), availH / Math.max(1, maxY - minY));
+    s = Math.max(MM_MIN_S, Math.min(MM_MAX_S, s));
+    var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    var cyScreen = v.y0 + padT + availH / 2;
+    var c = mmClampView(s, v.cx - cx * s, cyScreen - cy * s);
+    return { s: s, tx: c[0], ty: c[1] };
+  }
+  function mmPinTarget(p, s) {
+    var v = mmVis();
+    var q = mmPx(p.lat, p.lng);
+    s = Math.max(MM_MIN_S, Math.min(MM_MAX_S, s));
+    var c = mmClampView(s, v.cx - q[0] * s, v.cy - q[1] * s);
+    return { s: s, tx: c[0], ty: c[1] };
+  }
+  function mmApplyTransform() {
+    mmLive.raf = 0;
+    var st = $('mm-stage');
+    if (!st) return;
+    var s = mmV.s;
+    st.style.transform = 'translate3d(' + mmV.tx.toFixed(2) + 'px,' + mmV.ty.toFixed(2) + 'px,0) scale(' + s.toFixed(5) + ')';
+    var k = (1 / Math.max(0.05, s)).toFixed(4);
+    if (mmLive.lastK !== k) { mmLive.lastK = k; st.style.setProperty('--k', k); }
+  }
+  function mmSchedule() { if (!mmLive.raf) mmLive.raf = requestAnimationFrame(mmApplyTransform); }
+  function mmSetView(t) {
+    if (mmLive.anim) { cancelAnimationFrame(mmLive.anim); mmLive.anim = 0; }
+    mmV.s = t.s; mmV.tx = t.tx; mmV.ty = t.ty;
+    mmApplyTransform();
+    mmUpdateDecor();
+  }
+  function mmTweenTo(to, dur) {
+    if (mmLive.anim) { cancelAnimationFrame(mmLive.anim); mmLive.anim = 0; }
+    var v = mmVis();
+    var from = { s: mmV.s, tx: mmV.tx, ty: mmV.ty };
+    to = { s: Math.max(MM_MIN_S, Math.min(MM_MAX_S, to.s)), tx: to.tx, ty: to.ty };
+    var ax0 = (v.cx - from.tx) / from.s, ay0 = (v.cy - from.ty) / from.s;
+    var ax1 = (v.cx - to.tx) / to.s, ay1 = (v.cy - to.ty) / to.s;
+    var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    dur = dur == null ? 360 : dur;
+    function step(now) {
+      var t = Math.min(1, Math.max(0, (now - t0) / dur));
+      var e = 1 - Math.pow(1 - t, 3);
+      var s = from.s * Math.pow(to.s / from.s, e);
+      var ax = ax0 + (ax1 - ax0) * e, ay = ay0 + (ay1 - ay0) * e;
+      mmV.s = s; mmV.tx = v.cx - ax * s; mmV.ty = v.cy - ay * s;
+      mmApplyTransform();
+      if (t < 1) mmLive.anim = requestAnimationFrame(step);
+      else { mmLive.anim = 0; mmSettle(); }
     }
-    mmLive.layer = null; mmLive.cluster = null; mmLive.route = null; mmLive.routeHalo = null;
-    mmLive.markers = []; mmLive.arrows = [];
+    mmLive.anim = requestAnimationFrame(step);
+  }
+  function mmSettle() {
+    if (!isLiveMap()) return;
+    var c = mmClampView(mmV.s, mmV.tx, mmV.ty);
+    if (c[0] !== mmV.tx || c[1] !== mmV.ty) { mmV.tx = c[0]; mmV.ty = c[1]; mmApplyTransform(); }
+    mmUpdateDecor();
+  }
+  function mmZoomAt(cssX, cssY, s1, dur) {
+    s1 = Math.max(MM_MIN_S, Math.min(MM_MAX_S, s1));
+    var wx = (cssX - mmV.tx) / mmV.s, wy = (cssY - mmV.ty) / mmV.s;
+    var c = mmClampView(s1, cssX - wx * s1, cssY - wy * s1);
+    mmTweenTo({ s: s1, tx: c[0], ty: c[1] }, dur == null ? 240 : dur);
+  }
+  /* 전체 보기 — 확대·이동 후 1탭으로 전체 핀이 보이는 뷰로 복귀 */
+  function mmLiveFitAll(animate) {
+    var em = currentEventMap();
+    if (!em || !isLiveMap()) return;
+    var t = mmFitTarget(em.pins);
+    if (animate === false) mmSetView(t); else mmTweenTo(t, 420);
   }
 
-  function mmBalloonHtml(p) {
-    return '<div class="mmb">' +
-      '<div class="mmb-photo"><img src="' + esc(p.photo) + '" alt="" draggable="false"><span class="mmb-no">' + esc(String(p.no)) + '</span></div>' +
-      '<div class="mmb-cap"><b class="mmb-name">' + esc(p.chip) + '</b><i class="mmb-who">' + esc(p.who || p.phase || '') + '</i></div>' +
-      '<span class="mmb-tail" aria-hidden="true"></span>' +
-    '</div>';
-  }
-
-  function mmLiveCurveSegs(pins) {
-    var P = pins.map(function (p) { return [p.lat, p.lng]; });
-    var segs = [];
-    for (var i = 0; i < P.length - 1; i++) {
-      var p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
-      segs.push({
-        p0: p1,
-        c1: [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6],
-        c2: [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6],
-        p1: p2
-      });
-    }
-    return segs;
-  }
-  function mmBezPt(s, t) {
-    var u = 1 - t;
-    var a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
-    return [a * s.p0[0] + b * s.c1[0] + c * s.c2[0] + d * s.p1[0], a * s.p0[1] + b * s.c1[1] + c * s.c2[1] + d * s.p1[1]];
-  }
-  function mmLiveCurvePins(pins) {
-    var segs = mmLiveCurveSegs(pins);
-    var pts = [];
-    segs.forEach(function (s, si) {
-      var n = 22;
-      for (var k = (si === 0 ? 0 : 1); k <= n; k++) pts.push(mmBezPt(s, k / n));
-    });
-    return { segs: segs, pts: pts };
+  function mmSetLabelMode(mode) {
+    mmLive.mode = mode === 'modern' ? 'modern' : 'ancient';
+    var lv = $('mm-live');
+    if (lv) lv.setAttribute('data-mode', mmLive.mode);
+    qsa('#mm-mode button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-mm-mode') === mmLive.mode ? 'true' : 'false'); });
+    if (isLiveMap()) mmUpdateDecor();
   }
 
   function mmLiveBuild(em) {
-    if (!window.L) return;
-    var map = mmLive.map;
-    if (!map) {
-      map = L.map('mm-live-map', {
-        // minZoom 은 반드시 정수 — 소수면 MarkerCluster 의 최상위 클러스터 직속 핀이 화면에 나타나지 않는다
-        zoomSnap: 0.25, zoomDelta: 0.5, minZoom: 5, maxZoom: 16,
-        zoomControl: true, attributionControl: true, inertia: true,
-        dragging: true, touchZoom: true,
-        maxBounds: [[MM_TERR_S + 0.15, MM_TERR_W + 0.15], [MM_TERR_N - 0.15, MM_TERR_E - 0.15]], maxBoundsViscosity: 0.58
-      });
-      map.attributionControl.setPrefix(false);
-      // 세련된 입체 지형 타일(라이트/다크 전용 팔레트) — assets/geo/terrain/<theme>/{z}/{x}/{y}.webp
-      var pBase = map.createPane('mmlBase'); pBase.style.zIndex = 210;
-      var pLabel = map.createPane('mmlLabel'); pLabel.style.zIndex = 460; pLabel.style.pointerEvents = 'none';
-      map.on('zoomend moveend', function () { mmLiveSyncArrows(); mmLiveSyncActive(); mmLiveSyncLabels(); });
-      mmLive.map = map;
-      mmLive.tiles = { light: mmTileLayer('light'), dark: mmTileLayer('dark') };
-      mmLiveApplyTheme();
-      mmLiveBindTouch(map);
-      mmLiveBuildLabels(map);
-    }
-    mmLiveClear();
-    mmLiveApplyTheme();
-    map.invalidateSize();
-    mmLiveSetLabelMode(mmLive.labelMode);
-    var pins = em.pins;
-
-    // 경로 — 사건 순서대로 유선형(베지어 곡선) 오렌지 점선 (흰 halo 위에)
-    var cv = mmLiveCurvePins(pins);
-    mmLive.routeHalo = L.polyline(cv.pts, { color: '#FFFFFF', weight: 7, opacity: .78, dashArray: '1 9', lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
-    mmLive.route = L.polyline(cv.pts, { color: pinCssColor(), weight: 3.2, opacity: .96, dashArray: '1 9', lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
-
-    // 진행 방향 화살표 — 곡선 중간 지점의 접선 방향에 맞춰 배치
-    var ARR = '<span class="mm-arr-rot"><svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><path class="mm-arr-halo" d="M3 11 H17.5 M11.5 4.8 L17.8 11 L11.5 17.2"/><path class="mm-arr-line" d="M3 11 H17.5 M11.5 4.8 L17.8 11 L11.5 17.2"/></svg></span>';
-    cv.segs.forEach(function (s) {
-      var md = mmBezPt(s, 0.5), ta = mmBezPt(s, 0.43), tb = mmBezPt(s, 0.57);
-      var am = L.marker(md, {
-        interactive: false, keyboard: false,
-        icon: L.divIcon({ className: 'mm-arr-icon', iconSize: [22, 22], iconAnchor: [11, 11], html: ARR })
-      }).addTo(map);
-      mmLive.arrows.push({ marker: am, a: [ta[0], ta[1]], b: [tb[0], tb[1]] });
+    var bp = $('mm-borders-p');
+    if (bp && window.MM_BORDERS_D) bp.setAttribute('d', window.MM_BORDERS_D);
+    // 유선형(베지어) 점선 경로 — 사건 번호 순서
+    var pts = em.pins.map(function (p) { return mmPx(p.lat, p.lng); });
+    var d = mmSplineD(pts);
+    $('mm-route').innerHTML = '<path class="mm-r-halo" d="' + d + '"/><path class="mm-r-line" d="' + d + '"/>';
+    // 핀
+    var h = '';
+    mmLive.pins = [];
+    em.pins.forEach(function (p, i) {
+      var q = mmPx(p.lat, p.lng);
+      mmLive.pins.push({ x: q[0], y: q[1], lat: p.lat, lng: p.lng, chip: p.chip || '', tag: p.tag || p.chip || '', side: p.side === 'left' ? 'l' : 'r', no: p.no, title: p.title || '' });
+      h += '<button type="button" class="mm-pin" data-pin="' + i + '" style="left:' + q[0].toFixed(1) + 'px;top:' + q[1].toFixed(1) + 'px" aria-label="' + esc(p.no + ' ' + p.title) + '">' +
+        '<span class="mm-pin-in">' +
+          '<span class="mm-callout"><span class="mm-callout-photo"><img src="' + esc(p.photo) + '" alt="" draggable="false"></span><span class="mm-callout-cap">' + esc(p.chip) + '</span><span class="mm-callout-tail"></span></span>' +
+          '<span class="mm-pin-tag side-' + (p.side === 'left' ? 'l' : 'r') + '">' + esc(p.tag || p.chip) + '</span>' +
+          '<span class="mm-pin-dot">' + esc(String(p.no)) + '</span>' +
+        '</span></button>';
     });
-
-    // 말풍선 사진 마커 (선택된 핀은 오렌지 강조)
-    var sel = state.mapModal.sel || 0;
-    var markers = pins.map(function (p, idx) {
-      var m = L.marker([p.lat, p.lng], {
-        icon: L.divIcon({ className: 'mm-balloon-icon' + (idx === sel ? ' active' : ''), html: mmBalloonHtml(p), iconSize: [78, 80], iconAnchor: [39, 80] }),
-        riseOnHover: true, keyboard: false
-      });
-      m.on('click', function () { mmSelect(idx); });
-      return m;
-    });
-    mmLive.markers = markers;
-    if (L.markerClusterGroup) {
-      var cg = L.markerClusterGroup({
-        showCoverageOnHover: false, spiderfyOnMaxZoom: true, zoomToBoundsOnClick: false,
-        maxClusterRadius: em.clusterRadius || 70, disableClusteringAtZoom: 10, animate: true, chunkedLoading: false,
-        iconCreateFunction: function (c) {
-          return L.divIcon({ className: 'mm-cluster-icon', html: '<div class="mm-cluster"><b>' + c.getChildCount() + '</b><i>사건</i></div>', iconSize: [46, 46], iconAnchor: [23, 23] });
-        }
-      });
-      // 클러스터 탭 → 하단 카드 높이를 뺀 가시 영역에 맞춰 확대
-      cg.on('clusterclick', function (a) {
-        if (a && a.layer && a.layer.getBounds) mmLiveFitBounds(a.layer.getBounds(), true);
-      });
-      cg.addLayers(markers);
-      cg.addTo(map);
-      mmLive.layer = cg; mmLive.cluster = cg;
-    } else {
-      markers.forEach(function (m) { m.addTo(map); });
-    }
-    mmLiveSyncArrows();
-    mmLiveSyncActive();
-    mmLiveSyncLabels();
-    setTimeout(function () { if (mmLive.map === map) { mmLiveSyncArrows(); mmLiveSyncLabels(); } }, 80);
-  }
-
-  function mmLiveSyncActive() {
-    var sel = state.mapModal.sel || 0;
-    mmLive.markers.forEach(function (m, i) {
-      var el = m.getElement && m.getElement();
-      if (el) el.classList.toggle('active', i === sel);
-    });
-  }
-
-  function mmLiveSyncArrows() {
-    var map = mmLive.map;
-    if (!map) return;
-    mmLive.arrows.forEach(function (ar) {
-      var el = ar.marker.getElement && ar.marker.getElement();
-      if (!el) return;
-      var p1 = map.latLngToContainerPoint(ar.a), p2 = map.latLngToContainerPoint(ar.b);
-      var dx = p2.x - p1.x, dy = p2.y - p1.y;
-      var dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 46) { el.style.display = 'none'; return; }
-      el.style.display = '';
-      var rot = el.querySelector('.mm-arr-rot');
-      if (rot) rot.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + 'deg)';
-    });
-  }
-
-  /* ---- 세련된 지형 타일 베이스 (01~03편 전용, 라이트/다크 팔레트) ---- */
-  function mmTileLayer(theme) {
-    return L.tileLayer('assets/geo/terrain/' + theme + '/{z}/{x}/{y}.webp', {
-      pane: 'mmlBase', minZoom: 5, maxZoom: 16, maxNativeZoom: 9, tileSize: 256,
-      bounds: [[MM_TERR_S, MM_TERR_W], [MM_TERR_N, MM_TERR_E]],
-      updateWhenZooming: false, keepBuffer: 3,
-      attribution: '지형 · <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · SRTM (Public Domain)'
-    });
-  }
-  function pinCssColor() {
-    var v = '';
-    try { v = getComputedStyle(document.documentElement).getPropertyValue('--pin').trim(); } catch (e) {}
-    return v || '#D9BD8E';
-  }
-  function mmLiveApplyTheme() {
-    if (!mmLive.map || !mmLive.tiles || !window.L) return;
-    try { if (mmLive.route) mmLive.route.setStyle({ color: pinCssColor() }); } catch (e) {}
-    var light = document.documentElement.getAttribute('data-theme') === 'light';
-    var want = light ? mmLive.tiles.light : mmLive.tiles.dark;
-    var other = light ? mmLive.tiles.dark : mmLive.tiles.light;
-    if (mmLive.tilesOn === want) return;
-    try { if (other && mmLive.map.hasLayer(other)) mmLive.map.removeLayer(other); } catch (e) {}
-    if (want && !mmLive.map.hasLayer(want)) want.addTo(mmLive.map);
-    mmLive.tilesOn = want;
-  }
-
-  /* iOS Safari/PWA 터치 드래그·핀치 줌 — Leaflet 터치 핸들러 대신 직접 제어(100% 동작 보장) */
-  function mmLiveBindTouch(map) {
-    if (mmLive.touchBound || !map) return;
-    mmLive.touchBound = true;
-    var cont = map.getContainer();
-    if (!cont) return;
-    var st = null;
-    function tdist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy); }
-    function tmid(t) { return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 }; }
-    function block(e) { try { e.preventDefault(); } catch (err) {} try { e.stopImmediatePropagation(); } catch (err) {} }
-    cont.addEventListener('touchstart', function (e) {
-      // Leaflet 자체 터치 드래그/핀치/탭 핸들러가 같은 컨테이너에서 겹치지 않게 막는다 (클릭은 그대로 허용)
-      try { e.stopImmediatePropagation(); } catch (err) {}
-      var ts = e.touches;
-      if (ts.length === 1) {
-        st = { mode: 'pan', x: ts[0].clientX, y: ts[0].clientY, moved: false };
-      } else if (ts.length === 2) {
-        st = { mode: 'pinch', d: tdist(ts), m: tmid(ts), moved: true };
-        try { e.preventDefault(); } catch (err) {}
-      } else {
-        st = null;
-      }
-    }, { capture: true, passive: false });
-    cont.addEventListener('touchmove', function (e) {
-      if (!st || !mmLive.map) return;
-      var ts = e.touches;
-      if (st.mode === 'pan' && ts.length === 1) {
-        var dx = ts[0].clientX - st.x, dy = ts[0].clientY - st.y;
-        if (!st.moved && Math.sqrt(dx * dx + dy * dy) < 6) return;
-        st.moved = true;
-        block(e);
-        map.panBy([-dx, -dy], { animate: false });
-        st.x = ts[0].clientX; st.y = ts[0].clientY;
-      } else if (st.mode === 'pinch' && ts.length === 2) {
-        block(e);
-        var d = tdist(ts), m = tmid(ts);
-        if (st.d > 10 && d > 10) {
-          var rect = cont.getBoundingClientRect();
-          var z = map.getZoom() + Math.log2(d / st.d);
-          z = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), Math.round(z * 4) / 4));
-          map.setZoomAround(L.point(m.x - rect.left, m.y - rect.top), z, { animate: false });
-        }
-        map.panBy([-(m.x - st.m.x), -(m.y - st.m.y)], { animate: false });
-        st.d = d; st.m = m;
-      }
-    }, { capture: true, passive: false });
-    function tEnd(e) {
-      if (!st) return;
-      if (!e.touches || e.touches.length === 0) { st = null; }
-      else if (e.touches.length === 1 && st.mode === 'pinch') {
-        st = { mode: 'pan', x: e.touches[0].clientX, y: e.touches[0].clientY, moved: true };
-      }
-    }
-    cont.addEventListener('touchend', tEnd, { capture: true, passive: true });
-    cont.addEventListener('touchcancel', tEnd, { capture: true, passive: true });
-    cont.addEventListener('gesturestart', function (e) { try { e.preventDefault(); } catch (err) {} }, { passive: false });
-  }
-
-  /* 하단 카드·칩을 제외한 가시 지도 영역의 세로 중앙 */
-  function mmVisibleCenterY() {
-    var map = mmLive.map;
-    if (!map) return 0;
-    var size = map.getSize();
-    var top = 86;
-    var bottom = Math.max(top + 140, size.y - mmBottomUiH());
-    return top + (bottom - top) / 2;
-  }
-  /* 말풍선(높이 80)의 중심이 가시 영역 정중앙에 오도록 하는 view 중심 픽셀 오프셋 */
-  function mmPinShiftY() {
-    var map = mmLive.map;
-    if (!map) return 0;
-    var size = map.getSize();
-    return (size.y / 2) - (mmVisibleCenterY() + 40);
-  }
-  /* 하단 카드 높이를 제외한 가시 영역에 맞춰 경계선을 맞춘다(전체 보기·클러스터 탭·초기 열기) */
-  function mmLiveFitBounds(b, animate) {
-    var map = mmLive.map;
-    if (!map || !b) return;
-    var ov = mmBottomUiH() + 14;
-    map.invalidateSize();
-    map.fitBounds(b, { paddingTopLeft: L.point(42, 112), paddingBottomRight: L.point(42, ov + 14), maxZoom: 9.25, animate: !!animate });
-    mmLiveSyncArrows();
-    mmLiveSyncActive();
-    mmLiveSyncLabels();
-  }
-
-  /* 전체 보기 — 확대·이동 후 1탭으로 전체 핀이 보이는 최적 뷰로 복귀 */
-  function mmLiveFitAll(animate) {
-    var em = currentEventMap();
-    var map = mmLive.map;
-    if (!em || !map) return;
-    if (!isLiveMap()) return;
-    var b = L.latLngBounds(em.pins.map(function (q) { return [q.lat, q.lng]; }));
-    mmLiveFitBounds(b, animate);
-  }
-
-  /* ---- 시대 지명 / 현대 지도 라벨 (줌 범위 + 겹침 회피) ---- */
-  function mmLiveBuildLabels(map) {
-    if (mmLive.labelGroup || !window.L) return;
-    var group = L.layerGroup().addTo(map);
-    var sets = { ancient: [], modern: [] };
+    $('mm-pins').innerHTML = h;
+    // 지형 지명 (시대 지명 / 현재 지명)
+    var defs = [];
     ['ancient', 'modern'].forEach(function (mode) {
       (MAP_LABELS[mode] || []).forEach(function (l) {
-        var cls = 'mml-lbl' + (l.kind === 'region' ? ' mml-region' : l.kind === 'sea' ? ' mml-sea' : l.kind === 'river' ? ' mml-river' : '');
-        var marker = L.marker([l.lat, l.lng], {
-          pane: 'mmlLabel', interactive: false, keyboard: false,
-          icon: L.divIcon({ className: 'mml-label-icon', html: '<span class="' + cls + '">' + esc(l.text) + '</span>', iconSize: [0, 0], iconAnchor: [0, 0] })
-        }).addTo(group);
-        sets[mode].push({ marker: marker, minZoom: l.minZoom || 0, maxZoom: l.maxZoom || 14 });
+        defs.push({ mode: mode, lat: l.lat, lng: l.lng, text: l.text, kind: l.kind || 'name', rot: l.rot || 0, minS: l.minS || 0, maxS: l.maxS || 99 });
       });
     });
-    mmLive.labelGroup = group;
-    mmLive.labelSets = sets;
+    var gh = '';
+    defs.forEach(function (l, i) {
+      var q = mmPx(l.lat, l.lng);
+      gh += '<span class="mm-geo k-' + l.kind + ' m-' + l.mode + '" data-g="' + i + '" style="left:' + q[0].toFixed(1) + 'px;top:' + q[1].toFixed(1) + 'px"><span class="mm-geo-in"' + (l.rot ? ' style="--rot:' + l.rot + 'deg"' : '') + '>' + esc(l.text) + '</span></span>';
+    });
+    $('mm-geos').innerHTML = gh;
+    mmLive.geoEls = [];
+    qsa('#mm-geos .mm-geo').forEach(function (el, i) {
+      el.classList.add('on');
+      var inn = el.firstChild;
+      var w = inn.offsetWidth || 46, hh = inn.offsetHeight || 14;
+      el.classList.remove('on');
+      var l = defs[i];
+      mmLive.geoEls.push({ el: el, mode: l.mode, x: parseFloat(el.style.left), y: parseFloat(el.style.top), minS: l.minS, maxS: l.maxS, w: w + 8, h: hh + 4, rot: l.rot });
+    });
   }
 
-  function mmLiveSetLabelMode(mode) {
-    mmLive.labelMode = mode === 'modern' ? 'modern' : 'ancient';
-    qsa('#mm-mode button').forEach(function (b) {
-      b.setAttribute('aria-selected', b.getAttribute('data-mm-mode') === mmLive.labelMode ? 'true' : 'false');
-    });
-    mmLiveSyncLabels();
-  }
-
-  function mmLblHit(a, b) {
-    return !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
-  }
-
-  function mmLiveSyncLabels() {
-    var map = mmLive.map;
-    if (!map || !mmLive.labelSets) return;
-    var mode = mmLive.labelMode || 'ancient';
-    var sets = mmLive.labelSets;
-    var z = map.getZoom();
-    var size = map.getSize();
-    var containerRect = map.getContainer().getBoundingClientRect();
-    var card = $('mm-card'), chips = $('mm-chips');
-    var bottomLimit = size.y - mmBottomUiH() + 2;
-    var topLimit = 82;
-    // 핀 말풍선·클러스터는 장애물로 둔다
-    var blocked = [];
-    qsa('#mm-live-map .mm-balloon-icon, #mm-live-map .mm-cluster-icon').forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      blocked.push({ x1: r.left - containerRect.left + 2, y1: r.top - containerRect.top + 2, x2: r.right - containerRect.left - 2, y2: r.bottom - containerRect.top - 2 });
-    });
-    // 반대 모드 라벨은 숨김, 활성 모드 라벨은 표시 상태로 되돌림
-    Object.keys(sets).forEach(function (k) {
-      sets[k].forEach(function (it) {
-        var el = it.marker.getElement && it.marker.getElement();
-        if (el) el.style.display = k === mode ? '' : 'none';
-      });
-    });
-    var placed = [];
-    (sets[mode] || []).forEach(function (it) {
-      var el = it.marker.getElement && it.marker.getElement();
-      if (!el) return;
-      var span = el.firstChild;
-      if (!span) return;
-      var ok = z >= it.minZoom && z <= it.maxZoom;
-      if (ok) {
-        var pt = map.latLngToContainerPoint(it.marker.getLatLng());
-        span.style.display = 'block';
-        var w = span.offsetWidth || 0, h = span.offsetHeight || 14;
-        var rect = { x1: pt.x - w / 2, y1: pt.y - h / 2, x2: pt.x + w / 2, y2: pt.y + h / 2 };
-        if (rect.x1 < 6 || rect.x2 > size.x - 6 || rect.y1 < topLimit || rect.y2 > bottomLimit) ok = false;
-        if (ok) {
-          for (var i = 0; i < blocked.length; i++) { if (mmLblHit(rect, blocked[i])) { ok = false; break; } }
-        }
-        if (ok) {
-          for (var j = 0; j < placed.length; j++) { if (mmLblHit(rect, placed[j])) { ok = false; break; } }
-        }
-        if (ok) placed.push(rect);
+  function mmUpdateDecor() {
+    var em = currentEventMap();
+    if (!em || !isLiveMap()) return;
+    var v = mmVis(), s = mmV.s, tx = mmV.tx, ty = mmV.ty;
+    // 1) 경로 점선 간격 — 화면 기준 약 15px
+    qsa('#mm-route path').forEach(function (pa) { pa.setAttribute('stroke-dasharray', (0.1 / s).toFixed(3) + ' ' + (15 / s).toFixed(2)); });
+    // 2) 화면상 겹치는 핀은 하나의 묶음(클러스터)으로
+    var n = mmLive.pins.length, scr = [], i;
+    for (i = 0; i < n; i++) scr.push([tx + mmLive.pins[i].x * s, ty + mmLive.pins[i].y * s]);
+    var grp = [], seen = {};
+    function near(a, b) { var dx = scr[a][0] - scr[b][0], dy = scr[a][1] - scr[b][1]; return dx * dx + dy * dy < 36 * 36; }
+    for (var a = 0; a < n; a++) {
+      if (seen[a]) continue;
+      var q = [a]; seen[a] = 1;
+      for (var k = 0; k < q.length; k++) {
+        for (var b = 0; b < n; b++) { if (!seen[b] && near(q[k], b)) { seen[b] = 1; q.push(b); } }
       }
-      span.style.display = ok ? 'block' : 'none';
+      if (q.length >= 2) grp.push(q);
+    }
+    var cl = null;
+    grp.forEach(function (g) { if (!cl || g.length > cl.length) cl = g; });
+    mmLive.cluster = cl;
+    var cb = $('mm-cluster');
+    var pinEls = qsa('#mm-pins .mm-pin');
+    pinEls.forEach(function (el, ix) { el.classList.toggle('off', !!cl && cl.indexOf(ix) >= 0); });
+    var clScreen = null;
+    if (cb) {
+      if (cl && cl.length >= 2) {
+        var wx = 0, wy = 0, sx = 0, sy = 0;
+        cl.forEach(function (ix) { wx += mmLive.pins[ix].x; wy += mmLive.pins[ix].y; sx += scr[ix][0]; sy += scr[ix][1]; });
+        wx /= cl.length; wy /= cl.length; sx /= cl.length; sy /= cl.length;
+        clScreen = [sx, sy];
+        cb.style.left = wx.toFixed(1) + 'px'; cb.style.top = wy.toFixed(1) + 'px';
+        cb.setAttribute('data-cluster', cl.join(','));
+        $('mm-cluster-n').textContent = String(cl.length);
+        cb.hidden = false;
+      } else cb.hidden = true;
+    }
+    // 3) 겹침 회피 — 활성 핀 말풍선 → 지형 지명 → 다른 핀 이름표 순으로 자리 선점
+    function hit(A, B) { return !(A[2] < B[0] || A[0] > B[2] || A[3] < B[1] || A[1] > B[3]); }
+    var placed = [], sides = [];
+    for (i = 0; i < n; i++) {
+      sides.push(mmLive.pins[i].side);
+      if (cl && cl.indexOf(i) >= 0) continue;
+      placed.push([scr[i][0] - 16, scr[i][1] - 16, scr[i][0] + 16, scr[i][1] + 16]);
+    }
+    if (clScreen) placed.push([clScreen[0] - 27, clScreen[1] - 27, clScreen[0] + 27, clScreen[1] + 27]);
+    var sel = state.mapModal.sel || 0;
+    if (sel >= n) sel = 0;
+    var detail = s >= 0.2;
+    var liveEl = $('mm-live');
+    if (liveEl) liveEl.classList.toggle('map-detail', detail);
+    function tagRect(gi, sd) {
+      var tw = 24 + String(mmLive.pins[gi].tag).length * 11.5;
+      var qx = scr[gi][0], qy = scr[gi][1];
+      return sd === 'r' ? [qx + 21, qy - 12, qx + 21 + tw, qy + 12] : [qx - 21 - tw, qy - 12, qx - 21, qy + 12];
+    }
+    function pickSide(gi) {
+      var sd = mmLive.pins[gi].side, r = tagRect(gi, sd);
+      if ((r[0] < 4 || r[2] > v.w - 4) && !(cl && cl.indexOf(gi) >= 0)) {
+        var alt = sd === 'r' ? 'l' : 'r', r2 = tagRect(gi, alt);
+        if (r2[0] >= 4 && r2[2] <= v.w - 4) { sides[gi] = alt; return alt; }
+      }
+      return sd;
+    }
+    if (!(cl && cl.indexOf(sel) >= 0)) {
+      var spx = scr[sel][0], spy = scr[sel][1];
+      if (detail) placed.push([spx - 42, spy - 101, spx + 42, spy - 16]);
+      pickSide(sel);
+      placed.push(tagRect(sel, sides[sel]));
+    }
+    // 3-a) 지형 지명
+    mmLive.geoEls.forEach(function (it) {
+      var on = it.mode === mmLive.mode && s >= it.minS && s <= it.maxS;
+      var gx = tx + it.x * s, gy = ty + it.y * s;
+      if (on) {
+        var rad = (it.rot || 0) * Math.PI / 180, cc = Math.abs(Math.cos(rad)), ss = Math.abs(Math.sin(rad));
+        var bw = it.w * cc + it.h * ss, bh = it.w * ss + it.h * cc;
+        if (gx - bw / 2 < 4 || gx + bw / 2 > v.w - 4 || gy - bh / 2 < v.y0 - 8 || gy + bh / 2 > v.y1 + 2) on = false;
+        else {
+          var rg = [gx - bw / 2, gy - bh / 2, gx + bw / 2, gy + bh / 2];
+          for (var z2 = 0; z2 < placed.length; z2++) if (hit(rg, placed[z2])) { on = false; break; }
+          if (on) placed.push(rg);
+        }
+      }
+      it.el.classList.toggle('on', on);
     });
+    // 3-b) 다른 핀 이름표
+    for (i = 0; i < n; i++) {
+      if (i === sel) continue;
+      var el = pinEls[i];
+      if (!el) continue;
+      var tg = el.querySelector('.mm-pin-tag');
+      if (cl && cl.indexOf(i) >= 0) { el.classList.remove('tag-on'); continue; }
+      var sd = pickSide(i);
+      var rect = tagRect(i, sd);
+      var ok = rect[0] > 4 && rect[2] < v.w - 4 && rect[1] > v.y0 && rect[3] < v.y1;
+      if (ok) for (var z = 0; z < placed.length; z++) if (hit(rect, placed[z])) { ok = false; break; }
+      if (ok) placed.push(rect);
+      if (tg) { tg.classList.toggle('side-r', sd === 'r'); tg.classList.toggle('side-l', sd !== 'r'); }
+      el.classList.toggle('tag-on', ok);
+    }
+    // 활성 핀 이름표는 항상
+    if (pinEls[sel] && !(cl && cl.indexOf(sel) >= 0)) {
+      pinEls[sel].classList.add('tag-on');
+      var stg = pinEls[sel].querySelector('.mm-pin-tag');
+      if (stg) { stg.classList.toggle('side-r', sides[sel] === 'r'); stg.classList.toggle('side-l', sides[sel] !== 'r'); }
+    }
   }
 
-  /* 전환 카드에서 연 경우: 그 핀에 포커스된 줌으로 바로 연다 */
-  function mmLiveFocus(idx) {
-    var em = currentEventMap();
-    var map = mmLive.map;
-    if (!em || !map) return;
-    var p = em.pins[idx];
-    if (!p || p.lat == null) return;
-    var size = map.getSize();
-    if (!size || !size.x) { map.invalidateSize(); size = map.getSize(); }
-    var shiftY = mmPinShiftY();
-    var zoom = Math.min(15, Math.max(map.getMinZoom(), p.zoom || 8));
-    var pt = map.project([p.lat, p.lng], zoom);
-    pt.y += shiftY;
-    map.setView(map.unproject(pt, zoom), zoom, { animate: false });
-    mmLiveSyncArrows();
-    mmLiveSyncActive();
-    mmLiveSyncLabels();
-  }
-
-  function mmLiveGoTo(idx, initial) {
-    var em = currentEventMap();
-    var map = mmLive.map;
-    if (!em || !map) return;
-    var p = em.pins[idx];
-    if (!p || p.lat == null) return;
-    if (initial) {
-      var b = L.latLngBounds(em.pins.map(function (q) { return [q.lat, q.lng]; }));
-      mmLiveFitBounds(b, false);
-      return;
+  /* 터치·마우스 — 핀치 줌 / 드래그 / 더블탭 (핸들러 안에서는 transform·--k만 갱신) */
+  function mmLiveBind() {
+    if (mmLive.bound) return;
+    mmLive.bound = true;
+    var mapEl = $('mm-live-map');
+    if (!mapEl) return;
+    function mapRect() { return mapEl.getBoundingClientRect(); }
+    mapEl.addEventListener('touchstart', function (e) {
+      if (!isLiveMap()) return;
+      if (mmLive.anim) { cancelAnimationFrame(mmLive.anim); mmLive.anim = 0; }
+      var ts = e.touches, r = mapRect();
+      if (ts.length === 1) {
+        mmLive.touch = { mode: 'pan', x: ts[0].clientX, y: ts[0].clientY, sx0: ts[0].clientX, sy0: ts[0].clientY, moved: false, rect: r };
+      } else if (ts.length === 2) {
+        var d = Math.sqrt(Math.pow(ts[0].clientX - ts[1].clientX, 2) + Math.pow(ts[0].clientY - ts[1].clientY, 2));
+        var mx = (ts[0].clientX + ts[1].clientX) / 2 - r.left, my = (ts[0].clientY + ts[1].clientY) / 2 - r.top;
+        mmLive.touch = { mode: 'pinch', d0: Math.max(20, d), s0: mmV.s, wx: (mx - mmV.tx) / mmV.s, wy: (my - mmV.ty) / mmV.s, moved: true, rect: r };
+      } else mmLive.touch = null;
+    }, { passive: true });
+    mapEl.addEventListener('touchmove', function (e) {
+      var t = mmLive.touch;
+      if (!t || !isLiveMap()) return;
+      var ts = e.touches;
+      if (t.mode === 'pan' && ts.length === 1) {
+        var dx = ts[0].clientX - t.x, dy = ts[0].clientY - t.y;
+        if (!t.moved) {
+          if (Math.sqrt(Math.pow(ts[0].clientX - t.sx0, 2) + Math.pow(ts[0].clientY - t.sy0, 2)) < 7) return;
+          t.moved = true;
+        }
+        try { e.preventDefault(); } catch (err) {}
+        var c1 = mmClampView(mmV.s, mmV.tx + dx, mmV.ty + dy);
+        mmV.tx = c1[0]; mmV.ty = c1[1];
+        t.x = ts[0].clientX; t.y = ts[0].clientY;
+        mmSchedule();
+      } else if (t.mode === 'pinch' && ts.length >= 2) {
+        try { e.preventDefault(); } catch (err) {}
+        var d = Math.sqrt(Math.pow(ts[0].clientX - ts[1].clientX, 2) + Math.pow(ts[0].clientY - ts[1].clientY, 2));
+        var mx = (ts[0].clientX + ts[1].clientX) / 2 - t.rect.left, my = (ts[0].clientY + ts[1].clientY) / 2 - t.rect.top;
+        var s = t.s0 * (d / t.d0);
+        s = Math.max(MM_MIN_S, Math.min(MM_MAX_S, s));
+        mmV.s = s;
+        mmV.tx = mx - t.wx * s;
+        mmV.ty = my - t.wy * s;
+        mmSchedule();
+      }
+    }, { passive: false });
+    function tEnd(e) {
+      var t = mmLive.touch;
+      if (!t) return;
+      var ts = e.touches;
+      if (ts && ts.length === 1 && t.mode === 'pinch') {
+        mmLive.touch = { mode: 'pan', x: ts[0].clientX, y: ts[0].clientY, sx0: ts[0].clientX, sy0: ts[0].clientY, moved: true, rect: t.rect };
+        return;
+      }
+      if (ts && ts.length > 0) return;
+      mmLive.touch = null;
+      if (t.mode === 'pan' && !t.moved && e.type === 'touchend' && e.changedTouches && e.changedTouches.length) {
+        var now = Date.now();
+        var cx = e.changedTouches[0].clientX, cy = e.changedTouches[0].clientY;
+        if (now - mmLive.lastTap < 300 && Math.abs(cx - mmLive.lastTapX) < 32 && Math.abs(cy - mmLive.lastTapY) < 32) {
+          mmLive.lastTap = 0;
+          // 핀 위에서의 더블탭이면 핀 탭에 맡긴다
+          var tgt = e.target;
+          if (!(tgt && tgt.closest && tgt.closest('.mm-pin'))) mmZoomAt(cx - t.rect.left, cy - t.rect.top, mmV.s * 1.9, 240);
+        } else {
+          mmLive.lastTap = now; mmLive.lastTapX = cx; mmLive.lastTapY = cy;
+        }
+        return;
+      }
+      if (t.moved || t.mode === 'pinch') { mmLive.lastMoveEnd = Date.now(); mmSettle(); }
     }
-    // 카드·상단 토글에 가리지 않는 지도 영역의 가운데로 핀과 말풍선이 오게 목표 중심을 보정
-    var shiftY = mmPinShiftY();
-    function shifted(zoom) {
-      var pt = map.project([p.lat, p.lng], zoom);
-      pt.y += shiftY;
-      return map.unproject(pt, zoom);
+    mapEl.addEventListener('touchend', tEnd, { passive: true });
+    mapEl.addEventListener('touchcancel', tEnd, { passive: true });
+    mapEl.addEventListener('gesturestart', function (e) { try { e.preventDefault(); } catch (err) {} }, { passive: false });
+    mapEl.addEventListener('touchforcechange', function (e) { try { e.preventDefault(); } catch (err) {} }, { passive: false });
+    // 데스크톱 확인용 마우스·휠
+    var ms = null;
+    mapEl.addEventListener('mousedown', function (e) {
+      if (!isLiveMap() || e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('.mm-pin, button')) return;
+      if (mmLive.anim) { cancelAnimationFrame(mmLive.anim); mmLive.anim = 0; }
+      ms = { x: e.clientX, y: e.clientY, moved: false };
+      try { e.preventDefault(); } catch (err) {}
+    });
+    window.addEventListener('mousemove', function (e) {
+      if (!ms) return;
+      var dx = e.clientX - ms.x, dy = e.clientY - ms.y;
+      if (!ms.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+      ms.moved = true;
+      var c = mmClampView(mmV.s, mmV.tx + dx, mmV.ty + dy);
+      mmV.tx = c[0]; mmV.ty = c[1]; ms.x = e.clientX; ms.y = e.clientY;
+      mmSchedule();
+    });
+    window.addEventListener('mouseup', function () { if (ms) { var m = ms; ms = null; if (m.moved) { mmLive.lastMoveEnd = Date.now(); mmSettle(); } } });
+    mapEl.addEventListener('wheel', function (e) {
+      if (!isLiveMap()) return;
+      e.preventDefault();
+      var r = mapRect();
+      mmZoomAt(e.clientX - r.left, e.clientY - r.top, mmV.s * (e.deltaY < 0 ? 1.18 : 1 / 1.18), 0);
+      if (!mmLive.anim) mmSettle();
+    }, { passive: false });
+    // 하단 시트 손잡이 — 탭/스와이프로 접기·펼치기
+    var sheet = $('mm-sheet');
+    if (sheet) {
+      var st = null;
+      sheet.addEventListener('touchstart', function (e) {
+        if (!isLiveMap() || !e.touches || e.touches.length !== 1) return;
+        var tgt = e.target;
+        var ok = tgt.closest && (tgt.closest('#mm-handle') || (state.mapModal.cardCollapsed ? null : tgt.closest('.mm-photo')));
+        if (!ok) return;
+        st = { y: e.touches[0].clientY, dy: 0, dragging: false };
+      }, { passive: true });
+      sheet.addEventListener('touchmove', function (e) {
+        if (!st) return;
+        var dy = e.touches[0].clientY - st.y;
+        st.dy = dy;
+        if (!st.dragging) {
+          if (Math.abs(dy) < 9) return;
+          st.dragging = true;
+          sheet.style.transition = 'none';
+        }
+        try { e.preventDefault(); } catch (err) {}
+        var collapsed = !!state.mapModal.cardCollapsed;
+        var hgt = sheet.offsetHeight;
+        var base = collapsed ? (hgt - 46) : 0;
+        var ty = base + dy;
+        if (ty < 0) ty = ty * 0.35;
+        if (ty > hgt - 46) ty = (hgt - 46) + (ty - (hgt - 46)) * 0.3;
+        sheet.style.transform = 'translateY(' + ty.toFixed(1) + 'px)';
+      }, { passive: false });
+      function sEnd() {
+        if (!st) return;
+        var dy = st.dy, dragged = st.dragging;
+        st = null;
+        if (!dragged) return;
+        mmLive.lastMoveEnd = Date.now();
+        sheet.style.transition = ''; sheet.style.transform = '';
+        var collapsed = !!state.mapModal.cardCollapsed;
+        if (!collapsed && dy > 28) mmSetCardCollapsed(true);
+        else if (collapsed && dy < -28) mmSetCardCollapsed(false);
+      }
+      sheet.addEventListener('touchend', sEnd, { passive: true });
+      sheet.addEventListener('touchcancel', sEnd, { passive: true });
     }
-    var el = mmLive.markers[idx] && mmLive.markers[idx].getElement && mmLive.markers[idx].getElement();
-    if (el && el.isConnected) {
-      map.panTo(shifted(map.getZoom()), { animate: true, duration: 0.45 });
-    } else {
-      var z = Math.max(map.getZoom(), p.zoom || 9.5);
-      map.flyTo(shifted(z), z, { duration: 0.7 });
-      setTimeout(function () { mmLiveSyncActive(); }, 750);
-    }
+    window.addEventListener('resize', function () { if (isLiveMap()) mmSettle(); });
   }
 
   function mmRenderCard(p) {
     var c = $('mm-card');
     if (!c) return;
+    var emc = currentEventMap();
     c.innerHTML =
       '<button type="button" class="mm-photo" data-mm-photo aria-label="현장 사진 크게 보기"><img src="' + esc(p.photo) + '" alt="' + esc(p.photoAlt) + '"></button>' +
       '<div class="mm-card-body">' +
@@ -4847,6 +4882,7 @@
         '<div class="mm-card-now"><span class="mm-now-k">현재 지명</span><span class="mm-now-v">' + esc(p.now) + '</span>' +
           (p.nowNote ? '<em class="mm-now-note">' + esc(p.nowNote) + '</em>' : '') + '</div>' +
         '<div class="mm-card-cap">' + esc(p.photoCap) + '</div>' +
+        ((emc && emc.live) ? '<div class="mm-card-credit">지도 · Natural Earth · SRTM (Public Domain)</div>' : '') +
       '</div>';
   }
 
@@ -7704,7 +7740,6 @@
      ============================================================ */
   function applyTheme() {
     var light = document.documentElement.getAttribute('data-theme') === 'light';
-    if (mmLive && mmLive.map && mmLive.tiles) mmLiveApplyTheme();
     if ($('theme-btn')) $('theme-btn').setAttribute('aria-label', light ? '다크 모드로' : '라이트 모드로');
     if ($('v-theme-btn')) $('v-theme-btn').setAttribute('aria-label', light ? '다크 모드로' : '라이트 모드로');
     var mt = document.querySelector('meta[name="theme-color"]');
@@ -7896,16 +7931,44 @@
     $('v-map-btn').addEventListener('click', function () { openMapModal(); });
     $('mm-mode').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button[data-mm-mode]') : null;
-      if (b) mmLiveSetLabelMode(b.getAttribute('data-mm-mode'));
+      if (b) mmSetLabelMode(b.getAttribute('data-mm-mode'));
     });
     $('mm-close').addEventListener('click', closeMapModal);
     $('mm-back').addEventListener('click', closeMapModal);
     $('mm-fit').addEventListener('click', function () { mmLiveFitAll(true); });
-    $('mm-sheet-toggle').addEventListener('click', function () { mmSetCardCollapsed(!state.mapModal.cardCollapsed); });
+    $('mm-zoom-in').addEventListener('click', function () { if (isLiveMap()) { var v = mmVis(); mmZoomAt(v.cx, v.cy, mmV.s * 1.6, 240); } });
+    $('mm-zoom-out').addEventListener('click', function () { if (isLiveMap()) { var v = mmVis(); mmZoomAt(v.cx, v.cy, mmV.s / 1.6, 240); } });
+    $('mm-sheet-toggle').addEventListener('click', function (e) { e.stopPropagation(); mmSetCardCollapsed(!state.mapModal.cardCollapsed); });
+    $('mm-handle').addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('#mm-sheet-toggle')) return;
+      if (Date.now() - mmLive.lastMoveEnd < 280) return;
+      mmSetCardCollapsed(!state.mapModal.cardCollapsed);
+    });
     $('mm-panels').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.mm-pin') : null;
       if (b) mmSelect(Number(b.getAttribute('data-pin')));
     });
+    $('mm-pins').addEventListener('click', function (e) {
+      if (Date.now() - mmLive.lastMoveEnd < 280) return;
+      var b = e.target.closest ? e.target.closest('.mm-pin[data-pin]') : null;
+      if (b) mmSelect(Number(b.getAttribute('data-pin')), { fromPin: true });
+    });
+    $('mm-cluster').addEventListener('click', function () {
+      if (Date.now() - mmLive.lastMoveEnd < 280) return;
+      var em = currentEventMap();
+      var cl = mmLive.cluster;
+      if (!em || !cl || cl.length < 2) return;
+      var ps = cl.map(function (ix) { return em.pins[ix]; });
+      // 묶음 한가운데 핀을 선택해 말풍선이 화면 가운데에서 보이게
+      var cwx = 0, cwy = 0;
+      cl.forEach(function (ix) { cwx += mmLive.pins[ix].x; cwy += mmLive.pins[ix].y; });
+      cwx /= cl.length; cwy /= cl.length;
+      var best = cl[0], bd = 1e18;
+      cl.forEach(function (ix) { var dx = mmLive.pins[ix].x - cwx, dy = mmLive.pins[ix].y - cwy, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = ix; } });
+      mmSelect(best, { move: false });
+      mmTweenTo(mmFitTarget(ps, true), 420);
+    });
+    mmLiveBind();
     $('mm-chips').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.mm-chip') : null;
       if (b) mmSelect(Number(b.getAttribute('data-chip')));
