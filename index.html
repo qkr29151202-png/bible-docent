@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-1440">
+<meta name="app-version" content="20261226-1503">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon4">
@@ -1882,6 +1882,55 @@
   .coach-arrow path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .coach-arrow .ca-head { fill: currentColor; stroke: none; }
 
+  /* ============================================================
+     가입 승인제 · 관리자 가입 승인
+     ============================================================ */
+  .lock-screen.approval-mode .lock-card,
+  .lock-screen.approval-mode .lock-install { display: none !important; }
+  .approval-screen { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 18px 14px; text-align: center; }
+  .approval-screen[hidden] { display: none !important; }
+  .ap-ico { width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent); font-size: 21px; font-weight: 800; }
+  .ap-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; color: var(--accent); }
+  .ap-title { margin: 6px 0 8px; font-size: 20px; font-weight: 800; letter-spacing: -.03em; color: var(--text); }
+  .ap-msg { margin: 0 0 12px; font-size: 13.5px; line-height: 1.65; font-weight: 500; color: var(--quiet); word-break: keep-all; }
+  .ap-who { font-size: 12px; font-weight: 700; color: var(--text); word-break: break-all; }
+  .ap-note { min-height: 18px; margin: 6px 0 4px; font-size: 12px; font-weight: 600; color: var(--accent); }
+  .approval-screen .primary-btn { margin-top: 8px; }
+  .ap-logout-btn { display: block; width: 100%; margin-top: 4px; padding: 12px 0 4px; background: transparent; color: var(--faint); font-size: 12.5px; font-weight: 600; letter-spacing: -.01em; text-decoration: underline; text-underline-offset: 3px; }
+  .approval-btn[hidden] { display: none !important; }
+  .admin-approvals-bar { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 10px 16px; border: 0; border-bottom: 1px solid var(--line); background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 700; letter-spacing: -.01em; text-align: left; }
+  .admin-approvals-bar[hidden], .admin-approvals-open[hidden] { display: none !important; }
+  .aab-ico { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 800; }
+  .aab-txt { flex: 1 1 auto; min-width: 0; }
+  .aab-arrow { flex: 0 0 auto; font-size: 16px; opacity: .8; }
+  .approval-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-family: var(--font-num); font-size: 10.5px; font-weight: 800; line-height: 1; }
+  .approval-badge[hidden] { display: none !important; }
+  .toc-approvals-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border: 1px solid var(--accent-line); border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: -.01em; }
+  .toc-head .toc-approvals-btn .approval-badge { font-size: 10.5px; font-weight: 800; color: var(--on-accent); }
+  .ap-card { text-align: left; }
+  .ap-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .ap-close { flex: 0 0 auto; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--fill); color: var(--quiet); font-size: 14px; }
+  .ap-body { margin-top: 10px; }
+  .ap-sec-head { margin: 10px 2px 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: var(--quiet); }
+  .ap-sec-head b { color: var(--accent); font-family: var(--font-num); }
+  .ap-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--ground-2); margin-bottom: 6px; }
+  .ap-info { min-width: 0; flex: 1 1 auto; }
+  .ap-name { font-size: 13.5px; font-weight: 800; color: var(--text); }
+  .ap-meta { margin-top: 2px; font-size: 11px; font-weight: 500; color: var(--faint); line-height: 1.45; word-break: break-all; }
+  .ap-actions { flex: 0 0 auto; display: flex; gap: 5px; }
+  .ap-btn { height: 32px; padding: 0 10px; border-radius: 6px; font-size: 12px; font-weight: 800; border: 1px solid var(--line); background: transparent; color: var(--text); }
+  .ap-btn.ap-ok { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+  .ap-btn.ap-no { color: var(--rose); border-color: var(--rose); }
+  .ap-btn:disabled { opacity: .5; }
+  .ap-tag { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; color: var(--good); }
+  .ap-tag.is-no { color: var(--rose); }
+  .ap-empty { padding: 12px 4px; font-size: 12px; font-weight: 500; color: var(--faint); text-align: center; }
+  .ap-done { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .ap-done summary { padding: 4px 2px; font-size: 11.5px; font-weight: 700; color: var(--quiet); cursor: pointer; }
+  .ap-done-list { margin-top: 6px; }
+  .ap-row-done { padding: 8px 10px; }
+  .ap-row-done .ap-name { font-size: 12.5px; font-weight: 700; }
+
 </style>
 </head>
 <body>
@@ -1969,6 +2018,17 @@
       </button>
       <div id="google-error" class="form-msg error" role="alert"></div>
     </div>
+    <!-- 가입 승인 대기 / 거절 — 승인 전에는 앱 본문 대신 이 화면만 보여 준다 -->
+    <div id="approval-screen" class="approval-screen" hidden>
+      <div class="ap-ico" id="approval-ico" aria-hidden="true">⏳</div>
+      <div class="ap-kicker">가입 승인</div>
+      <h2 class="ap-title" id="approval-title">가입 신청 접수 완료</h2>
+      <p class="ap-msg" id="approval-msg">가입 신청이 접수되었어요. 관리자(박도협)의 승인 후 이용할 수 있어요.</p>
+      <div class="ap-who" id="approval-who"></div>
+      <div class="ap-note" id="approval-note"></div>
+      <button type="button" id="approval-recheck" class="primary-btn approval-btn">다시 확인 (새로고침)</button>
+      <button type="button" id="approval-logout" class="ap-logout-btn">로그아웃</button>
+    </div>
     <div class="lock-foot" id="lock-foot">구약·신약 17편 · 사견 없는 성경 해설</div>
   </div>
 </div>
@@ -2001,6 +2061,21 @@
   </div>
 </div>
 
+<!-- ============ 관리자 — 가입 승인 (관리자 계정으로 로그인했을 때만 노출) ============ -->
+<div id="approval-admin-modal" class="pc-modal" hidden role="dialog" aria-modal="true" aria-labelledby="approval-admin-title">
+  <div class="pc-card ap-card">
+    <div class="ap-head">
+      <div>
+        <div class="pc-kicker">관리자</div>
+        <h2 class="pc-title" id="approval-admin-title">가입 승인</h2>
+      </div>
+      <button type="button" id="approval-admin-close" class="ap-close" aria-label="닫기">✕</button>
+    </div>
+    <p class="pc-sub">승인 대기 중인 신청자를 확인하고 승인하거나 거절할 수 있어요.</p>
+    <div id="approval-admin-body" class="ap-body"></div>
+  </div>
+</div>
+
 <!-- ============ APP ============ --><!-- ============ APP ============ -->
 <div id="app-screen" class="app-screen" hidden>
   <header class="top">
@@ -2023,6 +2098,13 @@
       <button id="theme-btn" class="icon-btn" type="button" aria-label="테마 전환"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5 8.9 8.9 0 1 0 20.5 14.2Z"/></svg></button>
     </div>
   </header>
+
+  <button type="button" id="admin-approvals-bar" class="admin-approvals-bar admin-approvals-open" hidden aria-label="가입 승인 관리">
+    <span class="aab-ico" aria-hidden="true">✓</span>
+    <span class="aab-txt" id="admin-approvals-bar-txt">가입 승인</span>
+    <span class="approval-badge admin-approvals-badge" hidden>0</span>
+    <span class="aab-arrow" aria-hidden="true">›</span>
+  </button>
 
   <div id="install-banner" class="install-banner" hidden>
     <button type="button" class="ib-btn" data-install-btn aria-label="홈 화면에 추가">
@@ -2078,6 +2160,7 @@
     <div class="toc-head">
       <h2>목차</h2>
       <div class="toc-head-right">
+        <button type="button" class="toc-approvals-btn admin-approvals-open" hidden aria-label="가입 승인 관리">가입 승인 <span class="approval-badge admin-approvals-badge" hidden>0</span></button>
         <span id="toc-sum">구약·신약 17편 · 시간순 성경 도슨트</span>
       </div>
     </div>
@@ -2457,6 +2540,39 @@
   var NAME_ALIASES = { '아내': 'wife', 'wife': 'wife' };
   var MIN_PASSWORD_LEN = 4;
 
+  /* ============================================================
+     가입 승인제 — 관리자(박도협) 승인 후 이용 + 가족 실명 프리패스
+     · bible_docent_users 승인 상태: 'approved' | 'pending' | 'rejected'
+     · 2026-12-26 이전부터 있던 문서(approvalStatus 없음)는 사전 승인(approved)으로 간주한다.
+     · 가족 7명 실명은 평문으로 두지 않고 공백 제거·NFC 정규화 후 SHA-256(salt:이름) 해시로 비교한다.
+     ============================================================ */
+  var ADMIN_UID = 'g_hZJyLfwGLCN8eY4s3bjnLesEL4V2';
+  var FAMILY_PASS_SALT = 'bible-docent-family-v1';
+  var FAMILY_PASS_HASHES = [
+    'b2a4684e84a54c52088f6d077d82bca24e865f68e172c4c7ac0cfb3adc689e88',
+    '43faab80c627ae003af90122834f355cacaf39cdeaf730a06a387f5a139f90cd',
+    '650c94cc9e2922e799cbb86aa488f3c2daca7ddeb5f4588cd934d47ec54e3ecc',
+    '466ba10d3735f00f2f8b9b4308b04866259eeba7f4b49f09f8b752480948a9e8',
+    '093bf052ad9a9ce989240dc63321553a9c524312d802430a5b0b8eb099e5fc7b',
+    '37272a615a7c1a8845fc857c8b050b6c618f9f132216db7d31fdd05899b2cffe',
+    'bd166fffe49003053948592f212bbc4b69b80d2d8b66589dc519b236dd7f8cdb'
+  ];
+  function normRealName(raw) {
+    var s = String(raw == null ? '' : raw);
+    try { if (s.normalize) s = s.normalize('NFC'); } catch (e) {}
+    return s.replace(/\s+/g, '');
+  }
+  function isFamilyFreePassName(raw) {
+    var n = normRealName(raw);
+    if (n.length < 2) return Promise.resolve(false);
+    return hashPin(n, FAMILY_PASS_SALT).then(function (h) { return FAMILY_PASS_HASHES.indexOf(h) >= 0; });
+  }
+  function approvalStatusOf(d) {
+    var s = d && d.approvalStatus;
+    return (s === 'pending' || s === 'rejected' || s === 'approved') ? s : 'approved';
+  }
+  function isAdminUser() { return state.user === ADMIN_UID; }
+
   function slugifyUser(raw) {
     var s = String(raw == null ? '' : raw);
     try { if (s.normalize) s = s.normalize('NFC'); } catch (e) {}
@@ -2664,6 +2780,21 @@
       return res.json();
     });
   }
+  function fsList(coll) {
+    return fetch(FS_API + '/' + coll + '?key=' + encodeURIComponent(FIREBASE.apiKey) + '&pageSize=300', {
+      method: 'GET', headers: { 'Accept': 'application/json' }, cache: 'no-store'
+    }).then(function (res) {
+      if (res.status === 404) return [];
+      if (!res.ok) {
+        return res.text().then(function (t) { throw new Error('Firestore list ' + res.status + ' ' + t.slice(0, 200)); });
+      }
+      return res.json().then(function (j) {
+        return (j.documents || []).map(function (doc) {
+          return { id: doc.name.split('/').pop(), data: fsDecodeFields(doc.fields) };
+        });
+      });
+    });
+  }
 
   /* ============================================================
      SHA-256 (crypto.subtle + 순수 JS 폴백)
@@ -2863,6 +2994,9 @@
     state.authed = false;
     $('app-screen').hidden = true;
     $('lock-screen').hidden = false;
+    $('lock-screen').classList.remove('approval-mode');
+    if ($('approval-screen')) $('approval-screen').hidden = true;
+    approvalScreen = { uid: '', name: '', provider: '', status: '' };
     if ($('lock-sub')) $('lock-sub').textContent = LOCK_SUB_DEFAULT;
     if ($('login-password')) $('login-password').value = '';
     if ($('signup-password')) $('signup-password').value = '';
@@ -2885,13 +3019,13 @@
     setBusy(true);
     var infoPromise;
     if (isBuiltinUser(uid)) {
-      infoPromise = Promise.resolve({ salt: PIN_SALT, hash: BUILTIN_USERS[uid].hash, nickname: BUILTIN_USERS[uid].nickname });
+      infoPromise = Promise.resolve({ salt: PIN_SALT, hash: BUILTIN_USERS[uid].hash, nickname: BUILTIN_USERS[uid].nickname, approvalStatus: 'approved' });
     } else {
       infoPromise = fsGet(userDocPath(uid)).then(function (doc) {
         if (!doc) return null;
         var d = doc.data || {};
         if (!d.pinSalt || !d.pinHash) return { googleOnly: true, nickname: d.name || d.nickname || uid };
-        return { salt: d.pinSalt, hash: d.pinHash, nickname: d.name || d.nickname || uid };
+        return { salt: d.pinSalt, hash: d.pinHash, nickname: d.name || d.nickname || uid, approvalStatus: approvalStatusOf(d) };
       });
     }
     infoPromise.then(function (info) {
@@ -2920,6 +3054,14 @@
         state.userDoc = isBuiltinUser(uid) ? null : { userId: uid, nickname: state.nickname };
         state.userReady = true;
         updateProfileUI();
+        if (info.approvalStatus && info.approvalStatus !== 'approved') {
+          // 승인 대기·거절 계정 — 앱 본문으로 보내지 않고 승인 안내 화면만 보여 준다
+          setBusy(false);
+          if ($('login-password')) $('login-password').value = '';
+          writeSession(uid, state.nickname, 'password');
+          showApprovalScreen(info.approvalStatus, uid, state.nickname, 'password');
+          return null;
+        }
         return loadData().then(function () {
           writeSession(uid, state.nickname, 'password');
           $('login-password').value = '';
@@ -2968,10 +3110,11 @@
     fsGet(userDocPath(uid)).then(function (doc) {
       if (doc) { var e1 = new Error('exists'); e1.code = 'exists'; throw e1; }
       var salt = randomSalt();
-      return hashPin(pw, salt).then(function (hash) {
+      return Promise.all([hashPin(pw, salt), isFamilyFreePassName(nameRaw)]).then(function (rr) {
+        var hash = rr[0], fam = rr[1];
         var now = todayIso();
-        var rec = { userId: uid, name: nameRaw.slice(0, 20), nickname: nameRaw.slice(0, 20), pinAlgo: 'sha256', pinSalt: salt, pinHash: hash, authProvider: 'password', createdAt: now, updatedAt: now, privacyAgreedAt: now, privacyVersion: PRIVACY_VERSION };
-        return fsCommit(userDocPath(uid), rec, ['userId', 'name', 'nickname', 'pinAlgo', 'pinSalt', 'pinHash', 'authProvider', 'createdAt', 'updatedAt', 'privacyAgreedAt', 'privacyVersion'])
+        var rec = { userId: uid, name: nameRaw.slice(0, 20), nickname: nameRaw.slice(0, 20), pinAlgo: 'sha256', pinSalt: salt, pinHash: hash, authProvider: 'password', createdAt: now, updatedAt: now, privacyAgreedAt: now, privacyVersion: PRIVACY_VERSION, approvalStatus: fam ? 'approved' : 'pending', approvalRequestedAt: now };
+        return fsCommit(userDocPath(uid), rec, ['userId', 'name', 'nickname', 'pinAlgo', 'pinSalt', 'pinHash', 'authProvider', 'createdAt', 'updatedAt', 'privacyAgreedAt', 'privacyVersion', 'approvalStatus', 'approvalRequestedAt'])
           .then(function () {
             return fsCommit(USER_PROGRESS_PATH + uid, { completed: {}, bookmarks: {}, memos: {}, highlights: {}, updatedAt: now },
               ['completed', 'bookmarks', 'memos', 'highlights', 'updatedAt']).catch(function () {});
@@ -2988,6 +3131,13 @@
       if ($('signup-password2')) $('signup-password2').value = '';
       if ($('signup-consent')) $('signup-consent').checked = false;
       updateProfileUI();
+      if (rec.approvalStatus !== 'approved') {
+        // 가족 프리패스가 아닌 실명 — 승인 대기 화면으로 (관리자 승인 후 앱 진입)
+        setBusy(false);
+        writeSession(rec.userId, state.nickname, 'password');
+        showApprovalScreen('pending', rec.userId, state.nickname, 'password');
+        return null;
+      }
       return loadData().then(function () {
         writeSession(rec.userId, state.nickname, 'password');
         setBusy(false);
@@ -3001,6 +3151,66 @@
       err.textContent = (e2 && e2.code === 'exists') ? '이미 사용 중인 아이디예요. ‘로그인’ 탭에서 로그인해 주세요.' : '가입하지 못했어요. 잠시 후 다시 시도해 주세요.';
     });
   }
+  /* ============================================================
+     가입 승인 대기·거절 화면 (승인 전에는 앱 본문 대신 이 화면만)
+     ============================================================ */
+  var approvalScreen = { uid: '', name: '', provider: '', status: '' };
+  function showApprovalScreen(status, uid, name, provider) {
+    var st = status === 'rejected' ? 'rejected' : 'pending';
+    approvalScreen = { uid: uid || '', name: name || uid || '', provider: provider || 'password', status: st };
+    state.authed = false;
+    $('app-screen').hidden = true;
+    $('lock-screen').hidden = false;
+    $('lock-screen').classList.add('approval-mode');
+    if ($('approval-screen')) $('approval-screen').hidden = false;
+    if ($('lock-sub')) $('lock-sub').textContent = st === 'pending' ? '승인 대기 중' : '가입 승인 안내';
+    if ($('approval-ico')) $('approval-ico').textContent = st === 'pending' ? '⏳' : '✕';
+    if ($('approval-title')) $('approval-title').textContent = st === 'pending' ? '가입 신청 접수 완료' : '승인되지 않은 계정';
+    if ($('approval-msg')) $('approval-msg').textContent = st === 'pending'
+      ? '가입 신청이 접수되었어요. 관리자(박도협)의 승인 후 이용할 수 있어요.'
+      : '가입이 승인되지 않았어요. 관리자에게 문의해 주세요.';
+    if ($('approval-who')) $('approval-who').textContent = (approvalScreen.name || uid) + ' · ' + (provider === 'google' ? 'Google 로그인' : '아이디 ' + uid);
+    if ($('approval-note')) $('approval-note').textContent = '';
+    if ($('approval-recheck')) { $('approval-recheck').hidden = st !== 'pending'; $('approval-recheck').disabled = false; }
+    updateProfileUI();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function recheckApproval() {
+    var a = approvalScreen;
+    if (!a || !a.uid) return;
+    var btn = $('approval-recheck');
+    if (btn) btn.disabled = true;
+    var note = $('approval-note');
+    if (note) note.textContent = '';
+    fsGet(userDocPath(a.uid)).then(function (doc) {
+      if (btn) btn.disabled = false;
+      if (!doc) { if (note) note.textContent = '계정 정보를 찾지 못했어요. 로그아웃 후 다시 로그인해 주세요.'; return; }
+      var d = doc.data || {};
+      var st = approvalStatusOf(d);
+      if (st === 'approved') {
+        state.user = a.uid;
+        state.nickname = d.name || d.nickname || a.name || a.uid;
+        state.userDoc = d;
+        state.userReady = true;
+        updateProfileUI();
+        loadData().then(function () {
+          writeSession(a.uid, state.nickname, a.provider || 'password');
+          if ($('lock-sub')) $('lock-sub').textContent = LOCK_SUB_DEFAULT;
+          enterApp();
+          showToast('승인이 확인됐어요. 환영해요!');
+        }).catch(function () {
+          if (note) note.textContent = '승인됐지만 데이터를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.';
+        });
+        return;
+      }
+      if (st === 'rejected') { showApprovalScreen('rejected', a.uid, a.name, a.provider); return; }
+      if (note) note.textContent = '아직 승인 전이에요. 잠시 후 다시 확인해 주세요.';
+    }).catch(function () {
+      if (btn) btn.disabled = false;
+      if (note) note.textContent = '확인하지 못했어요. 잠시 후 다시 시도해 주세요.';
+    });
+  }
+
   function autoLoginFromSession(sess) {
     var uid = sess.userId;
     function enter(nickname) {
@@ -3023,7 +3233,11 @@
     if (isBuiltinUser(uid)) { enter(BUILTIN_USERS[uid].nickname); return; }
     fsGet(userDocPath(uid)).then(function (doc) {
       if (!doc) { clearSession(); prefillLoginName(); showLoginScreen(); return; }
-      enter((doc.data && (doc.data.name || doc.data.nickname)) || sess.nickname || uid);
+      var d = doc.data || {};
+      var nm = d.name || d.nickname || sess.nickname || uid;
+      var st = approvalStatusOf(d);
+      if (st !== 'approved') { showApprovalScreen(st, uid, nm, sess.provider || d.authProvider || 'password'); return; }
+      enter(nm);
     }).catch(function () {
       prefillLoginName();
       showLoginScreen();
@@ -3034,6 +3248,7 @@
 
   function lockNow() {
     var prevSess = readSession();
+    if ($('approval-admin-modal') && !$('approval-admin-modal').hidden) closeApprovalModal();
     stopTtsAndClose();
     closeImgModal();
     closeMapModal();
@@ -3060,6 +3275,9 @@
     state.itemPending = {};
     state.current = null;
     state.authTab = 'login';
+    adminApprovals.users = [];
+    adminApprovals.busy = {};
+    adminApprovals.loading = false;
     $('app-screen').hidden = true;
     $('lock-screen').hidden = false;
     if ($('login-name')) $('login-name').value = '';
@@ -3067,6 +3285,7 @@
     if ($('signup-name')) $('signup-name').value = '';
     showLoginScreen();
     updateProfileUI();
+    updateAdminUi();
     prefillLoginName();
   }
 
@@ -3240,7 +3459,7 @@
     if (googleFlow.timer) { clearTimeout(googleFlow.timer); googleFlow.timer = null; }
     googleFlow.kind = '';
     setGoogleBusy(false);
-    if ($('lock-sub')) $('lock-sub').textContent = LOCK_SUB_DEFAULT;
+    if ($('lock-sub') && !$('lock-screen').classList.contains('approval-mode')) $('lock-sub').textContent = LOCK_SUB_DEFAULT;
   }
   function beginGoogleFlow(kind) {
     if (googleFlow.timer) { clearTimeout(googleFlow.timer); googleFlow.timer = null; }
@@ -3347,6 +3566,13 @@
     state.userReady = true;
     state.authTab = 'login';
     updateProfileUI();
+    var st = approvalStatusOf(rec);
+    if (st !== 'approved') {
+      // 실명 동의 후 관리자 승인 대기·거절 — 앱 본문 대신 승인 안내 화면
+      writeSession(rec.userId, state.nickname, 'google');
+      showApprovalScreen(st, rec.userId, state.nickname, 'google');
+      return Promise.resolve(null);
+    }
     return loadData().then(function () {
       writeSession(rec.userId, state.nickname, 'google');
       if ($('lock-sub')) $('lock-sub').textContent = LOCK_SUB_DEFAULT;
@@ -3361,15 +3587,26 @@
     if (!($('pc-consent') && $('pc-consent').checked)) { $('pc-error').textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
     var rec = profileConsent.rec;
     var now = todayIso();
-    var patch = { name: nm, nickname: nm, privacyAgreedAt: now, privacyVersion: PRIVACY_VERSION, updatedAt: now };
     profileConsent.busy = true;
     pcRefresh();
     $('pc-error').textContent = '';
-    fsCommit(userDocPath(rec.userId), patch, ['name', 'nickname', 'privacyAgreedAt', 'privacyVersion', 'updatedAt']).then(function () {
-      rec.name = nm; rec.nickname = nm; rec.privacyAgreedAt = now; rec.privacyVersion = PRIVACY_VERSION;
-      profileConsent.busy = false;
-      closeProfileConsent();
-      return finishGoogleLogin(rec);
+    isFamilyFreePassName(nm).then(function (fam) {
+      var prev = rec.approvalStatus || '';
+      var legacyApproved = rec.existed && !prev && !!rec.privacyAgreedAt;
+      var status;
+      if (prev === 'rejected') status = 'rejected';
+      else if (prev === 'approved' || legacyApproved) status = 'approved';
+      else status = fam ? 'approved' : 'pending';
+      var patch = { name: nm, nickname: nm, privacyAgreedAt: now, privacyVersion: PRIVACY_VERSION, updatedAt: now, approvalStatus: status };
+      var mask = ['name', 'nickname', 'privacyAgreedAt', 'privacyVersion', 'updatedAt', 'approvalStatus'];
+      if (!prev) { patch.approvalRequestedAt = rec.createdAt || now; mask.push('approvalRequestedAt'); }
+      return fsCommit(userDocPath(rec.userId), patch, mask).then(function () {
+        rec.name = nm; rec.nickname = nm; rec.privacyAgreedAt = now; rec.privacyVersion = PRIVACY_VERSION; rec.approvalStatus = status;
+        if (patch.approvalRequestedAt) rec.approvalRequestedAt = patch.approvalRequestedAt;
+        profileConsent.busy = false;
+        closeProfileConsent();
+        return finishGoogleLogin(rec);
+      });
     }).catch(function () {
       profileConsent.busy = false;
       pcRefresh();
@@ -3399,10 +3636,10 @@
         var d = doc.data || {};
         var nm = d.name || d.nickname || disp;
         return { userId: uid, name: nm, nickname: nm, email: String(d.email || user.email || ''), authProvider: d.authProvider || 'google',
-          googleUid: String(d.googleUid || user.uid || ''), googleName: disp, privacyAgreedAt: d.privacyAgreedAt || '', privacyVersion: d.privacyVersion || '', createdAt: d.createdAt || '', existed: true };
+          googleUid: String(d.googleUid || user.uid || ''), googleName: disp, privacyAgreedAt: d.privacyAgreedAt || '', privacyVersion: d.privacyVersion || '', approvalStatus: d.approvalStatus || '', approvalRequestedAt: d.approvalRequestedAt || '', createdAt: d.createdAt || '', existed: true };
       }
       var now = todayIso();
-      var rec = { userId: uid, name: disp, nickname: disp, email: String(user.email || ''), authProvider: 'google', googleUid: String(user.uid || ''), googleName: disp, createdAt: now, updatedAt: now, existed: false };
+      var rec = { userId: uid, name: disp, nickname: disp, email: String(user.email || ''), authProvider: 'google', googleUid: String(user.uid || ''), googleName: disp, approvalStatus: '', createdAt: now, updatedAt: now, existed: false };
       return fsCommit(userDocPath(uid), rec, ['userId', 'name', 'nickname', 'email', 'authProvider', 'googleUid', 'createdAt', 'updatedAt'])
         .then(function () {
           return fsCommit(USER_PROGRESS_PATH + uid, { completed: {}, bookmarks: {}, memos: {}, highlights: {}, updatedAt: now },
@@ -3521,6 +3758,142 @@
       setGoogleMsg('Google 계정으로 로그인하지 못했어요. 잠시 후 다시 시도해 주세요.');
     });
     return true;
+  }
+
+  /* ============================================================
+     관리자(박도협) — 가입 승인 UI
+     · 관리자 UID 로 로그인했을 때만 [가입 승인] 버튼과 모달이 열린다.
+     · bible_docent_users 전체 목록을 읽어 pending 을 approved/rejected 로 PATCH.
+     ============================================================ */
+  var adminApprovals = { open: false, loading: false, users: [], busy: {} };
+  function fmtKstShort(iso) {
+    var t = Date.parse(iso || '');
+    if (!isFinite(t)) return '';
+    var d = new Date(t + 9 * 3600 * 1000);
+    return (d.getUTCMonth() + 1) + '.' + d.getUTCDate() + ' ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+  }
+  function adminUserRef(d, id) {
+    if (d && d.authProvider === 'google') return d.email || d.userId || id;
+    return id;
+  }
+  function adminUserMetaPending(d, id) {
+    var method = d && d.authProvider === 'google' ? 'Google' : '아이디';
+    var when = fmtKstShort(d.approvalRequestedAt || d.createdAt || d.updatedAt || '');
+    return adminUserRef(d, id) + ' · ' + method + ' 가입' + (when ? ' · ' + when + ' 신청' : '');
+  }
+  function adminUserMetaDone(d, id) {
+    var method = d && d.authProvider === 'google' ? 'Google' : '아이디';
+    var when = fmtKstShort(d.approvalUpdatedAt || d.createdAt || '');
+    return adminUserRef(d, id) + ' · ' + method + ' 가입' + (when ? ' · ' + when : '');
+  }
+  function adminPendingCount() {
+    return (adminApprovals.users || []).filter(function (u) { return u.data && u.data.approvalStatus === 'pending'; }).length;
+  }
+  function updateAdminUi() {
+    var on = isAdminUser();
+    qsa('.admin-approvals-open').forEach(function (b) { b.hidden = !on; });
+    var n = on ? adminPendingCount() : 0;
+    qsa('.admin-approvals-badge').forEach(function (b) {
+      b.textContent = String(n);
+      b.hidden = n <= 0;
+    });
+    var barTxt = $('admin-approvals-bar-txt');
+    if (barTxt) barTxt.textContent = n > 0 ? ('가입 승인 대기 ' + n + '명') : '가입 승인';
+    if (!on) {
+      if ($('approval-admin-modal') && !$('approval-admin-modal').hidden) closeApprovalModal();
+      adminApprovals.users = [];
+      adminApprovals.busy = {};
+    }
+  }
+  function refreshAdminApprovals() {
+    if (!isAdminUser()) { updateAdminUi(); return Promise.resolve(); }
+    return fsList('bible_docent_users').then(function (users) {
+      if (!isAdminUser()) return;
+      users.sort(function (a, b) { return String(b.data.createdAt || '').localeCompare(String(a.data.createdAt || '')); });
+      adminApprovals.users = users;
+      adminApprovals.loading = false;
+      updateAdminUi();
+      if (adminApprovals.open) renderApprovalModal();
+    }).catch(function () {
+      adminApprovals.loading = false;
+      if (adminApprovals.open) renderApprovalModal();
+    });
+  }
+  function approvalRowHtml(u, kind) {
+    var d = u.data || {};
+    var name = esc(d.name || d.nickname || u.id);
+    if (kind === 'pending') {
+      var busy = !!adminApprovals.busy[u.id];
+      return '<div class="ap-row" data-uid="' + esc(u.id) + '">' +
+        '<div class="ap-info"><div class="ap-name">' + name + '</div><div class="ap-meta">' + esc(adminUserMetaPending(d, u.id)) + '</div></div>' +
+        '<div class="ap-actions">' +
+          '<button type="button" class="ap-btn ap-ok" data-ap-approve="' + esc(u.id) + '"' + (busy ? ' disabled' : '') + '>승인</button>' +
+          '<button type="button" class="ap-btn ap-no" data-ap-reject="' + esc(u.id) + '"' + (busy ? ' disabled' : '') + '>거절</button>' +
+        '</div></div>';
+    }
+    var tag = kind === 'rejected' ? '<div class="ap-tag is-no">거절됨</div>' : '<div class="ap-tag">승인됨</div>';
+    return '<div class="ap-row ap-row-done" data-uid="' + esc(u.id) + '">' +
+      '<div class="ap-info"><div class="ap-name">' + name + '</div><div class="ap-meta">' + esc(adminUserMetaDone(d, u.id)) + '</div></div>' + tag + '</div>';
+  }
+  function renderApprovalModal() {
+    var body = $('approval-admin-body');
+    if (!body) return;
+    if (adminApprovals.loading) { body.innerHTML = '<div class="ap-empty">불러오는 중…</div>'; return; }
+    var users = adminApprovals.users || [];
+    var pending = users.filter(function (u) { return u.data && u.data.approvalStatus === 'pending'; });
+    var approved = users.filter(function (u) { return approvalStatusOf(u.data) === 'approved'; });
+    var rejected = users.filter(function (u) { return u.data && u.data.approvalStatus === 'rejected'; });
+    var h = '<section class="ap-sec"><div class="ap-sec-head">승인 대기 <b>' + pending.length + '</b></div>';
+    h += pending.length ? pending.map(function (u) { return approvalRowHtml(u, 'pending'); }).join('') : '<div class="ap-empty">승인 대기 중인 가입 신청이 없어요.</div>';
+    h += '</section>';
+    h += '<details class="ap-done"><summary>승인 완료 ' + approved.length + '명</summary><div class="ap-done-list">';
+    h += approved.length ? approved.map(function (u) { return approvalRowHtml(u, 'approved'); }).join('') : '<div class="ap-empty">아직 없어요.</div>';
+    h += '</div></details>';
+    if (rejected.length) {
+      h += '<details class="ap-done"><summary>거절 ' + rejected.length + '명</summary><div class="ap-done-list">';
+      h += rejected.map(function (u) { return approvalRowHtml(u, 'rejected'); }).join('');
+      h += '</div></details>';
+    }
+    body.innerHTML = h;
+  }
+  function openApprovalModal() {
+    if (!isAdminUser()) return;
+    var m = $('approval-admin-modal');
+    if (!m) return;
+    adminApprovals.open = true;
+    adminApprovals.loading = true;
+    m.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    renderApprovalModal();
+    refreshAdminApprovals();
+  }
+  function closeApprovalModal() {
+    var m = $('approval-admin-modal');
+    if (m) m.hidden = true;
+    adminApprovals.open = false;
+    adminApprovals.loading = false;
+    document.documentElement.style.overflow = state.viewerOpen ? 'hidden' : '';
+  }
+  function adminSetApproval(uid, status) {
+    if (!isAdminUser() || !uid) return;
+    if (status !== 'approved' && status !== 'rejected') return;
+    if (adminApprovals.busy[uid]) return;
+    adminApprovals.busy[uid] = true;
+    renderApprovalModal();
+    var now = todayIso();
+    fsCommit(userDocPath(uid), { approvalStatus: status, approvalUpdatedAt: now }, ['approvalStatus', 'approvalUpdatedAt']).then(function () {
+      delete adminApprovals.busy[uid];
+      adminApprovals.users.forEach(function (u) {
+        if (u.id === uid) { u.data.approvalStatus = status; u.data.approvalUpdatedAt = now; }
+      });
+      renderApprovalModal();
+      updateAdminUi();
+      showToast(status === 'approved' ? '가입을 승인했어요.' : '가입을 거절했어요.');
+    }).catch(function () {
+      delete adminApprovals.busy[uid];
+      renderApprovalModal();
+      showToast('승인 상태를 저장하지 못했어요. 다시 시도해 주세요.');
+    });
   }
 
   /* ============================================================
@@ -4569,50 +4942,23 @@
       pa.style.strokeWidth = sw.toFixed(3);
       pa.setAttribute('stroke-dasharray', (0.1 / s).toFixed(3) + ' ' + (15 / s).toFixed(2));
     });
-    // 2) 화면상 겹치는 핀은 하나의 묶음(클러스터)으로
-    //    · 현재 선택 핀(sel)은 절대 묶지 않는다  · 2개짜리 묶음('[2 사건]')은 만들지 않는다 — 3개 이상이 겹칠 때만 클러스터
+    // 2) 클러스터 없음 — 모든 사건은 항상 개별 숫자 핀으로 표시한다(겹치면 칩·핀 선택 시 mmPinZoom 자동 확대)
     var sel = state.mapModal.sel || 0;
     if (sel >= mmLive.pins.length) sel = 0;
     var n = mmLive.pins.length, scr = [], i;
     for (i = 0; i < n; i++) scr.push([tx + mmLive.pins[i].x * s, ty + mmLive.pins[i].y * s]);
-    var grp = [], seen = {};
-    function near(a, b) { var dx = scr[a][0] - scr[b][0], dy = scr[a][1] - scr[b][1]; return dx * dx + dy * dy < 36 * 36; }
-    for (var a = 0; a < n; a++) {
-      if (a === sel || seen[a]) continue;
-      var q = [a]; seen[a] = 1;
-      for (var k = 0; k < q.length; k++) {
-        for (var b = 0; b < n; b++) { if (b !== sel && !seen[b] && near(q[k], b)) { seen[b] = 1; q.push(b); } }
-      }
-      if (q.length >= 3) grp.push(q);
-    }
-    var cl = null;
-    grp.forEach(function (g) { if (!cl || g.length > cl.length) cl = g; });
-    mmLive.cluster = cl;
+    mmLive.cluster = null;
     var cb = $('mm-cluster');
+    if (cb) { cb.hidden = true; cb.removeAttribute('data-cluster'); }
     var pinEls = qsa('#mm-pins .mm-pin');
-    pinEls.forEach(function (el, ix) { el.classList.toggle('off', !!cl && cl.indexOf(ix) >= 0); });
-    var clScreen = null;
-    if (cb) {
-      if (cl && cl.length >= 3) {
-        var wx = 0, wy = 0, sx = 0, sy = 0;
-        cl.forEach(function (ix) { wx += mmLive.pins[ix].x; wy += mmLive.pins[ix].y; sx += scr[ix][0]; sy += scr[ix][1]; });
-        wx /= cl.length; wy /= cl.length; sx /= cl.length; sy /= cl.length;
-        clScreen = [sx, sy];
-        cb.style.left = wx.toFixed(1) + 'px'; cb.style.top = wy.toFixed(1) + 'px';
-        cb.setAttribute('data-cluster', cl.join(','));
-        $('mm-cluster-n').textContent = String(cl.length);
-        cb.hidden = false;
-      } else cb.hidden = true;
-    }
-    // 3) 겹침 회피 — 활성 핀 말풍선 → 지형 지명 → 다른 핀 이름표 순으로 자리 선점
+    pinEls.forEach(function (el) { el.classList.remove('off'); });
+    // 3) 겹침 회피 — 활성 핀 말풍선·이름표 → 지형 지명 → 다른 핀 이름표 순으로 자리 선점
     function hit(A, B) { return !(A[2] < B[0] || A[0] > B[2] || A[3] < B[1] || A[1] > B[3]); }
     var placed = [], sides = [];
     for (i = 0; i < n; i++) {
       sides.push(mmLive.pins[i].side);
-      if (cl && cl.indexOf(i) >= 0) continue;
       placed.push([scr[i][0] - 16, scr[i][1] - 16, scr[i][0] + 16, scr[i][1] + 16]);
     }
-    if (clScreen) placed.push([clScreen[0] - 27, clScreen[1] - 27, clScreen[0] + 27, clScreen[1] + 27]);
     var detail = s >= 0.2;
     if (liveEl) liveEl.classList.toggle('map-detail', detail);
     function tagRect(gi, sd) {
@@ -4622,18 +4968,17 @@
     }
     function pickSide(gi) {
       var sd = mmLive.pins[gi].side, r = tagRect(gi, sd);
-      if ((r[0] < 4 || r[2] > v.w - 4) && !(cl && cl.indexOf(gi) >= 0)) {
+      if (r[0] < 4 || r[2] > v.w - 4) {
         var alt = sd === 'r' ? 'l' : 'r', r2 = tagRect(gi, alt);
         if (r2[0] >= 4 && r2[2] <= v.w - 4) { sides[gi] = alt; return alt; }
       }
       return sd;
     }
-    if (!(cl && cl.indexOf(sel) >= 0)) {
-      var spx = scr[sel][0], spy = scr[sel][1];
-      if (detail) placed.push([spx - 42, spy - 101, spx + 42, spy - 16]);
-      pickSide(sel);
-      placed.push(tagRect(sel, sides[sel]));
-    }
+    // 활성 핀(말풍선 사진 + 이름표)이 언제나 최우선 — 다른 이름표는 이 자리와 겹치면 숨긴다
+    var spx = scr[sel][0], spy = scr[sel][1];
+    if (detail) placed.push([spx - 42, spy - 101, spx + 42, spy - 16]);
+    pickSide(sel);
+    placed.push(tagRect(sel, sides[sel]));
     // 3-a) 지형 지명
     mmLive.geoEls.forEach(function (it) {
       var on = it.mode === mmLive.mode && s >= it.minS && s <= it.maxS;
@@ -4650,13 +4995,12 @@
       }
       it.el.classList.toggle('on', on);
     });
-    // 3-b) 다른 핀 이름표
+    // 3-b) 다른 핀 이름표 — 활성 핀 말풍선·이름표 / 다른 핀 / 지명 / 이미 놓인 이름표와 겹치면 숨긴다
     for (i = 0; i < n; i++) {
       if (i === sel) continue;
       var el = pinEls[i];
       if (!el) continue;
       var tg = el.querySelector('.mm-pin-tag');
-      if (cl && cl.indexOf(i) >= 0) { el.classList.remove('tag-on'); continue; }
       var sd = pickSide(i);
       var rect = tagRect(i, sd);
       var ok = rect[0] > 4 && rect[2] < v.w - 4 && rect[1] > v.y0 && rect[3] < v.y1;
@@ -4665,8 +5009,8 @@
       if (tg) { tg.classList.toggle('side-r', sd === 'r'); tg.classList.toggle('side-l', sd !== 'r'); }
       el.classList.toggle('tag-on', ok);
     }
-    // 활성 핀 이름표는 항상
-    if (pinEls[sel] && !(cl && cl.indexOf(sel) >= 0)) {
+    // 활성 핀 이름표는 항상 (가장 우선)
+    if (pinEls[sel]) {
       pinEls[sel].classList.add('tag-on');
       var stg = pinEls[sel].querySelector('.mm-pin-tag');
       if (stg) { stg.classList.toggle('side-r', sides[sel] === 'r'); stg.classList.toggle('side-l', sides[sel] !== 'r'); }
@@ -4912,6 +5256,9 @@
   function enterApp() {
     state.authed = true;
     $('lock-screen').hidden = true;
+    $('lock-screen').classList.remove('approval-mode');
+    if ($('approval-screen')) $('approval-screen').hidden = true;
+    approvalScreen = { uid: '', name: '', provider: '', status: '' };
     $('app-screen').hidden = false;
     $('error-banner').hidden = true;
     renderToday();
@@ -4920,6 +5267,8 @@
     applyTheme();
     updateFontSizeUI();
     updateProfileUI();
+    updateAdminUi();
+    if (isAdminUser()) refreshAdminApprovals();
   }
   function setTab(name) {
     state.tab = name === 'toc' ? 'toc' : 'today';
@@ -7825,6 +8174,19 @@
       var e2 = $('signup-error');
       if (e2 && e2.textContent.indexOf('동의') >= 0) e2.textContent = '';
     });
+    // 가입 승인 대기·거절 화면
+    if ($('approval-recheck')) $('approval-recheck').addEventListener('click', recheckApproval);
+    if ($('approval-logout')) $('approval-logout').addEventListener('click', lockNow);
+    // 관리자 가입 승인
+    qsa('.admin-approvals-open').forEach(function (b) { b.addEventListener('click', openApprovalModal); });
+    if ($('approval-admin-close')) $('approval-admin-close').addEventListener('click', closeApprovalModal);
+    if ($('approval-admin-modal')) $('approval-admin-modal').addEventListener('click', function (e) {
+      if (e.target === $('approval-admin-modal')) { closeApprovalModal(); return; }
+      var ok = e.target.closest ? e.target.closest('[data-ap-approve]') : null;
+      if (ok) { adminSetApproval(ok.getAttribute('data-ap-approve'), 'approved'); return; }
+      var no = e.target.closest ? e.target.closest('[data-ap-reject]') : null;
+      if (no) { adminSetApproval(no.getAttribute('data-ap-reject'), 'rejected'); }
+    });
     if ($('v-help-btn')) $('v-help-btn').addEventListener('click', function () { openCoach(); });
     if ($('coach-mark')) $('coach-mark').addEventListener('click', function () { closeCoach(true); });
     window.addEventListener('resize', function () { if (coachOpen()) layoutCoach(); });
@@ -8169,6 +8531,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (coachOpen()) { closeCoach(true); return; }
+        if ($('approval-admin-modal') && !$('approval-admin-modal').hidden) { closeApprovalModal(); return; }
         if (!$('ref-modal').hidden) { closeRefModal(); return; }
         if (!$('img-modal').hidden) { closeImgModal(); return; }
         if (!$('map-modal').hidden) { closeMapModal(); return; }
