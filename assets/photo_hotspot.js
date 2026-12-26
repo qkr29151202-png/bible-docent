@@ -5,7 +5,8 @@
    · [크게 보기] 모달(#ph-modal) — 핀치 줌·드래그·휠 줌·더블탭(핀 포커스 복귀)
    · 모달은 전역 #ph-modal 하나를 열린 인스턴스가 빌려 쓴다(전체 보기에서 사진 카드 여러 개 동시 마운트)
    · 다중 장면(scenes): 한 항목이 2단계 사진(예: r17-apocalypse-cave 입구 ↔ 동굴 내부)을 가지면
-     상단 [입구 | 동굴 내부] 전환 · 하단 [동굴 안으로 들어가기 →] 버튼 · enterScene 핀(성당 입구) 탭으로 장면을 바꾼다
+     사진 하단 [입구 | 동굴 내부] 세그먼트 전환 · enterScene 핀(성당 입구) 탭으로 장면을 바꾼다
+     (설명 아래 중복 CTA 버튼 [동굴 안으로 들어가기 →] 은 두지 않는다)
    ============================================================ */
 
 let DATA = null;
@@ -195,23 +196,6 @@ function createApp(host, opts) {
     if (scenes.length < 2) return;
     if (stageEl) buildSceneToggle(stageEl);
     if (modal) buildSceneToggle(modal);
-    if (descBox && !descBox.querySelector('[data-ph-cta]')) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'ph-cta'; b.setAttribute('data-ph-cta', '');
-      descBox.appendChild(b);
-    }
-    if (mDescBox && !mDescBox.querySelector('[data-ph-cta]')) {
-      const b2 = document.createElement('button');
-      b2.type = 'button'; b2.className = 'ph-cta ph-m-cta'; b2.setAttribute('data-ph-cta', '');
-      mDescBox.appendChild(b2);
-    }
-  }
-
-  function sceneNavLabel() {
-    if (scenes.length < 2) return '';
-    const nav = (item && item.sceneNav) || {};
-    if (sceneIdx === 0) return nav.forward || ((scenes[1] && scenes[1].label) ? (scenes[1].label + ' →') : '다음 →');
-    return nav.back || ('← ' + ((scenes[0] && scenes[0].label) || '뒤로'));
   }
 
   function syncSceneToggleUI() {
@@ -223,11 +207,6 @@ function createApp(host, opts) {
         const on = b.getAttribute('data-ph-scene') === curId;
         b.classList.toggle('on', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-      const label = sceneNavLabel();
-      root.querySelectorAll('[data-ph-cta]').forEach(function (b) {
-        b.textContent = label;
-        b.hidden = !label;
       });
     });
   }
@@ -254,7 +233,7 @@ function createApp(host, opts) {
     sceneIdx = idx;
     const sc = curScene();
     pins = (sc.pins || []).map(function (p) { return Object.assign({}, p); });
-    // 입구로 돌아오면 [성당 입구] 핀에 선택을 두어 그 설명과 [동굴 안으로 들어가기 →] 버튼이 보이게 한다
+    // 입구로 돌아오면 [성당 입구] 핀에 선택을 두어 그 설명이 보이게 한다
     let landId = 0;
     if (idx === 0) {
       for (let i = 0; i < pins.length; i++) if (pins[i].enterScene) { landId = pins[i].id; break; }
@@ -712,7 +691,6 @@ function createApp(host, opts) {
     if (e.target.closest('[data-ph-reset]')) { e.preventDefault(); e.stopPropagation(); clearSelection(); return; }
     const sb = e.target.closest('[data-ph-scene]');
     if (sb) { e.preventDefault(); e.stopPropagation(); setScene(sb.getAttribute('data-ph-scene')); return; }
-    if (e.target.closest('[data-ph-cta]')) { e.preventDefault(); e.stopPropagation(); toggleScene(); return; }
     if (e.target.closest('[data-ph-expand]')) { e.preventDefault(); e.stopPropagation(); openModal(); return; }
     const b = e.target.closest('[data-ph-pin]');
     if (b) { e.preventDefault(); e.stopPropagation(); selectPin(Number(b.getAttribute('data-ph-pin'))); return; }
@@ -724,7 +702,6 @@ function createApp(host, opts) {
     if (e.target.closest('[data-ph-reset]')) { e.preventDefault(); e.stopPropagation(); clearSelection(); return; }
     const sb = e.target.closest('[data-ph-scene]');
     if (sb) { e.preventDefault(); e.stopPropagation(); setScene(sb.getAttribute('data-ph-scene')); return; }
-    if (e.target.closest('[data-ph-cta]')) { e.preventDefault(); e.stopPropagation(); toggleScene(); return; }
     const b = e.target.closest('[data-ph-pin]');
     if (b) { e.preventDefault(); e.stopPropagation(); selectPin(Number(b.getAttribute('data-ph-pin'))); }
   }
@@ -758,7 +735,6 @@ function createApp(host, opts) {
     if (modal) {
       modal.removeEventListener('click', onModalClick);
       modal.querySelectorAll('.ph-scenetog').forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
-      modal.querySelectorAll('[data-ph-cta]').forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
       modal.querySelectorAll('[data-ph-reset]').forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
     }
     if (closeBtn) closeBtn.removeEventListener('click', onCloseClick);
@@ -779,7 +755,6 @@ function createApp(host, opts) {
     toggleScene: toggleScene,
     getState: function () {
       const sc = curScene();
-      const ctaEl = host.querySelector('[data-ph-cta]');
       return {
         mounted: !disposed, loaded: loaded, loading: loading, error: loadError,
         photoId: id, selected: selected, focused: isFocused(), pinCount: pins.length,
@@ -789,7 +764,7 @@ function createApp(host, opts) {
         scene: sc ? sc.id : '', scenes: scenes.map(function (s) { return s.id; }),
         sceneLabel: sc ? (sc.label || '') : '',
         title: sc ? (sc.title || '') : '',
-        cta: (ctaEl && !ctaEl.hidden) ? ctaEl.textContent : '',
+        cta: '',
         pins: pins.map(function (p) { return { id: p.id, x: p.x, y: p.y, label: p.label, on: p.id === selected }; }),
         descText: descTxtEl ? descTxtEl.textContent : '',
         descOn: descTxtEl ? descTxtEl.classList.contains('on') : false,
