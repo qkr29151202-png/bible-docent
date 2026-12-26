@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-1230">
+<meta name="app-version" content="20261226-1300">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon3">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon3">
@@ -1153,6 +1153,7 @@
   .mmv .mmv-river { fill: none; stroke: var(--mml-river); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
   .mmv .mmv-route-halo { fill: none; stroke: var(--mml-halo); stroke-width: 5; stroke-dasharray: .5 5.5; stroke-linecap: round; stroke-linejoin: round; opacity: .82; }
   .mmv .mmv-route { fill: none; stroke: var(--pin); stroke-width: 2.4; stroke-dasharray: .5 5.5; stroke-linecap: round; stroke-linejoin: round; }
+  .mmv .mmv-route-arrow { fill: var(--pin); stroke: #FFFFFF; stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
   .mmv .mmv-minor { fill: var(--mml-minor); stroke: var(--mml-halo); stroke-width: 2; opacity: .85; }
   .mmv .mmv-pin circle { fill: var(--pin); stroke: #FFFFFF; stroke-width: 3; }
   .mmv .mmv-pin .mmv-pin-halo, .mmv .mmv-dot .mmv-pin-halo { fill: var(--pin); stroke: none; opacity: .17; }
@@ -1483,18 +1484,19 @@
   html[data-theme="light"] { --mm-chev: #3C434A; }
   .mm-live { position: absolute; inset: 0; z-index: 0; }
   .mm-live-map { position: absolute; inset: 0; overflow: hidden; background: #D2E3EC; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  #mm-live .mm-stage { position: absolute; left: 0; top: 0; width: 3600px; height: 3120px; transform-origin: 0 0; transform: translate3d(0, 0, 0) scale(.13); will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-  #mm-live .mm-world { position: absolute; left: 0; top: 0; width: 3600px; height: 3120px; }
-  #mm-live .mm-base-img { position: absolute; left: 0; top: 0; display: block; width: 3600px; height: 3120px; max-width: none; pointer-events: none; -webkit-user-drag: none; user-select: none; }
-  #mm-live .mm-borders { position: absolute; left: 0; top: 0; width: 3600px; height: 3120px; pointer-events: none; opacity: 0; transition: opacity .16s ease; }
+  :root { --mm-w: 3200px; --mm-h: 4078px; }
+  #mm-live .mm-stage { position: absolute; left: 0; top: 0; width: var(--mm-w); height: var(--mm-h); transform-origin: 0 0; transform: translate3d(0, 0, 0) scale(.19); will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  #mm-live .mm-world { position: absolute; left: 0; top: 0; width: var(--mm-w); height: var(--mm-h); }
+  #mm-live .mm-base-img { position: absolute; left: 0; top: 0; display: block; width: var(--mm-w); height: var(--mm-h); max-width: none; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+  #mm-live .mm-borders { position: absolute; left: 0; top: 0; width: var(--mm-w); height: var(--mm-h); pointer-events: none; opacity: 0; transition: opacity .16s ease; }
   #mm-live .mm-borders path { fill: none; stroke: rgba(122, 104, 82, .55); stroke-width: 1.2; stroke-dasharray: 4.5 3.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   #mm-live[data-mode="modern"] .mm-borders { opacity: 1; }
   #mm-live[data-mode="ancient"] .mm-borders { opacity: 0; }
-  #mm-live .mm-route { position: absolute; left: 0; top: 0; width: 3600px; height: 3120px; pointer-events: none; overflow: visible; }
+  #mm-live .mm-route { position: absolute; left: 0; top: 0; width: var(--mm-w); height: var(--mm-h); pointer-events: none; overflow: visible; }
   #mm-live .mm-route path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   #mm-live .mm-route .mm-r-halo { stroke: rgba(255, 255, 255, .92); stroke-width: 6.4; }
   #mm-live .mm-route .mm-r-line { stroke: var(--pin); stroke-width: 3.2; }
-  #mm-live .mm-geos, #mm-live .mm-pins { position: absolute; left: 0; top: 0; width: 3600px; height: 3120px; }
+  #mm-live .mm-geos, #mm-live .mm-pins { position: absolute; left: 0; top: 0; width: var(--mm-w); height: var(--mm-h); }
   /* 지형 지명 라벨 — --k(=1/s) 역스케일로 화면 크기 일정 */
   #mm-live .mm-geo { position: absolute; width: 0; height: 0; display: none; pointer-events: none; z-index: 1; }
   #mm-live .mm-geo.on { display: block; }
@@ -1701,6 +1703,35 @@
   .settings-user { font-size: 11.5px; font-weight: 600; color: var(--faint); letter-spacing: -.01em; }
 
   /* ============================================================
+     개인정보 수집·이용 동의 (회원가입 · Google 첫 로그인 게이트 공용)
+     ============================================================ */
+  .consent-box { margin: 12px 0 2px; padding: 11px 12px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--ground-2); text-align: left; }
+  .consent-head { margin-bottom: 7px; font-size: 11px; font-weight: 800; letter-spacing: .03em; color: var(--accent); }
+  .consent-list { list-style: none; margin: 0 0 9px; padding: 0; display: grid; gap: 4px; }
+  .consent-list li { position: relative; padding-left: 9px; font-size: 11px; line-height: 1.55; color: var(--quiet); word-break: keep-all; letter-spacing: -.005em; }
+  .consent-list li::before { content: ""; position: absolute; left: 0; top: 7px; width: 3px; height: 3px; border-radius: 50%; background: var(--faint); }
+  .consent-list li b { margin-right: 5px; font-weight: 700; color: var(--text); }
+  .consent-check { display: flex; align-items: center; gap: 9px; padding-top: 9px; border-top: 1px solid var(--line); font-size: 12.5px; font-weight: 700; color: var(--text); letter-spacing: -.01em; cursor: pointer; }
+  .consent-check input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .consent-check-mark { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--line-strong); background: var(--card); display: inline-flex; align-items: center; justify-content: center; transition: background .12s, border-color .12s; }
+  .consent-check-mark::after { content: ""; width: 11px; height: 6px; border-left: 2.2px solid var(--on-accent); border-bottom: 2.2px solid var(--on-accent); transform: translateY(-1px) rotate(-45deg) scale(.6); opacity: 0; transition: opacity .12s, transform .12s; }
+  .consent-check input:checked + .consent-check-mark { background: var(--accent); border-color: var(--accent); }
+  .consent-check input:checked + .consent-check-mark::after { opacity: 1; transform: translateY(-1px) rotate(-45deg) scale(1); }
+  .consent-check input:focus-visible + .consent-check-mark { box-shadow: 0 0 0 2px var(--accent-line); }
+  .consent-check-txt { flex: 1 1 auto; min-width: 0; }
+
+  /* Google 첫 로그인 — 성함 입력 + 동의 게이트 모달 (닫기 불가 · 로그아웃만 가능) */
+  .pc-modal { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px); background: rgba(6, 6, 8, .74); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .pc-card { width: 100%; max-width: 360px; max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 16px 12px; border-radius: 22px; border: 1px solid var(--line-strong); background: var(--card); box-shadow: var(--shadow); text-align: left; animation: drawerUp .22s ease both; }
+  .pc-kicker { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--accent); }
+  .pc-title { margin: 6px 0 4px; font-size: 20px; font-weight: 900; letter-spacing: -.03em; color: var(--text); }
+  .pc-sub { margin: 0 0 14px; font-size: 12.5px; line-height: 1.6; color: var(--quiet); word-break: keep-all; }
+  .pc-card .auth-label { margin: 0 2px 6px; }
+  .pc-card .auth-input { width: 100%; }
+  .pc-card .primary-btn { width: 100%; margin-top: 10px; }
+  .pc-logout { display: block; width: 100%; margin-top: 6px; padding: 10px 0 4px; background: transparent; color: var(--faint); font-size: 12px; font-weight: 600; letter-spacing: -.01em; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ============================================================
      마지막 페이지 — 통독 체크(퀴즈) 유도 버튼
      ============================================================ */
   .done-cta {
@@ -1879,6 +1910,20 @@
         <input id="signup-password" class="auth-input" type="password" maxlength="64" placeholder="숫자·영문 모두 가능" autocomplete="new-password">
         <label class="auth-label" for="signup-password2">비밀번호 확인</label>
         <input id="signup-password2" class="auth-input" type="password" maxlength="64" placeholder="비밀번호 한 번 더" autocomplete="new-password">
+        <div class="consent-box" id="signup-consent-box">
+          <div class="consent-head">개인정보 수집·이용 안내 (필수)</div>
+          <ul class="consent-list">
+            <li><b>수집·이용 목적</b>회원 식별, 성경 읽기·메모 저장 및 현황 관리</li>
+            <li><b>수집 항목</b>성함, 이메일(Google 로그인 시)</li>
+            <li><b>보유·이용 기간</b>회원 탈퇴 요청 또는 서비스 종료 시까지</li>
+            <li><b>동의 거부 권리 및 불이익</b>동의를 거부할 수 있으나, 거부 시 서비스 이용이 제한됩니다</li>
+          </ul>
+          <label class="consent-check" for="signup-consent">
+            <input type="checkbox" id="signup-consent">
+            <span class="consent-check-mark" aria-hidden="true"></span>
+            <span class="consent-check-txt">개인정보 수집·이용에 동의합니다 (필수)</span>
+          </label>
+        </div>
         <div id="signup-error" class="form-msg error" role="alert"></div>
         <button id="signup-submit" class="primary-btn" type="submit">가입하고 시작하기</button>
       </form>
@@ -1890,6 +1935,34 @@
       <div id="google-error" class="form-msg error" role="alert"></div>
     </div>
     <div class="lock-foot" id="lock-foot">구약·신약 17편 · 사견 없는 성경 해설</div>
+  </div>
+</div>
+
+<!-- ============ Google 첫 로그인 — 성함 입력 + 개인정보 수집·이용 동의 게이트 ============ -->
+<div id="profile-consent-modal" class="pc-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pc-title">
+  <div class="pc-card">
+    <div class="pc-kicker">Google 로그인 · 마지막 한 단계</div>
+    <h2 class="pc-title" id="pc-title">성함을 알려 주세요</h2>
+    <p class="pc-sub">원활한 이용과 읽기 현황 확인을 위해 성함을 입력해 주세요.</p>
+    <label class="auth-label" for="pc-name">성함</label>
+    <input id="pc-name" class="auth-input" type="text" maxlength="20" placeholder="예: 홍길동" autocomplete="name" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <div class="consent-box">
+      <div class="consent-head">개인정보 수집·이용 안내 (필수)</div>
+      <ul class="consent-list">
+        <li><b>수집·이용 목적</b>회원 식별, 성경 읽기·메모 저장 및 현황 관리</li>
+        <li><b>수집 항목</b>성함, 이메일(Google 로그인 시)</li>
+        <li><b>보유·이용 기간</b>회원 탈퇴 요청 또는 서비스 종료 시까지</li>
+        <li><b>동의 거부 권리 및 불이익</b>동의를 거부할 수 있으나, 거부 시 서비스 이용이 제한됩니다</li>
+      </ul>
+      <label class="consent-check" for="pc-consent">
+        <input type="checkbox" id="pc-consent">
+        <span class="consent-check-mark" aria-hidden="true"></span>
+        <span class="consent-check-txt">개인정보 수집·이용에 동의합니다 (필수)</span>
+      </label>
+    </div>
+    <div id="pc-error" class="form-msg error" role="alert"></div>
+    <button id="pc-submit" class="primary-btn" type="button" disabled>시작하기</button>
+    <button id="pc-logout" class="pc-logout" type="button">다른 계정으로 로그인 (로그아웃)</button>
   </div>
 </div>
 
@@ -2182,9 +2255,9 @@
         <div id="mm-live-map" class="mm-live-map">
           <div id="mm-stage" class="mm-stage">
             <div id="mm-world" class="mm-world">
-              <img id="mm-base-img" class="mm-base-img" src="assets/maps/bible_base_map.webp?v=20261226-1230" alt="성경 시대 근동 지형 일러스트 지도" draggable="false">
-              <svg id="mm-borders" class="mm-borders" viewBox="0 0 3600 3120" preserveAspectRatio="none" aria-hidden="true"><path id="mm-borders-p" d=""/></svg>
-              <svg id="mm-route" class="mm-route" viewBox="0 0 3600 3120" preserveAspectRatio="none" aria-hidden="true"></svg>
+              <img id="mm-base-img" class="mm-base-img" src="assets/maps/bible_base_map.webp?v=20261226-1300" alt="성경 시대 근동 지형 일러스트 지도" draggable="false" decoding="async">
+              <svg id="mm-borders" class="mm-borders" viewBox="0 0 3200 4078" preserveAspectRatio="none" aria-hidden="true"><path id="mm-borders-p" d=""/></svg>
+              <svg id="mm-route" class="mm-route" viewBox="0 0 3200 4078" preserveAspectRatio="none" aria-hidden="true"></svg>
               <div id="mm-geos" class="mm-geos" aria-hidden="true"></div>
               <div id="mm-pins" class="mm-pins"></div>
               <button type="button" id="mm-cluster" class="mm-pin mm-cluster" hidden aria-label="모인 사건 확대"><span class="mm-pin-in"><span class="mm-cluster-bub"><b id="mm-cluster-n">0</b><i>사건</i></span></span></button>
@@ -2244,7 +2317,7 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="assets/maps/bible_borders.js?v=20261226-1230"></script>
+<script src="assets/maps/bible_borders.js?v=20261226-1300"></script>
 <script>
 (function () {
   'use strict';
@@ -2699,7 +2772,7 @@
   function setBusy(b) {
     state.busy = !!b;
     if (state.authTab === 'signup') {
-      ['signup-id', 'signup-name', 'signup-password', 'signup-password2', 'signup-submit'].forEach(function (id) {
+      ['signup-id', 'signup-name', 'signup-password', 'signup-password2', 'signup-consent', 'signup-submit'].forEach(function (id) {
         if ($(id)) $(id).disabled = !!b;
       });
       if ($('signup-submit')) $('signup-submit').textContent = b ? '가입 중…' : '가입하고 시작하기';
@@ -2729,7 +2802,7 @@
     $('login-error').textContent = '';
     $('signup-error').textContent = '';
     setGoogleMsg('');
-    ['login-name', 'login-password', 'login-submit', 'signup-id', 'signup-name', 'signup-password', 'signup-password2', 'signup-submit'].forEach(function (id) {
+    ['login-name', 'login-password', 'login-submit', 'signup-id', 'signup-name', 'signup-password', 'signup-password2', 'signup-consent', 'signup-submit'].forEach(function (id) {
       if ($(id)) $(id).disabled = false;
     });
     if (isSignup) {
@@ -2849,9 +2922,15 @@
     var uid = resolveLoginUser(idRaw);
     if (!uid) { err.textContent = '아이디를 입력해 주세요.'; return; }
     if (isBuiltinUser(uid)) { err.textContent = '이미 사용 중인 아이디예요. ‘로그인’ 탭에서 로그인해 주세요.'; return; }
-    if (!nameRaw) { err.textContent = '이름을 입력해 주세요.'; try { $('signup-name').focus(); } catch (e) {} return; }
+    if (!nameRaw) { err.textContent = '성함을 입력해 주세요.'; try { $('signup-name').focus(); } catch (e) {} return; }
+    if (nameRaw.replace(/\s+/g, '').length < 2) { err.textContent = '성함은 2자 이상 입력해 주세요.'; try { $('signup-name').focus(); } catch (e) {} return; }
     if (pw.length < MIN_PASSWORD_LEN) { err.textContent = '비밀번호는 4자리 이상으로 정해 주세요.'; try { $('signup-password').focus(); } catch (e) {} return; }
     if (pw !== pw2) { err.textContent = '비밀번호 확인이 서로 달라요.'; try { $('signup-password2').focus(); } catch (e) {} return; }
+    if (!($('signup-consent') && $('signup-consent').checked)) {
+      err.textContent = '개인정보 수집·이용에 동의해 주세요.';
+      try { var scb = $('signup-consent-box'); if (scb && scb.scrollIntoView) scb.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+      return;
+    }
     err.textContent = '';
     setBusy(true);
     fsGet(userDocPath(uid)).then(function (doc) {
@@ -2859,8 +2938,8 @@
       var salt = randomSalt();
       return hashPin(pw, salt).then(function (hash) {
         var now = todayIso();
-        var rec = { userId: uid, name: nameRaw.slice(0, 20), nickname: nameRaw.slice(0, 20), pinAlgo: 'sha256', pinSalt: salt, pinHash: hash, authProvider: 'password', createdAt: now, updatedAt: now };
-        return fsCommit(userDocPath(uid), rec, ['userId', 'name', 'nickname', 'pinAlgo', 'pinSalt', 'pinHash', 'authProvider', 'createdAt', 'updatedAt'])
+        var rec = { userId: uid, name: nameRaw.slice(0, 20), nickname: nameRaw.slice(0, 20), pinAlgo: 'sha256', pinSalt: salt, pinHash: hash, authProvider: 'password', createdAt: now, updatedAt: now, privacyAgreedAt: now, privacyVersion: PRIVACY_VERSION };
+        return fsCommit(userDocPath(uid), rec, ['userId', 'name', 'nickname', 'pinAlgo', 'pinSalt', 'pinHash', 'authProvider', 'createdAt', 'updatedAt', 'privacyAgreedAt', 'privacyVersion'])
           .then(function () {
             return fsCommit(USER_PROGRESS_PATH + uid, { completed: {}, bookmarks: {}, memos: {}, highlights: {}, updatedAt: now },
               ['completed', 'bookmarks', 'memos', 'highlights', 'updatedAt']).catch(function () {});
@@ -2875,6 +2954,7 @@
       state.authTab = 'login';
       if ($('signup-password')) $('signup-password').value = '';
       if ($('signup-password2')) $('signup-password2').value = '';
+      if ($('signup-consent')) $('signup-consent').checked = false;
       updateProfileUI();
       return loadData().then(function () {
         writeSession(rec.userId, state.nickname, 'password');
@@ -3182,6 +3262,99 @@
       googleFlowFailed('');
     }
   }
+  /* ── Google 첫 로그인: 성함 입력 + 개인정보 수집·이용 동의 게이트 ──
+     신규 Google 유저이거나 bible_docent_users/{uid} 문서에 privacyAgreedAt(또는 성함)이 없으면
+     앱 본화면에 들어가기 전에 #profile-consent-modal 로 막는다. 저장되면 다시 뜨지 않는다. */
+  var PRIVACY_VERSION = '2026-12-26';
+  var profileConsent = { rec: null, user: null, busy: false };
+
+  function looksLikeRealName(n) {
+    var t = String(n == null ? '' : n).trim().replace(/\s+/g, ' ');
+    var compact = t.replace(/\s+/g, '');
+    if (compact.length < 2) return false;
+    var parts = t.split(' ');
+    if (parts.length > 1 && parts.every(function (x) { return x.length <= 1; })) return false;   // 'b b' 같은 Google 기본 닉네임
+    return /^[가-힣A-Za-z0-9._-]+( [가-힣A-Za-z0-9._-]+)*$/.test(t);
+  }
+  function pcNameValue() { return String($('pc-name') ? $('pc-name').value : '').trim().replace(/\s+/g, ' '); }
+  function pcConsentOk() { return pcNameValue().replace(/\s+/g, '').length >= 2 && !!($('pc-consent') && $('pc-consent').checked); }
+  function pcRefresh() {
+    var ok = pcConsentOk();
+    var btn = $('pc-submit');
+    if (btn) { btn.disabled = !ok || profileConsent.busy; btn.textContent = profileConsent.busy ? '저장 중…' : '시작하기'; }
+    var err = $('pc-error');
+    if (err && ok) err.textContent = '';
+  }
+  function openProfileConsent(rec, user) {
+    profileConsent.rec = rec; profileConsent.user = user; profileConsent.busy = false;
+    var box = $('profile-consent-modal');
+    if (!box) return;
+    var nm = String(rec.name || '').trim();
+    // 기존 계정에 이미 성함이 있으면(예: 관리자가 '박도협'으로 병합해 둔 계정) 미리 채워 준다.
+    // 신규 Google 가입이나 'b b' 같은 Google 기본 닉네임·영문/공백 이름은 비워 두어 직접 입력하게 한다.
+    var prefill = (rec.existed && looksLikeRealName(nm)) ? nm : '';
+    $('pc-name').value = prefill;
+    $('pc-name').placeholder = prefill ? '예: 홍길동' : '실제 성함 (예: 홍길동)';
+    $('pc-consent').checked = false;
+    $('pc-error').textContent = '';
+    box.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    pcRefresh();
+    try { if (!$('pc-name').value) $('pc-name').focus(); } catch (e) {}
+  }
+  function closeProfileConsent() {
+    var box = $('profile-consent-modal');
+    if (box) box.hidden = true;
+    document.documentElement.style.overflow = state.viewerOpen ? 'hidden' : '';
+    profileConsent.rec = null; profileConsent.user = null; profileConsent.busy = false;
+  }
+  function finishGoogleLogin(rec) {
+    state.user = rec.userId;
+    state.nickname = rec.name || rec.nickname || '사용자';
+    state.userDoc = rec;
+    state.userReady = true;
+    state.authTab = 'login';
+    updateProfileUI();
+    return loadData().then(function () {
+      writeSession(rec.userId, state.nickname, 'google');
+      if ($('lock-sub')) $('lock-sub').textContent = LOCK_SUB_DEFAULT;
+      enterApp();
+      return rec.userId;
+    });
+  }
+  function submitProfileConsent() {
+    if (profileConsent.busy || !profileConsent.rec) return;
+    var nm = pcNameValue().slice(0, 20);
+    if (nm.replace(/\s+/g, '').length < 2) { $('pc-error').textContent = '성함을 2자 이상 입력해 주세요.'; try { $('pc-name').focus(); } catch (e) {} return; }
+    if (!($('pc-consent') && $('pc-consent').checked)) { $('pc-error').textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
+    var rec = profileConsent.rec;
+    var now = todayIso();
+    var patch = { name: nm, nickname: nm, privacyAgreedAt: now, privacyVersion: PRIVACY_VERSION, updatedAt: now };
+    profileConsent.busy = true;
+    pcRefresh();
+    $('pc-error').textContent = '';
+    fsCommit(userDocPath(rec.userId), patch, ['name', 'nickname', 'privacyAgreedAt', 'privacyVersion', 'updatedAt']).then(function () {
+      rec.name = nm; rec.nickname = nm; rec.privacyAgreedAt = now; rec.privacyVersion = PRIVACY_VERSION;
+      profileConsent.busy = false;
+      closeProfileConsent();
+      return finishGoogleLogin(rec);
+    }).catch(function () {
+      profileConsent.busy = false;
+      pcRefresh();
+      $('pc-error').textContent = '저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
+    });
+  }
+  function logoutFromProfileConsent() {
+    closeProfileConsent();
+    if (window.firebase && window.firebase.auth) {
+      try { var gAuth = window.firebase.auth(); if (gAuth.currentUser) gAuth.signOut().catch(function () {}); } catch (e) {}
+    }
+    state.authed = false;
+    $('app-screen').hidden = true;
+    $('lock-screen').hidden = false;
+    prefillLoginName();
+    setAuthTab('login');
+  }
   function completeGoogleLogin(user) {
     var uid = googleAccountUid(user);
     if (!uid) { restoreGoogleIdle(); setGoogleMsg(googleErrorText('')); return Promise.resolve(); }
@@ -3193,10 +3366,11 @@
       if (doc) {
         var d = doc.data || {};
         var nm = d.name || d.nickname || disp;
-        return { userId: uid, name: nm, nickname: nm, authProvider: d.authProvider || 'google' };
+        return { userId: uid, name: nm, nickname: nm, email: String(d.email || user.email || ''), authProvider: d.authProvider || 'google',
+          googleUid: String(d.googleUid || user.uid || ''), googleName: disp, privacyAgreedAt: d.privacyAgreedAt || '', privacyVersion: d.privacyVersion || '', createdAt: d.createdAt || '', existed: true };
       }
       var now = todayIso();
-      var rec = { userId: uid, name: disp, nickname: disp, email: String(user.email || ''), authProvider: 'google', googleUid: String(user.uid || ''), createdAt: now, updatedAt: now };
+      var rec = { userId: uid, name: disp, nickname: disp, email: String(user.email || ''), authProvider: 'google', googleUid: String(user.uid || ''), googleName: disp, createdAt: now, updatedAt: now, existed: false };
       return fsCommit(userDocPath(uid), rec, ['userId', 'name', 'nickname', 'email', 'authProvider', 'googleUid', 'createdAt', 'updatedAt'])
         .then(function () {
           return fsCommit(USER_PROGRESS_PATH + uid, { completed: {}, bookmarks: {}, memos: {}, highlights: {}, updatedAt: now },
@@ -3204,18 +3378,12 @@
         })
         .then(function () { return rec; });
     }).then(function (rec) {
-      state.user = rec.userId;
-      state.nickname = rec.name || rec.nickname || '사용자';
-      state.userDoc = rec;
-      state.userReady = true;
-      state.authTab = 'login';
-      updateProfileUI();
-      return loadData().then(function () {
-        writeSession(rec.userId, state.nickname, 'google');
-        if ($('lock-sub')) $('lock-sub').textContent = LOCK_SUB_DEFAULT;
-        enterApp();
-        return rec.userId;
-      });
+      // 신규 Google 유저이거나 개인정보 수집·이용 동의(privacyAgreedAt)·성함이 없는 경우 → 앱 진입 전 게이트 모달
+      if (!rec.privacyAgreedAt || !String(rec.name || '').trim()) {
+        openProfileConsent(rec, user);
+        return null;
+      }
+      return finishGoogleLogin(rec);
     });
     googleCompleting = p;
     p.then(function () {
@@ -4136,22 +4304,97 @@
     }
     return d;
   }
-  function miniMapSvgHtml(m) {
+  /* 경로 폴리라인 위에서 점 p 가 놓인 누적 거리(출발점으로부터) — 전환 미니 지도의 구간 내 순번용 */
+  function mmRoutePos(rpts, p) {
+    var best = 1e18, acc = 0, pos = 0;
+    for (var k = 0; k < rpts.length - 1; k++) {
+      var a = rpts[k], b = rpts[k + 1];
+      var vx = b[0] - a[0], vy = b[1] - a[1], L = Math.sqrt(vx * vx + vy * vy);
+      var tt = L > 0 ? Math.max(0, Math.min(1, ((p.x - a[0]) * vx + (p.y - a[1]) * vy) / (L * L))) : 0;
+      var qx = a[0] + vx * tt, qy = a[1] + vy * tt;
+      var d = Math.pow(p.x - qx, 2) + Math.pow(p.y - qy, 2);
+      if (d < best) { best = d; pos = acc + L * tt; }
+      acc += L;
+    }
+    return pos;
+  }
+  /* 유선형 경로(mmSplineD) 위의 한 점과 진행 방향 — t: 0~1, 또는 'end'(도착점에서 46 단위 전) */
+  function mmSplineSample(pts, t) {
+    if (!pts || pts.length < 2) return null;
+    if (pts.length === 2) {
+      var a = pts[0], b = pts[1], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      var dx = b[0] - a[0], dy = b[1] - a[1];
+      var cx = mx - dy * 0.14, cy = my + dx * 0.14;
+      var u = 1 - t;
+      return { x: u * u * a[0] + 2 * u * t * cx + t * t * b[0], y: u * u * a[1] + 2 * u * t * cy + t * t * b[1],
+        tx: 2 * u * (cx - a[0]) + 2 * t * (b[0] - cx), ty: 2 * u * (cy - a[1]) + 2 * t * (b[1] - cy) };
+    }
+    var nseg = pts.length - 1;
+    var seg = Math.min(nseg - 1, Math.floor(t * nseg));
+    var lt = t * nseg - seg;
+    var p0 = pts[Math.max(0, seg - 1)], p1 = pts[seg], p2 = pts[seg + 1], p3 = pts[Math.min(pts.length - 1, seg + 2)];
+    var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    var v = 1 - lt;
+    return {
+      x: v * v * v * p1[0] + 3 * v * v * lt * c1x + 3 * v * lt * lt * c2x + lt * lt * lt * p2[0],
+      y: v * v * v * p1[1] + 3 * v * v * lt * c1y + 3 * v * lt * lt * c2y + lt * lt * lt * p2[1],
+      tx: 3 * v * v * (c1x - p1[0]) + 6 * v * lt * (c2x - c1x) + 3 * lt * lt * (p2[0] - c2x),
+      ty: 3 * v * v * (c1y - p1[1]) + 6 * v * lt * (c2y - c1y) + 3 * lt * lt * (p2[1] - c2y)
+    };
+  }
+  /* 출발→도착 방향 화살표(쉐브론) — 경로 위에 그려 진행 방향을 보여 준다 */
+  function mmSplineArrowSvg(pts, t) {
+    var pt = null;
+    if (t === 'end') {
+      var last = pts[pts.length - 1];
+      for (var q = 0.99; q > 0.08; q -= 0.01) {
+        var c = mmSplineSample(pts, q);
+        if (c && Math.sqrt(Math.pow(c.x - last[0], 2) + Math.pow(c.y - last[1], 2)) >= 46) { pt = c; break; }
+      }
+    } else pt = mmSplineSample(pts, t);
+    if (!pt) return '';
+    var L = Math.sqrt(pt.tx * pt.tx + pt.ty * pt.ty);
+    if (L < 1e-6) return '';
+    var ux = pt.tx / L, uy = pt.ty / L, sz = 34, hw = 13;
+    var bx = pt.x - ux * sz, by = pt.y - uy * sz;
+    var nx = -uy, ny = ux;
+    var mx = pt.x - ux * sz * 0.68, my = pt.y - uy * sz * 0.68;
+    return '<path class="mmv-route-arrow" d="M' + mmNum(pt.x) + ' ' + mmNum(pt.y) +
+      ' L' + mmNum(bx + nx * hw) + ' ' + mmNum(by + ny * hw) +
+      ' L' + mmNum(mx) + ' ' + mmNum(my) +
+      ' L' + mmNum(bx - nx * hw) + ' ' + mmNum(by - ny * hw) + ' Z"/>';
+  }
+  function miniMapSvgHtml(m, opts) {
     if (!m) return '';
+    var isTrans = !!(opts && opts.trans);
     var key = m.base || '';
+    var rpts = m.route ? mmParsePts(m.route) : [];
+    // 전환 미니 지도: 경로(출발→도착) 방향 순서를 구간 내 순번(1→2→3)으로 — 전역 번호(6→9) 점프 제거
+    var localNos = null;
+    if (isTrans && (m.pins || []).length >= 2 && rpts.length >= 2) {
+      var ord = (m.pins || []).map(function (p, i) { return { i: i, pos: mmRoutePos(rpts, p) }; });
+      ord.sort(function (a, b) { return a.pos - b.pos; });
+      localNos = {};
+      ord.forEach(function (o, k) { localNos[o.i] = k + 1; });
+    }
     var s = '<img class="mmv-t light" src="assets/geo/mini/' + key + '-light.webp" alt="" draggable="false">' +
       '<img class="mmv-t dark" src="assets/geo/mini/' + key + '-dark.webp" alt="" draggable="false">' +
       '<svg class="mmv mmv-ov" viewBox="' + (m.vb || '0 0 960 540') + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">';
     if (m.route) {
-      var rd = mmSplineD(mmParsePts(m.route));
+      var rd = mmSplineD(rpts);
       s += '<path class="mmv-route-halo" d="' + rd + '"/><path class="mmv-route" d="' + rd + '"/>';
+      if (isTrans && rpts.length >= 2) {
+        s += mmSplineArrowSvg(rpts, 0.42);
+        s += mmSplineArrowSvg(rpts, 'end');
+      }
     }
     (m.minor || []).forEach(function (p) { s += '<circle class="mmv-minor" cx="' + p.x + '" cy="' + p.y + '" r="5.5"/>'; });
     (m.labels || []).forEach(function (l) {
       var cls = l.kind === 'region' ? 'mmv-geo mmv-region' : 'mmv-geo';
       s += '<text class="' + cls + '" x="' + l.x + '" y="' + l.y + '" text-anchor="middle">' + esc(l.text) + '</text>';
     });
-    (m.pins || []).forEach(function (p) {
+    (m.pins || []).forEach(function (p, pi) {
       var tx = p.x, ty = p.y, anchor = 'start';
       if (p.side === 'l') { tx = p.x - 31; anchor = 'end'; ty = p.y + 9; }
       else if (p.side === 'r') { tx = p.x + 31; anchor = 'start'; ty = p.y + 9; }
@@ -4164,10 +4407,11 @@
           '<text class="mmv-flab' + (p.hi ? ' hi' : '') + '" x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '">' + esc(p.label) + '</text>';
         return;
       }
+      var pno = localNos ? localNos[pi] : p.no;
       s += '<g class="mmv-pin' + (p.hi ? ' hi' : '') + '">' +
         (p.hi ? '<circle class="mmv-pin-halo" cx="' + p.x + '" cy="' + p.y + '" r="35"/>' : '') +
         '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (p.hi ? 24 : 21) + '"/>' +
-        '<text class="mmv-pino" x="' + p.x + '" y="' + p.y + '" dy="0.36em">' + p.no + '</text></g>' +
+        '<text class="mmv-pino" x="' + p.x + '" y="' + p.y + '" dy="0.36em">' + pno + '</text></g>' +
         '<text class="mmv-flab" x="' + tx + '" y="' + ty + '" text-anchor="' + anchor + '">' + esc(p.label) + '</text>';
     });
     return s + '</svg>';
@@ -4184,7 +4428,7 @@
   function transitionMapHtml(tr) {
     return '<button type="button" class="tr-map" data-tr-map="' + tr.pin + '" aria-label="' + esc(tr.title) + ' 지도 크게 보기">' +
       '<span class="trm-head"><span class="trm-kicker">' + esc(tr.kicker) + '</span></span>' +
-      '<span class="trm-frame">' + miniMapSvgHtml(tr) + '</span>' +
+      '<span class="trm-frame">' + miniMapSvgHtml(tr, { trans: true }) + '</span>' +
       '<span class="trm-cap"><span class="trm-title">' + esc(tr.title) + '</span><span class="trm-more">지도에서 보기 <span class="chev" aria-hidden="true">›</span></span></span>' +
       '</button>';
   }
@@ -4262,8 +4506,21 @@
     var mm = state.mapModal;
     if (!mm.open && $('map-modal').hidden) return;
     mm.open = false;
+    if (typeof mmStopInertia === 'function') { mmStopInertia(); mmLive.gesture = ''; }
     $('map-modal').hidden = true;
     document.documentElement.style.overflow = state.viewerOpen ? 'hidden' : '';
+  }
+
+  /* 베이스 지도 이미지 사전 디코딩 — 첫 열림·첫 핀치 프레임 끊김 방지 (작은 3200px WebP 1장) */
+  var mmBaseWarm = 0;
+  function mmWarmBaseImage() {
+    if (mmBaseWarm) return;
+    var img = $('mm-base-img');
+    if (!img) return;
+    mmBaseWarm = 1;
+    try {
+      if (img.decode) img.decode().catch(function () {});
+    } catch (e) {}
   }
 
   function mmRender() {
@@ -4398,15 +4655,20 @@
      · 핀치 줌·드래그 중에는 #mm-stage 1개 transform과 --k 한 줄만 rAF로 갱신 (DOM 생성/재배치 없음)
      · 핀·말풍선·지명 라벨은 --k(=1/s) 역스케일로 화면 크기를 일정하게 유지
      ============================================================ */
-  var MM_BASE = { w: 3600, h: 3120, lonW: 29.5, lonE: 50.0, latN: 41.6, latS: 27.0, mN: 0.7998022679923784, mS: 0.48971537442745056 };
-  var MM_MIN_S = 0.105, MM_MAX_S = 1.5;
+  var MM_BASE = { w: 3200, h: 4078, lonW: 24.0, lonE: 55.5, latN: 45.5, latS: 11.0, mN: 0.8937692514921085, mS: 0.19317659716258212 };
+  var MM_MAX_S = 1.5;
+  var MM_COVER_EPS = 1.004;      // transform 소수점 반올림(toFixed)으로 1px 틈이 생기지 않게 0.4% 여유
+  var MM_INERTIA_DECAY = 0.92;   // 관성 감속(프레임당)
+  var MM_INERTIA_STOP = 0.025;   // px/ms — 이 밑으로 느려지면 정지
+  var MM_INERTIA_MAX = 3.4;      // px/ms 상한
   var MM_ZOOM = {
     r01: { 1: 0.5, 2: 0.5, 3: 0.5 },
     r02: { 1: 0.45, 2: 0.45, 3: 1.2, 4: 1.2, 5: 1.2, 6: 1.2, 7: 1.2, 8: 1.2, 9: 0.45 },
     r03: { 1: 0.9, 2: 0.9, 3: 0.9 }
   };
-  var mmV = { s: 0.13, tx: 0, ty: 0 };
-  var mmLive = { mode: 'ancient', bound: false, raf: 0, anim: 0, pins: [], geoEls: [], cluster: null, touch: null, lastMoveEnd: 0, lastTap: 0, lastTapX: 0, lastTapY: 0 };
+  var mmV = { s: 0.19, tx: 0, ty: 0 };
+  var mmLive = { mode: 'ancient', bound: false, raf: 0, anim: 0, pins: [], geoEls: [], cluster: null, touch: null, lastMoveEnd: 0, lastTap: 0, lastTapX: 0, lastTapY: 0,
+    gesture: '', inertia: 0, vel: { x: 0, y: 0 }, samples: [], lastK: '' };
 
   function mmPx(lat, lng) {
     var x = (lng - MM_BASE.lonW) / (MM_BASE.lonE - MM_BASE.lonW) * MM_BASE.w;
@@ -4460,23 +4722,36 @@
     return !!(em && em.live && !$('mm-live').hidden && !$('map-modal').hidden);
   }
 
-  /* 가시 지도 영역 (상단 컨트롤·하단 칩/시트 제외) */
-  function mmVis() {
+  /* 컨테이너(#mm-live-map) 크기 — 카드 접힘/펼침과 무관하게 항상 이 전체 영역을 이미지가 덮는다 */
+  function mmMapSize() {
     var el = $('mm-live-map');
-    var W = el ? el.clientWidth : 390, H = el ? el.clientHeight : 700;
-    if (!W) W = 390; if (!H) H = 700;
+    var w = (el && el.clientWidth) || (window.innerWidth || 390);
+    var h = (el && el.clientHeight) || Math.max(320, (window.innerHeight || 700) - 56);
+    return { w: w, h: h };
+  }
+  /* 최소 축소 배율 = 화면 100% 풀블리드(cover) — 컨테이너를 이미지가 꽉 덮는 배율 */
+  function mmCoverS() {
+    var c = mmMapSize();
+    return Math.max(c.w / MM_BASE.w, c.h / MM_BASE.h) * MM_COVER_EPS;
+  }
+  function mmMinS() { return Math.min(MM_MAX_S, Math.max(0.02, mmCoverS())); }
+
+  /* 가시 지도 영역 (상단 컨트롤·하단 칩/시트 제외 — 핀 배치용 안전 영역) */
+  function mmVis() {
+    var c = mmMapSize();
+    var W = c.w, H = c.h;
     var top = 60;
     var flow = $('mm-flow');
     var fh = (flow && flow.textContent) ? 34 : 0;
     var bottom = Math.min(H - 140, mmBottomUiH() + 6 + fh);
     return { w: W, h: H, x0: 0, y0: top, x1: W, y1: H - bottom, cx: W / 2, cy: top + (H - bottom - top) / 2 };
   }
+  /* 이미지 네 모서리가 컨테이너 사방 바깥에 항상 걸치게 클램핑 (풀블리드 — 끝단 노출 0) */
   function mmClampView(s, tx, ty) {
-    var v = mmVis();
+    var c = mmMapSize();
     var w = MM_BASE.w * s, h = MM_BASE.h * s;
-    var vw = v.x1 - v.x0, vh = v.y1 - v.y0;
-    if (w <= vw) tx = v.x0 + (vw - w) / 2; else tx = Math.max(v.x1 - w, Math.min(v.x0, tx));
-    if (h <= vh) ty = v.y0 + (vh - h) / 2; else ty = Math.max(v.y1 - h, Math.min(v.y0, ty));
+    if (w <= c.w) tx = (c.w - w) / 2; else tx = Math.max(c.w - w, Math.min(0, tx));
+    if (h <= c.h) ty = (c.h - h) / 2; else ty = Math.max(c.h - h, Math.min(0, ty));
     return [tx, ty];
   }
   function mmFitTarget(pins, tight) {
@@ -4489,7 +4764,8 @@
     var availW = Math.max(60, (v.x1 - v.x0) - padX * 2);
     var availH = Math.max(60, (v.y1 - v.y0) - padT - padB);
     var s = Math.min(availW / Math.max(1, maxX - minX), availH / Math.max(1, maxY - minY));
-    s = Math.max(MM_MIN_S, Math.min(MM_MAX_S, s));
+    // 핀들이 넓게 퍼져 있어도 coverS 밑으로는 줄이지 않는다 (풀블리드 유지)
+    s = Math.max(mmMinS(), Math.min(MM_MAX_S, s));
     var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
     var cyScreen = v.y0 + padT + availH / 2;
     var c = mmClampView(s, v.cx - cx * s, cyScreen - cy * s);
@@ -4498,9 +4774,20 @@
   function mmPinTarget(p, s) {
     var v = mmVis();
     var q = mmPx(p.lat, p.lng);
-    s = Math.max(MM_MIN_S, Math.min(MM_MAX_S, s));
-    var c = mmClampView(s, v.cx - q[0] * s, v.cy - q[1] * s);
+    s = Math.max(mmMinS(), Math.min(MM_MAX_S, s));
+    // 선택 핀의 이름표가 화면 밖에서 잘리지 않도록 중심을 살짝 옮긴다 (말풍선 사진은 항상 화면 안에 온전히)
+    var side = p.side === 'left' ? 'l' : 'r';
+    var tagW = 15 + String(p.tag || p.chip || '').length * 7.8;
+    var px = side === 'r' ? Math.min(v.cx, v.w - 4 - 21 - tagW) : Math.max(v.cx, 4 + 21 + tagW);
+    px = Math.max(44, Math.min(v.w - 44, px));
+    var c = mmClampView(s, px - q[0] * s, v.cy - q[1] * s);
     return { s: s, tx: c[0], ty: c[1] };
+  }
+  function mmApplyK() {
+    var st = $('mm-stage');
+    if (!st) return;
+    var k = (1 / Math.max(0.05, mmV.s)).toFixed(4);
+    if (mmLive.lastK !== k) { mmLive.lastK = k; st.style.setProperty('--k', k); }
   }
   function mmApplyTransform() {
     mmLive.raf = 0;
@@ -4508,21 +4795,77 @@
     if (!st) return;
     var s = mmV.s;
     st.style.transform = 'translate3d(' + mmV.tx.toFixed(2) + 'px,' + mmV.ty.toFixed(2) + 'px,0) scale(' + s.toFixed(5) + ')';
-    var k = (1 / Math.max(0.05, s)).toFixed(4);
-    if (mmLive.lastK !== k) { mmLive.lastK = k; st.style.setProperty('--k', k); }
+    // 드래그·핀치·관성 진행 중에는 --k(자식 마커·라벨 역스케일)를 건드리지 않는다 — transform 1줄만 갱신(60fps)
+    if (mmLive.gesture || mmLive.inertia) return;
+    mmApplyK();
   }
   function mmSchedule() { if (!mmLive.raf) mmLive.raf = requestAnimationFrame(mmApplyTransform); }
+  function mmStopInertia() {
+    if (mmLive.inertia) { cancelAnimationFrame(mmLive.inertia); mmLive.inertia = 0; }
+    mmLive.vel.x = 0; mmLive.vel.y = 0;
+  }
+  function mmPushSample(x, y) {
+    var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    var arr = mmLive.samples;
+    arr.push([now, x, y]);
+    while (arr.length > 2 && now - arr[0][0] > 80) arr.shift();
+  }
+  /* 마지막 ~80ms 이동 샘플로 속도(px/ms) 계산 — 손을 멈춘 채 놓으면 0 */
+  function mmCalcVelocity() {
+    var arr = mmLive.samples;
+    if (arr.length < 2) return null;
+    var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    var last = arr[arr.length - 1];
+    if (now - last[0] > 90) return { x: 0, y: 0 };
+    var first = arr[0];
+    for (var i = 0; i < arr.length; i++) { if (last[0] - arr[i][0] <= 80) { first = arr[i]; break; } }
+    var dt = last[0] - first[0];
+    if (dt < 8) return null;
+    var vx = (last[1] - first[1]) / dt, vy = (last[2] - first[2]) / dt;
+    var sp = Math.sqrt(vx * vx + vy * vy);
+    if (sp > MM_INERTIA_MAX) { vx *= MM_INERTIA_MAX / sp; vy *= MM_INERTIA_MAX / sp; }
+    return { x: vx, y: vy };
+  }
+  /* 네이버 지도식 관성 스크롤 — 지수 감속, 경계(mmClampView)에서 멈춤. 끝나면 mmSettle() 1회 */
+  function mmStartInertia(val) {
+    if (!val) return false;
+    var sp = Math.sqrt(val.x * val.x + val.y * val.y);
+    if (sp < 0.06) return false;
+    mmLive.vel.x = val.x; mmLive.vel.y = val.y;
+    mmLive.gesture = 'inertia';
+    var last = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    function step(now) {
+      var dt = Math.min(48, Math.max(4, now - last)); last = now;
+      var f = Math.pow(MM_INERTIA_DECAY, dt / 16.667);
+      mmLive.vel.x *= f; mmLive.vel.y *= f;
+      var nx = mmV.tx + mmLive.vel.x * dt, ny = mmV.ty + mmLive.vel.y * dt;
+      var c = mmClampView(mmV.s, nx, ny);
+      if (c[0] !== nx) mmLive.vel.x = 0;
+      if (c[1] !== ny) mmLive.vel.y = 0;
+      mmV.tx = c[0]; mmV.ty = c[1];
+      mmApplyTransform();
+      var speed = Math.sqrt(mmLive.vel.x * mmLive.vel.x + mmLive.vel.y * mmLive.vel.y);
+      if (speed > MM_INERTIA_STOP) mmLive.inertia = requestAnimationFrame(step);
+      else { mmLive.inertia = 0; mmLive.vel.x = 0; mmLive.vel.y = 0; mmSettle(); }
+    }
+    mmLive.inertia = requestAnimationFrame(step);
+    return true;
+  }
   function mmSetView(t) {
     if (mmLive.anim) { cancelAnimationFrame(mmLive.anim); mmLive.anim = 0; }
+    mmStopInertia();
+    mmLive.gesture = '';
     mmV.s = t.s; mmV.tx = t.tx; mmV.ty = t.ty;
     mmApplyTransform();
     mmUpdateDecor();
   }
   function mmTweenTo(to, dur) {
     if (mmLive.anim) { cancelAnimationFrame(mmLive.anim); mmLive.anim = 0; }
+    mmStopInertia();
+    mmLive.gesture = '';
     var v = mmVis();
     var from = { s: mmV.s, tx: mmV.tx, ty: mmV.ty };
-    to = { s: Math.max(MM_MIN_S, Math.min(MM_MAX_S, to.s)), tx: to.tx, ty: to.ty };
+    to = { s: Math.max(mmMinS(), Math.min(MM_MAX_S, to.s)), tx: to.tx, ty: to.ty };
     var ax0 = (v.cx - from.tx) / from.s, ay0 = (v.cy - from.ty) / from.s;
     var ax1 = (v.cx - to.tx) / to.s, ay1 = (v.cy - to.ty) / to.s;
     var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
@@ -4539,14 +4882,24 @@
     }
     mmLive.anim = requestAnimationFrame(step);
   }
+  /* 제스처·관성이 완전히 끝난 뒤 한 번만: 배율 하한 보정 → 경계 클램핑 → --k·장식(경로·클러스터·라벨) 1회 갱신 */
   function mmSettle() {
     if (!isLiveMap()) return;
+    mmStopInertia();
+    mmLive.gesture = '';
+    var lim = mmMinS();
+    if (mmV.s < lim) {
+      var v = mmVis();
+      var wx = (v.cx - mmV.tx) / mmV.s, wy = (v.cy - mmV.ty) / mmV.s;
+      mmV.s = lim; mmV.tx = v.cx - wx * lim; mmV.ty = v.cy - wy * lim;
+    }
     var c = mmClampView(mmV.s, mmV.tx, mmV.ty);
-    if (c[0] !== mmV.tx || c[1] !== mmV.ty) { mmV.tx = c[0]; mmV.ty = c[1]; mmApplyTransform(); }
+    mmV.tx = c[0]; mmV.ty = c[1];
+    mmApplyTransform();
     mmUpdateDecor();
   }
   function mmZoomAt(cssX, cssY, s1, dur) {
-    s1 = Math.max(MM_MIN_S, Math.min(MM_MAX_S, s1));
+    s1 = Math.max(mmMinS(), Math.min(MM_MAX_S, s1));
     var wx = (cssX - mmV.tx) / mmV.s, wy = (cssY - mmV.ty) / mmV.s;
     var c = mmClampView(s1, cssX - wx * s1, cssY - wy * s1);
     mmTweenTo({ s: s1, tx: c[0], ty: c[1] }, dur == null ? 240 : dur);
@@ -4732,12 +5085,16 @@
     mapEl.addEventListener('touchstart', function (e) {
       if (!isLiveMap()) return;
       if (mmLive.anim) { cancelAnimationFrame(mmLive.anim); mmLive.anim = 0; }
+      // 새 터치 시작 → 진행 중인 관성은 즉시 중단하고 그 자리에서 1회 정리
+      if (mmLive.inertia) { mmStopInertia(); mmSettle(); }
       var ts = e.touches, r = mapRect();
+      mmLive.samples = [];
       if (ts.length === 1) {
         mmLive.touch = { mode: 'pan', x: ts[0].clientX, y: ts[0].clientY, sx0: ts[0].clientX, sy0: ts[0].clientY, moved: false, rect: r };
       } else if (ts.length === 2) {
         var d = Math.sqrt(Math.pow(ts[0].clientX - ts[1].clientX, 2) + Math.pow(ts[0].clientY - ts[1].clientY, 2));
         var mx = (ts[0].clientX + ts[1].clientX) / 2 - r.left, my = (ts[0].clientY + ts[1].clientY) / 2 - r.top;
+        mmLive.gesture = 'pinch';
         mmLive.touch = { mode: 'pinch', d0: Math.max(20, d), s0: mmV.s, wx: (mx - mmV.tx) / mmV.s, wy: (my - mmV.ty) / mmV.s, moved: true, rect: r };
       } else mmLive.touch = null;
     }, { passive: true });
@@ -4750,18 +5107,22 @@
         if (!t.moved) {
           if (Math.sqrt(Math.pow(ts[0].clientX - t.sx0, 2) + Math.pow(ts[0].clientY - t.sy0, 2)) < 7) return;
           t.moved = true;
+          mmLive.gesture = 'pan';
+          mmLive.samples = [];
+          mmPushSample(t.sx0, t.sy0);
         }
         try { e.preventDefault(); } catch (err) {}
         var c1 = mmClampView(mmV.s, mmV.tx + dx, mmV.ty + dy);
         mmV.tx = c1[0]; mmV.ty = c1[1];
         t.x = ts[0].clientX; t.y = ts[0].clientY;
+        mmPushSample(t.x, t.y);
         mmSchedule();
       } else if (t.mode === 'pinch' && ts.length >= 2) {
         try { e.preventDefault(); } catch (err) {}
         var d = Math.sqrt(Math.pow(ts[0].clientX - ts[1].clientX, 2) + Math.pow(ts[0].clientY - ts[1].clientY, 2));
         var mx = (ts[0].clientX + ts[1].clientX) / 2 - t.rect.left, my = (ts[0].clientY + ts[1].clientY) / 2 - t.rect.top;
         var s = t.s0 * (d / t.d0);
-        s = Math.max(MM_MIN_S, Math.min(MM_MAX_S, s));
+        s = Math.max(mmMinS(), Math.min(MM_MAX_S, s));
         mmV.s = s;
         mmV.tx = mx - t.wx * s;
         mmV.ty = my - t.wy * s;
@@ -4773,6 +5134,9 @@
       if (!t) return;
       var ts = e.touches;
       if (ts && ts.length === 1 && t.mode === 'pinch') {
+        mmLive.gesture = 'pan';
+        mmLive.samples = [];
+        mmPushSample(ts[0].clientX, ts[0].clientY);
         mmLive.touch = { mode: 'pan', x: ts[0].clientX, y: ts[0].clientY, sx0: ts[0].clientX, sy0: ts[0].clientY, moved: true, rect: t.rect };
         return;
       }
@@ -4791,7 +5155,15 @@
         }
         return;
       }
-      if (t.moved || t.mode === 'pinch') { mmLive.lastMoveEnd = Date.now(); mmSettle(); }
+      if (t.moved || t.mode === 'pinch') {
+        mmLive.lastMoveEnd = Date.now();
+        // 1손가락 드래그였다면 손을 떼는 순간 속도로 관성 스크롤 시작 (핀치엔 관성 없음)
+        if (t.mode === 'pan' && e.type === 'touchend') {
+          var val = mmCalcVelocity();
+          if (mmStartInertia(val)) return;
+        }
+        mmSettle();
+      }
     }
     mapEl.addEventListener('touchend', tEnd, { passive: true });
     mapEl.addEventListener('touchcancel', tEnd, { passive: true });
@@ -4803,6 +5175,8 @@
       if (!isLiveMap() || e.button !== 0) return;
       if (e.target && e.target.closest && e.target.closest('.mm-pin, button')) return;
       if (mmLive.anim) { cancelAnimationFrame(mmLive.anim); mmLive.anim = 0; }
+      if (mmLive.inertia) { mmStopInertia(); mmSettle(); }
+      mmLive.samples = [];
       ms = { x: e.clientX, y: e.clientY, moved: false };
       try { e.preventDefault(); } catch (err) {}
     });
@@ -4810,12 +5184,22 @@
       if (!ms) return;
       var dx = e.clientX - ms.x, dy = e.clientY - ms.y;
       if (!ms.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+      if (!ms.moved) { mmLive.gesture = 'pan'; mmLive.samples = []; mmPushSample(ms.x, ms.y); }
       ms.moved = true;
       var c = mmClampView(mmV.s, mmV.tx + dx, mmV.ty + dy);
       mmV.tx = c[0]; mmV.ty = c[1]; ms.x = e.clientX; ms.y = e.clientY;
+      mmPushSample(e.clientX, e.clientY);
       mmSchedule();
     });
-    window.addEventListener('mouseup', function () { if (ms) { var m = ms; ms = null; if (m.moved) { mmLive.lastMoveEnd = Date.now(); mmSettle(); } } });
+    window.addEventListener('mouseup', function () {
+      if (!ms) return;
+      var m = ms; ms = null;
+      if (m.moved) {
+        mmLive.lastMoveEnd = Date.now();
+        if (mmStartInertia(mmCalcVelocity())) return;
+        mmSettle();
+      }
+    });
     mapEl.addEventListener('wheel', function (e) {
       if (!isLiveMap()) return;
       e.preventDefault();
@@ -7835,6 +8219,14 @@
     });
     $('login-name').addEventListener('input', function () { refreshLoginLockState(); });
     if ($('google-signin-btn')) $('google-signin-btn').addEventListener('click', handleGoogleButton);
+    if ($('pc-name')) $('pc-name').addEventListener('input', pcRefresh);
+    if ($('pc-consent')) $('pc-consent').addEventListener('change', pcRefresh);
+    if ($('pc-submit')) $('pc-submit').addEventListener('click', submitProfileConsent);
+    if ($('pc-logout')) $('pc-logout').addEventListener('click', logoutFromProfileConsent);
+    if ($('signup-consent')) $('signup-consent').addEventListener('change', function () {
+      var e2 = $('signup-error');
+      if (e2 && e2.textContent.indexOf('동의') >= 0) e2.textContent = '';
+    });
     if ($('v-help-btn')) $('v-help-btn').addEventListener('click', function () { openCoach(); });
     if ($('coach-mark')) $('coach-mark').addEventListener('click', function () { closeCoach(true); });
     window.addEventListener('resize', function () { if (coachOpen()) layoutCoach(); });
@@ -8211,6 +8603,8 @@
     }
     // 01~03편 인터랙티브 지도용 모노톤 베이스 GeoJSON 미리 받아 두기 (실패해도 조용히)
     try { loadGeoBase().catch(function () {}); } catch (e) {}
+    // 일러스트 베이스 지도 WebP 사전 디코딩 (첫 열림·핀치 끊김 방지)
+    try { setTimeout(mmWarmBaseImage, 700); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
