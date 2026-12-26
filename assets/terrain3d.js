@@ -20,9 +20,8 @@ const CAM_DEF = {
   rotY: 0.0068, rotX: 0.0048, velMax: 6, exposure: 1.0
 };
 const CROSS_DELAY = 360;      // 핀 탭 → 카메라 이동 후 현장 사진 크로스까지
-const PHOTO_FOCUS_SCALE_MINI = 1.85;
-const PHOTO_FOCUS_SCALE_MODAL = 2.15;
 const PHOTO_SCALE_MIN = 1.0, PHOTO_SCALE_MAX = 4.5;
+const PHOTO_DBL_SCALE = 2.0;
 
 function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 function nowTs(e) {
@@ -95,7 +94,7 @@ function createApp(host, opts, cfg) {
   /* ---------- 3D 지형 ↔ 현장 사진 크로스 상태 ---------- */
   let viewMode = '3d';                       // '3d' | 'photo'
   let crossTimer = 0;
-  const photoRefs = { mini: null, modal: null };      // { el, frame, img, pinsBox, pinEls, coords }
+  const photoRefs = { mini: null, modal: null };      // { el, frame, img, key, isModal }
   const photoView = { mini: { s: 1, tx: 0, ty: 0 }, modal: { s: 1, tx: 0, ty: 0 } };
   let photoCurPin = { mini: 0, modal: 0 };
   const pptr = new Map();                    // 모달 사진 드래그/핀치 포인터
@@ -173,7 +172,11 @@ function createApp(host, opts, cfg) {
       });
     });
     setHsDesc(hsRefs.mini, h ? h.short : DEFAULT_DESC.mini, null, instant);
-    if (modalOpen) setHsDesc(hsRefs.modal, h ? h.long : DEFAULT_DESC.modal, h ? h.name : DEFAULT_NAME, instant);
+    if (modalOpen) {
+      setHsDesc(hsRefs.modal, h ? h.long : DEFAULT_DESC.modal, h ? h.name : DEFAULT_NAME, instant);
+      syncPanelH();
+      setTimeout(syncPanelH, 180);
+    }
   }
 
   /* ---------- 현장 사진 레이어 ---------- */
@@ -186,25 +189,12 @@ function createApp(host, opts, cfg) {
     el.setAttribute('data-t3d-photo', key);
     el.innerHTML = '<div class="t3d-photo-frame" data-t3d-pframe>' +
       '<img class="t3d-photo-img" data-t3d-pimg alt="" draggable="false">' +
-      '<div class="t3d-photo-pins" data-t3d-ppins></div>' +
-      '</div>' +
-      '<div class="t3d-photo-cap" data-t3d-pcap></div>';
+      '</div>';
     stageEl.appendChild(el);
     const frame = el.querySelector('[data-t3d-pframe]');
     const img = el.querySelector('[data-t3d-pimg]');
-    const pinsBox = el.querySelector('[data-t3d-ppins]');
-    const cap = el.querySelector('[data-t3d-pcap]');
-    const ref = { el: el, frame: frame, img: img, pinsBox: pinsBox, cap: cap, pinEls: [], key: key, isModal: !!isModal };
-    pins.forEach(function (h) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 't3d-phpin'; b.setAttribute('data-t3d-hs', String(h.id));
-      b.setAttribute('aria-label', h.id + '번 지점 현장 사진 — ' + h.name);
-      b.textContent = String(h.id);
-      b.style.left = ((h.photo && h.photo.x != null) ? h.photo.x : 50) + '%';
-      b.style.top = ((h.photo && h.photo.y != null) ? h.photo.y : 50) + '%';
-      pinsBox.appendChild(b);
-      ref.pinEls.push(b);
-    });
+    // 현장 사진 모드에서는 선택한 지점의 사진만 크게 보여 준다 — 사진 위 번호 핀·중간 캡션 없음
+    const ref = { el: el, frame: frame, img: img, key: key, isModal: !!isModal };
     img.addEventListener('load', function () {
       if (disposed) return;
       layoutPhotoFrame(key);
@@ -229,14 +219,23 @@ function createApp(host, opts, cfg) {
     const cw = container.clientWidth || 0, ch = container.clientHeight || 0;
     const iw = ref.img.naturalWidth || 0, ih = ref.img.naturalHeight || 0;
     if (!cw || !ch || !iw || !ih) return;
-    // 모달에서는 아래 패널이 가리지 않도록 위쪽 공간을 조금 더 쓴다
-    const padB = (key === 'modal') ? Math.min(ch * 0.36, 240) : 0;
-    const availH = Math.max(80, ch - padB);
+    let padT = 0, padB = 0;
+    if (key === 'modal' && modal) {
+      // 모달: 상단 토글 아래 ~ 하단 설명 패널 위 공간에 사진을 맞춰 빈 검은 띠가 생기지 않게 한다
+      try {
+        const cr = container.getBoundingClientRect();
+        const panel = modal.querySelector('.ar3d-m-panel');
+        if (panel) padB = Math.max(0, Math.round(cr.bottom - panel.getBoundingClientRect().top)) + 8;
+        const tog = modal.querySelector('.t3d-viewtog');
+        if (tog) padT = Math.max(0, Math.round(tog.getBoundingClientRect().bottom - cr.top)) + 8;
+      } catch (err) {}
+    }
+    const availH = Math.max(80, ch - padT - padB);
     const r = Math.min(cw / iw, availH / ih);
     const w = Math.round(iw * r), h = Math.round(ih * r);
     ref.frame.style.width = w + 'px';
     ref.frame.style.height = h + 'px';
-    if (key === 'modal') ref.frame.style.top = Math.round(availH * 0.5) + 'px';
+    if (key === 'modal') ref.frame.style.top = Math.round(padT + availH * 0.5) + 'px';
     else ref.frame.style.top = '50%';
   }
 
@@ -246,6 +245,7 @@ function createApp(host, opts, cfg) {
     const pv = photoView[key];
     ref.frame.classList.toggle('no-anim', !!instant);
     ref.frame.style.transform = 'translate(-50%, -50%) translate(' + pv.tx.toFixed(3) + '%, ' + pv.ty.toFixed(3) + '%) scale(' + pv.s.toFixed(4) + ')';
+    ref.frame.style.setProperty('--t3d-zoom', pv.s.toFixed(4));
     if (instant) {
       // 다음 프레임부터 애니메이션 복원
       requestAnimationFrame(function () { if (ref.frame) ref.frame.classList.remove('no-anim'); });
@@ -258,20 +258,14 @@ function createApp(host, opts, cfg) {
     pv.ty = clamp(pv.ty, -lim, lim);
   }
 
-  function focusPhoto(key, pin, scaleOpt) {
-    if (!pin || !pin.photo) return;
-    const s = clamp(scaleOpt || (key === 'modal' ? PHOTO_FOCUS_SCALE_MODAL : PHOTO_FOCUS_SCALE_MINI), PHOTO_SCALE_MIN, PHOTO_SCALE_MAX);
-    const x = pin.photo.x != null ? pin.photo.x : 50;
-    const y = pin.photo.y != null ? pin.photo.y : 50;
-    const pv = { s: s, tx: -(x - 50) * s, ty: -(y - 50) * s };
-    clampPhotoPan(pv);
-    photoView[key] = pv;
-    applyPhotoTransform(key, false);
+  // 현장 사진은 항상 1.0× 전체 보기(fit)로 연다 — 확대는 사용자가 핀치·휠·더블탭으로 직접
+  function resetPhotoView(key, instant) {
+    photoView[key] = { s: 1, tx: 0, ty: 0 };
+    applyPhotoTransform(key, !!instant);
   }
 
   function resetPhotoFocus(key) {
-    const h = findPin(selectedId) || pins[0];
-    if (h) focusPhoto(key, h);
+    resetPhotoView(key, false);
   }
 
   function updatePhotoLayer(key, pin) {
@@ -288,12 +282,12 @@ function createApp(host, opts, cfg) {
         applyPhotoTransform(key, true);
       }
     }
-    if (ref.cap) ref.cap.textContent = pin.photo.caption || '';
     ref.el.classList.add('ar-loaded');
   }
 
   function syncPhotoFooters(h) {
-    const txt = (h && h.photo) ? ((h.photo.caption ? h.photo.caption + ' · ' : '') + (h.photo.credit || '')) : '';
+    // 사진 캡션은 따로 띄우지 않고, 맨 아래 출처 줄에 작가·라이선스만 한 줄로
+    const txt = (h && h.photo) ? (h.photo.credit || '') : '';
     if (miniCreditEl) miniCreditEl.textContent = (viewMode === 'photo' && txt) ? txt : DEFAULT_CREDIT;
     const foot = modal ? modal.querySelector('[data-t3d-foot]') : null;
     const baseFoot = data ? data.credit : '';
@@ -316,10 +310,10 @@ function createApp(host, opts, cfg) {
 
   function updateHint() {
     if (miniHintTxt) miniHintTxt.textContent = viewMode === 'photo'
-      ? '번호를 누르면 그 지점 확대 · [3D 지형]으로 되돌아가기'
+      ? '아래 번호를 누르면 그 지점 현장 사진 · [3D 지형]으로 되돌아가기'
       : '드래그로 회전 · 번호를 누르면 현장 사진';
     if (modalHintEl) modalHintEl.textContent = viewMode === 'photo'
-      ? '두 손가락 확대 · 드래그 이동 · [3D 지형]으로 되돌아가기'
+      ? '두 손가락 확대 · 두 번 탭 확대 · [3D 지형]으로 되돌아가기'
       : '한 손가락으로 회전 · 두 손가락으로 확대 · 번호를 누르면 현장 사진';
   }
 
@@ -337,19 +331,21 @@ function createApp(host, opts, cfg) {
     });
     syncToggleUI();
     updateHint();
+    syncPanelH();
     if (mode === 'photo') {
       if (h) {
         updatePhotoLayer('mini', h);
         if (modalOpen && photoRefs.modal) updatePhotoLayer('modal', h);
         layoutPhotoFrame('mini');
         if (modalOpen) layoutPhotoFrame('modal');
-        focusPhoto('mini', h);
-        if (modalOpen) focusPhoto('modal', h);
+        resetPhotoView('mini', true);
+        if (modalOpen) resetPhotoView('modal', true);
         syncPhotoFooters(h);
       }
     } else {
       // 3D 로 복귀
-      photoView.mini.s = photoView.modal.s = 1;
+      photoView.mini = { s: 1, tx: 0, ty: 0 };
+      photoView.modal = { s: 1, tx: 0, ty: 0 };
       syncPhotoFooters(null);
       resize();
       requestRender();
@@ -364,12 +360,13 @@ function createApp(host, opts, cfg) {
     selectedId = id;
     applySelection(false);
     if (viewMode === 'photo') {
+      // 핀 전환 시에도 항상 1.0× 전체 사진으로 시원하게
       updatePhotoLayer('mini', h);
-      focusPhoto('mini', h);
-      if (modalOpen && photoRefs.modal) {
-        updatePhotoLayer('modal', h);
-        focusPhoto('modal', h);
-      }
+      if (modalOpen && photoRefs.modal) updatePhotoLayer('modal', h);
+      layoutPhotoFrame('mini');
+      if (modalOpen) layoutPhotoFrame('modal');
+      resetPhotoView('mini', true);
+      if (modalOpen) resetPhotoView('modal', true);
       syncPhotoFooters(h);
       return;
     }
@@ -749,6 +746,14 @@ function createApp(host, opts, cfg) {
     if (lock) document.addEventListener('keydown', onModalKey, true);
     else document.removeEventListener('keydown', onModalKey, true);
   }
+  function syncPanelH() {
+    if (!modal || !modalOpen) return;
+    try {
+      const pn = modal.querySelector('.ar3d-m-panel');
+      if (pn) modal.style.setProperty('--ar3d-panel-h', Math.round(pn.offsetHeight) + 'px');
+      if (viewMode === 'photo' && photoRefs.modal) layoutPhotoFrame('modal');
+    } catch (err) {}
+  }
   function onModalKey(e) {
     if (!modalOpen) return;
     if (viewMode === 'photo') {
@@ -792,16 +797,13 @@ function createApp(host, opts, cfg) {
     applySelection(true);
     setPanelLock(true);
     resize();
-    try {
-      const pn = modal.querySelector('.ar3d-m-panel');
-      if (pn) modal.style.setProperty('--ar3d-panel-h', Math.round(pn.offsetHeight) + 'px');
-    } catch (err) {}
+    syncPanelH();
     if (viewMode === 'photo') {
       const h = findPin(selectedId) || pins[0];
       if (h) {
         updatePhotoLayer('modal', h);
         layoutPhotoFrame('modal');
-        focusPhoto('modal', h);
+        resetPhotoView('modal', true);
         syncPhotoFooters(h);
       }
     } else {
@@ -1015,7 +1017,11 @@ function createApp(host, opts, cfg) {
     if (!modalOpen || viewMode !== 'photo') return;
     e.preventDefault(); e.stopPropagation();
     if (e.target && e.target.closest && e.target.closest('[data-t3d-hs]')) return;
-    resetPhotoFocus('modal');
+    const pv = photoView.modal;
+    if (pv.s > 1.02) { resetPhotoView('modal', false); return; }
+    pv.s = clamp(PHOTO_DBL_SCALE, PHOTO_SCALE_MIN, PHOTO_SCALE_MAX);
+    pv.tx = 0; pv.ty = 0;
+    applyPhotoTransform('modal', false);
   }
 
   function resetView() {

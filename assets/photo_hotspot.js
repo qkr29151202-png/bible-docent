@@ -91,12 +91,22 @@ function createApp(host, opts) {
     const cw = c.clientWidth || 0, ch = c.clientHeight || 0;
     const iw = im.naturalWidth || 0, ih = im.naturalHeight || 0;
     if (!cw || !ch || !iw || !ih) return;
-    const padB = (key === 'modal') ? Math.min(ch * 0.38, 250) : 0;
-    const availH = Math.max(100, ch - padB);
+    let padT = 0, padB = 0;
+    if (key === 'modal' && modal) {
+      // 모달: 상단 타이틀 아래 ~ 하단 설명 패널 위 공간에 사진을 맞춘다
+      try {
+        const cr = c.getBoundingClientRect();
+        const panel = modal.querySelector('.ph-m-panel');
+        if (panel) padB = Math.max(0, Math.round(cr.bottom - panel.getBoundingClientRect().top)) + 8;
+        const top = modal.querySelector('.ph-m-top');
+        if (top) padT = Math.max(0, Math.round(top.getBoundingClientRect().bottom - cr.top)) + 8;
+      } catch (err) {}
+    }
+    const availH = Math.max(100, ch - padT - padB);
     const r = Math.min(cw / iw, availH / ih);
     f.style.width = Math.round(iw * r) + 'px';
     f.style.height = Math.round(ih * r) + 'px';
-    f.style.top = Math.round(availH * 0.5) + 'px';
+    f.style.top = Math.round(padT + availH * 0.5) + 'px';
   }
 
   function applyTransform(key, instant) {
@@ -105,6 +115,7 @@ function createApp(host, opts) {
     const v = view[key];
     f.classList.toggle('no-anim', !!instant);
     f.style.transform = 'translate(-50%, -50%) translate(' + v.tx.toFixed(3) + '%, ' + v.ty.toFixed(3) + '%) scale(' + v.s.toFixed(4) + ')';
+    f.style.setProperty('--ph-zoom', v.s.toFixed(4));
     if (instant) requestAnimationFrame(function () { if (f) f.classList.remove('no-anim'); });
   }
 
