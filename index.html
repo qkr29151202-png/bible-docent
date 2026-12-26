@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-1617">
+<meta name="app-version" content="20261226-1652">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon4">
@@ -7314,23 +7314,23 @@
      · 도슨트 각주(.fn)·용어(.gl) 버튼은 건드리지 않고 DOM 텍스트 노드만 문장 span 으로 감싼다
      ============================================================ */
   var AUDIO_TRACKS = {
-    r01: { summaryKey: 'assets/audio/r01-summary.mp3', fullKey: 'assets/audio/r01-full.mp3', chapters: { summary: [0.0, 58.6, 113.4, 192.2, 192.2], full: [0.0, 129.7, 308.6, 444.1, 567.9] } },
-    r02: { summaryKey: 'assets/audio/r02-summary.mp3', fullKey: 'assets/audio/r02-full.mp3', chapters: { summary: [0.0, 65.6, 126.2, 215.1, 215.1], full: [0.0, 128.5, 242.6, 371.8, 491.5] } },
-    r03: { summaryKey: 'assets/audio/r03-summary.mp3', fullKey: 'assets/audio/r03-full.mp3', chapters: { summary: [0.0, 57.9, 110.3, 194.0, 194.0], full: [0.0, 128.8, 267.4, 375.0, 511.6] } },
-    r04: { summaryKey: 'assets/audio/r04-summary.mp3', fullKey: 'assets/audio/r04-full.mp3', chapters: { summary: [0.0, 58.1, 110.8, 202.6, 202.6], full: [0.0, 124.5, 241.0, 385.9, 490.9] } },
+    r01: { summaryKey: 'assets/audio/r01-summary.mp3', fullKey: 'assets/audio/r01-full.mp3', chapters: { summary: [0.0, 53.8, 103.6, 182.5, 182.5], full: [0.0, 129.9, 311.0, 447.3, 566.9] } },
+    r02: { summaryKey: 'assets/audio/r02-summary.mp3', fullKey: 'assets/audio/r02-full.mp3', chapters: { summary: [0.0, 71.3, 139.3, 232.5, 232.5], full: [0.0, 133.3, 247.9, 374.9, 501.3] } },
+    r03: { summaryKey: 'assets/audio/r03-summary.mp3', fullKey: 'assets/audio/r03-full.mp3', chapters: { summary: [0.0, 53.8, 102.8, 196.0, 196.0], full: [0.0, 129.9, 269.4, 385.4, 533.8] } },
+    r04: { summaryKey: 'assets/audio/r04-summary.mp3', fullKey: 'assets/audio/r04-full.mp3', chapters: { summary: [0.0, 60.9, 114.3, 212.2, 212.2], full: [0.0, 128.4, 241.6, 396.1, 508.3] } },
     r05: { summaryKey: 'assets/audio/r05-summary.mp3', fullKey: 'assets/audio/r05-full.mp3', chapters: { summary: [0.0, 53.3, 109.0, 199.0, 199.0], full: [0.0, 127.8, 265.4, 400.4, 535.4] } },
-    r06: { summaryKey: 'assets/audio/r06-summary.mp3', fullKey: 'assets/audio/r06-full.mp3', chapters: { summary: [0.0, 66.4, 121.0, 204.8, 204.8], full: [0.0, 134.1, 269.0, 390.5, 529.8] } },
-    r07: { summaryKey: 'assets/audio/r07-summary.mp3', fullKey: 'assets/audio/r07-full.mp3', chapters: { summary: [0.0, 60.6, 124.2, 215.6, 215.6], full: [0.0, 133.5, 252.7, 383.1, 524.4] } },
-    r08: { summaryKey: 'assets/audio/r08-summary.mp3', fullKey: 'assets/audio/r08-full.mp3', chapters: { summary: [0.0, 60.0, 114.8, 202.4, 202.4], full: [0.0, 133.0, 261.5, 447.2, 573.6] } },
-    r09: { summaryKey: 'assets/audio/r09-summary.mp3', fullKey: 'assets/audio/r09-full.mp3', chapters: { summary: [0.0, 65.3, 120.1, 211.5, 211.5], full: [0.0, 120.9, 290.7, 429.2, 586.9] } },
-    r10: { summaryKey: 'assets/audio/r10-summary.mp3', fullKey: 'assets/audio/r10-full.mp3', chapters: { summary: [0.0, 59.1, 108.4, 197.9, 197.9], full: [0.0, 134.8, 288.7, 423.7, 596.8] } },
-    r11: { summaryKey: 'assets/audio/r11-summary.mp3', fullKey: 'assets/audio/r11-full.mp3', chapters: { summary: [0.0, 56.2, 107.2, 185.8, 185.8], full: [0.0, 124.4, 275.7, 417.1, 560.0] } },
-    r12: { summaryKey: 'assets/audio/r12-summary.mp3', fullKey: 'assets/audio/r12-full.mp3', chapters: { summary: [0.0, 66.3, 123.3, 196.5, 196.5], full: [0.0, 141.4, 287.8, 427.4, 552.8] } },
-    r13: { summaryKey: 'assets/audio/r13-summary.mp3', fullKey: 'assets/audio/r13-full.mp3', chapters: { summary: [0.0, 66.6, 123.5, 195.1, 195.1], full: [0.0, 119.2, 245.3, 389.5, 531.3] } },
-    r14: { summaryKey: 'assets/audio/r14-summary.mp3', fullKey: 'assets/audio/r14-full.mp3', chapters: { summary: [0.0, 64.0, 116.5, 182.5, 182.5], full: [0.0, 125.9, 304.9, 426.6, 565.5] } },
-    r15: { summaryKey: 'assets/audio/r15-summary.mp3', fullKey: 'assets/audio/r15-full.mp3', chapters: { summary: [0.0, 82.8, 138.9, 219.5, 219.5], full: [0.0, 141.1, 285.5, 412.9, 561.5] } },
-    r16: { summaryKey: 'assets/audio/r16-summary.mp3', fullKey: 'assets/audio/r16-full.mp3', chapters: { summary: [0.0, 73.6, 120.8, 188.0, 188.0], full: [0.0, 169.5, 348.1, 508.6, 633.3] } },
-    r17: { summaryKey: 'assets/audio/r17-summary.mp3', fullKey: 'assets/audio/r17-full.mp3', chapters: { summary: [0.0, 66.4, 125.6, 195.7, 195.7], full: [0.0, 117.2, 254.6, 407.7, 530.0] } }
+    r06: { summaryKey: 'assets/audio/r06-summary.mp3', fullKey: 'assets/audio/r06-full.mp3', chapters: { summary: [0.0, 74.7, 132.5, 220.9, 220.9], full: [0.0, 137.6, 265.1, 392.9, 524.0] } },
+    r07: { summaryKey: 'assets/audio/r07-summary.mp3', fullKey: 'assets/audio/r07-full.mp3', chapters: { summary: [0.0, 57.8, 118.2, 215.6, 215.6], full: [0.0, 129.5, 255.8, 391.3, 530.0] } },
+    r08: { summaryKey: 'assets/audio/r08-summary.mp3', fullKey: 'assets/audio/r08-full.mp3', chapters: { summary: [0.0, 53.3, 99.8, 187.3, 187.3], full: [0.0, 129.5, 259.3, 432.3, 550.9] } },
+    r09: { summaryKey: 'assets/audio/r09-summary.mp3', fullKey: 'assets/audio/r09-full.mp3', chapters: { summary: [0.0, 65.4, 121.0, 208.7, 208.7], full: [0.0, 130.4, 281.9, 422.2, 572.1] } },
+    r10: { summaryKey: 'assets/audio/r10-summary.mp3', fullKey: 'assets/audio/r10-full.mp3', chapters: { summary: [0.0, 58.2, 106.3, 195.7, 195.7], full: [0.0, 133.8, 286.6, 418.2, 591.3] } },
+    r11: { summaryKey: 'assets/audio/r11-summary.mp3', fullKey: 'assets/audio/r11-full.mp3', chapters: { summary: [0.0, 53.4, 102.6, 186.2, 186.2], full: [0.0, 115.1, 269.0, 413.5, 562.5] } },
+    r12: { summaryKey: 'assets/audio/r12-summary.mp3', fullKey: 'assets/audio/r12-full.mp3', chapters: { summary: [0.0, 64.1, 119.3, 204.5, 204.5], full: [0.0, 137.9, 278.8, 433.4, 564.3] } },
+    r13: { summaryKey: 'assets/audio/r13-summary.mp3', fullKey: 'assets/audio/r13-full.mp3', chapters: { summary: [0.0, 59.1, 108.0, 188.6, 188.6], full: [0.0, 130.6, 253.0, 395.2, 541.5] } },
+    r14: { summaryKey: 'assets/audio/r14-summary.mp3', fullKey: 'assets/audio/r14-full.mp3', chapters: { summary: [0.0, 67.6, 121.0, 182.8, 182.8], full: [0.0, 129.7, 305.9, 424.4, 565.8] } },
+    r15: { summaryKey: 'assets/audio/r15-summary.mp3', fullKey: 'assets/audio/r15-full.mp3', chapters: { summary: [0.0, 76.5, 130.7, 207.4, 207.4], full: [0.0, 125.2, 265.4, 393.9, 537.9] } },
+    r16: { summaryKey: 'assets/audio/r16-summary.mp3', fullKey: 'assets/audio/r16-full.mp3', chapters: { summary: [0.0, 75.6, 124.7, 195.3, 195.3], full: [0.0, 116.9, 250.2, 392.1, 510.3] } },
+    r17: { summaryKey: 'assets/audio/r17-summary.mp3', fullKey: 'assets/audio/r17-full.mp3', chapters: { summary: [0.0, 61.3, 115.3, 185.3, 185.3], full: [0.0, 132.2, 264.2, 426.9, 541.2] } },
   };
   var TTS_PLAY_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>';
   var TTS_PAUSE_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>';
