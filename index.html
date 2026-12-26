@@ -2,14 +2,14 @@
 <html lang="ko" data-theme="dark" data-fs="md">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-1040">
+<meta name="app-version" content="20261226-1120">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon3">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon3">
@@ -1111,7 +1111,7 @@
   .tl-patriarch { justify-content: center; }
   .tl-era-arrow { color: var(--faint); font-size: 11px; font-weight: 400; }
   .tl-era-tag { font-size: 9px; font-weight: 600; color: var(--accent); border: 1px solid var(--accent-line); border-radius: 3px; padding: 1px 4px; line-height: 1.2; }
-  .tl-scroll { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+  .tl-scroll { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom; }
   .tl-scroll::-webkit-scrollbar { display: none; }
   .tl-inner { min-width: calc(var(--n, 7) * 96px); padding: 18px 0 0; }
   .tl-axis { position: relative; display: grid; grid-template-columns: repeat(var(--n, 7), minmax(90px, 1fr)); align-items: start; }
@@ -1205,28 +1205,30 @@
 
   /* floating single-line capsule control bar */
   .v-bottom-wrap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; padding: 0 0 env(safe-area-inset-bottom); background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-top: 0; pointer-events: none; }
-  .v-bottom { pointer-events: auto; width: min(366px, calc(100vw - 24px)); height: 56px; min-height: 56px; margin: 0 auto 12px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 8px 28px rgba(0, 0, 0, .12); }
+  .v-bottom { pointer-events: auto; width: min(366px, calc(100vw - 24px)); height: 56px; min-height: 56px; margin: 0 auto 12px; padding: 0 6px; display: flex; align-items: center; justify-content: space-between; gap: 0; background: var(--card); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 8px 28px rgba(0, 0, 0, .12); }
   html[data-theme="light"] .v-bottom { box-shadow: 0 7px 24px rgba(17, 17, 17, .10); }
   html[data-theme="dark"] .v-bottom { box-shadow: 0 8px 28px rgba(0, 0, 0, .55); }
-  .vb-side { display: flex; align-items: center; gap: 1px; flex: 0 0 auto; }
-  .vb-nav { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 2px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); padding: 0 4px; min-width: 0; min-height: 28px; }
-  .v-ico-btn, .nav-btn, .done-btn { height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--text); display: flex; align-items: center; justify-content: center; padding: 0; flex: 0 0 auto; }
-  .v-ico-btn { width: 40px; position: relative; }
+  .vb-side { display: flex; align-items: center; justify-content: space-evenly; gap: 0; flex: 1 1 auto; min-width: 0; }
+  .vb-nav { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 0; border-left: 1px solid var(--line); padding: 0 2px 0 4px; min-width: 0; min-height: 28px; }
+  .v-ico-btn, .nav-btn { height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--text); display: flex; align-items: center; justify-content: center; padding: 0; flex: 0 0 auto; }
+  .v-ico-btn { width: 44px; position: relative; }
   .v-ico-btn.active { background: var(--fill); color: var(--accent); }
-  .v-ico-btn .dotmark { top: 7px; right: 7px; width: 6px; height: 6px; background: var(--accent); }
-  .nav-btn { width: 40px; color: var(--faint); }
+  .v-ico-btn .dotmark { top: 7px; right: 8px; width: 6px; height: 6px; background: var(--accent); }
+  .v-ico-btn:active { background: var(--fill); }
+  .nav-btn { width: 42px; color: var(--faint); }
   .nav-btn:active:not(:disabled) { background: var(--fill); }
   .nav-btn:disabled { opacity: .25; }
-  .v-count { min-width: 36px; font-size: 12.5px; font-weight: 500; color: var(--text); text-align: center; letter-spacing: 0; }
-  .done-btn { width: 40px; }
-  .done-btn[done="1"] { background: var(--text); color: var(--ground); }
-  @media (max-width: 370px) {
-    .v-bottom { padding: 0 6px; gap: 0; }
-    .vb-side { gap: 0; }
-    .vb-nav { padding: 0 2px; gap: 0; }
-    .v-ico-btn, .nav-btn, .done-btn { width: 36px; }
-    .v-count { min-width: 32px; font-size: 12px; }
+  .v-count { min-width: 34px; padding: 0 1px; font-size: 12.5px; font-weight: 500; color: var(--text); text-align: center; letter-spacing: 0; }
+  @media (max-width: 350px) {
+    .v-bottom { padding: 0 4px; }
+    .vb-nav { padding: 0 1px 0 3px; }
+    .v-ico-btn, .nav-btn { width: 38px; }
+    .v-count { min-width: 30px; font-size: 12px; }
   }
+  /* 코치마크가 떠 있는 동안 — 하단 바를 오버레이 위로 올려 스포트라이트처럼 선명하게 */
+  .viewer.coach-active .v-bottom-wrap { z-index: 96; }
+  .viewer.coach-active .v-bottom { box-shadow: 0 0 0 2px #D9BD8E, 0 10px 30px rgba(0, 0, 0, .55); }
+  html[data-theme="light"] .viewer.coach-active .v-bottom { box-shadow: 0 0 0 2px #D9BD8E, 0 8px 26px rgba(0, 0, 0, .32); }
   .player-tray { pointer-events: auto; width: min(350px, calc(100vw - 36px)); margin: 0 auto 8px; padding: 7px 10px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 6px 20px rgba(0, 0, 0, .10); }
   .pt-btn { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--fill); font-size: 10px; }
   .pt-btn.playing { background: var(--text); color: var(--ground); }
@@ -1580,20 +1582,22 @@
   .mm-tag { padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 9.5px; font-weight: 700; letter-spacing: -.01em; color: var(--quiet); white-space: nowrap; }
   .mm-tag-who { border-color: var(--pin); color: var(--pin); }
 
-  /* 인터랙티브 지도 카드 — 어르신도 편하게 읽도록 글자를 키운다 (r01~r03) */
-  .mm-events.live .mm-card-body { padding: 10px 15px 11px; }
-  .mm-events.live .mm-photo { height: 64px; }
-  .mm-events.live .mm-no { width: 23px; height: 23px; font-size: 13px; }
-  .mm-events.live .mm-card-head { gap: 8px; }
-  .mm-events.live .mm-card-title { font-size: 17.5px; letter-spacing: -.025em; }
-  .mm-events.live .mm-card-ref { font-size: 13px; font-weight: 600; }
-  .mm-events.live .mm-tag { padding: 2px 10px; font-size: 12.5px; }
-  .mm-events.live .mm-card-sum { margin: 7px 0 7px; font-size: 16px; line-height: 1.65; letter-spacing: -.015em; color: var(--text); -webkit-line-clamp: 4; }
-  .mm-events.live .mm-card-now { gap: 2px 8px; padding-top: 7px; align-items: baseline; }
-  .mm-events.live .mm-now-k { flex: 0 0 auto; font-size: 13px; }
-  .mm-events.live .mm-now-v { flex: 1 1 0; min-width: 0; font-size: 15.5px; line-height: 1.5; }
-  .mm-events.live .mm-now-note { flex: 0 0 100%; font-size: 13px; line-height: 1.45; }
-  .mm-events.live .mm-card-cap { margin-top: 5px; font-size: 13px; line-height: 1.45; }
+  /* 인터랙티브 지도 카드 (r01~r03) — 지도 영역을 넓게 쓰도록 슬림하게 */
+  .mm-events.live .mm-card-body { padding: 7px 13px 8px; }
+  .mm-events.live .mm-photo { height: 56px; }
+  .mm-events.live .mm-no { width: 20px; height: 20px; font-size: 11.5px; }
+  .mm-events.live .mm-card-head { gap: 7px; }
+  .mm-events.live .mm-card-title { font-size: 15.5px; letter-spacing: -.025em; }
+  .mm-events.live .mm-card-ref { font-size: 11.5px; font-weight: 600; }
+  .mm-events.live .mm-card-tags { margin-bottom: 4px; }
+  .mm-events.live .mm-tag { padding: 1px 8px; font-size: 11px; }
+  .mm-events.live .mm-card-sum { margin: 5px 0 6px; font-size: 13.5px; line-height: 1.55; letter-spacing: -.012em; color: var(--text); -webkit-line-clamp: 3; }
+  .mm-events.live .mm-card-now { gap: 1px 7px; padding-top: 5px; align-items: baseline; }
+  .mm-events.live .mm-now-k { flex: 0 0 auto; font-size: 11.5px; }
+  .mm-events.live .mm-now-v { flex: 1 1 0; min-width: 0; font-size: 13px; line-height: 1.45; }
+  .mm-events.live .mm-now-note { flex: 0 0 100%; font-size: 11.5px; line-height: 1.4; }
+  .mm-events.live .mm-card-cap { margin-top: 3px; font-size: 11px; line-height: 1.4; }
+  .mm-events.live .mm-sheet-toggle { margin-bottom: 5px; height: 30px; }
 
   /* ---- 다른 강의 · 부록 지도 페이지 ---- */
   .mm-doc { position: absolute; inset: 0; display: flex; flex-direction: column; }
@@ -1730,6 +1734,13 @@
   .done-cta:active { transform: scale(.985); opacity: .9; }
   .done-cta-main { display: block; overflow: hidden; text-overflow: ellipsis; }
   .done-cta.is-done { background: transparent; border-color: var(--accent-line); color: var(--accent); font-weight: 600; }
+  .done-cta.is-locked, .done-cta:disabled { background: var(--fill); border-color: var(--line); color: var(--faint); font-weight: 600; cursor: default; }
+  .done-cta.is-locked:active, .done-cta:disabled:active { transform: none; opacity: 1; }
+  .done-cta.is-review { background: transparent; border-color: var(--accent-line); color: var(--accent); font-weight: 600; }
+  .done-cta-wrap { margin: 18px 0 8px; }
+  .done-cta-wrap .done-cta { margin: 0; }
+  .done-cta-hint { margin: 8px 2px 0; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.5; letter-spacing: -.01em; color: var(--faint); word-break: keep-all; }
+  .dm-review-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--accent-line); background: var(--accent-soft); font-size: 12px; font-weight: 700; line-height: 1.5; color: var(--accent); word-break: keep-all; }
 
   /* ============================================================
      홈 화면에 추가(앱 설치) 버튼 · 안내 시트
@@ -1814,16 +1825,25 @@
   .coach-mark { position: fixed; inset: 0; z-index: 95; background: rgba(0, 0, 0, .72); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: coachIn .22s ease both; }
   @keyframes coachIn { from { opacity: 0; } to { opacity: 1; } }
   .coach-layer { position: absolute; inset: 0; pointer-events: none; }
-  .coach-foot { position: absolute; left: 22px; right: 22px; top: 37%; transform: translateY(-50%); text-align: center; color: #FFFFFF; }
+  .coach-foot { position: absolute; left: 22px; right: 22px; top: 33%; transform: translateY(-50%); text-align: center; color: #FFFFFF; }
   .coach-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: .12em; color: #D9BD8E; }
   .coach-title { margin: 6px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -.03em; color: #FFFFFF; }
-  .coach-desc { margin: 8px 0 0; font-size: 12.5px; line-height: 1.65; color: rgba(255, 255, 255, .72); }
-  .coach-start { margin-top: 18px; height: 48px; padding: 0 26px; border-radius: 999px; background: #D9BD8E; color: #141416; font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; box-shadow: 0 10px 26px rgba(0, 0, 0, .38); }
+  .coach-swipe { display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 14px 0 2px; }
+  .coach-swipe svg { display: block; width: 214px; height: 46px; }
+  .coach-swipe .cs-arrow { fill: none; stroke: #D9BD8E; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 6; }
+  .coach-swipe .cs-head { fill: none; stroke: #D9BD8E; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .coach-swipe .cs-page { fill: none; stroke: rgba(255, 255, 255, .86); stroke-width: 1.6; }
+  .coach-swipe .cs-line { stroke: rgba(255, 255, 255, .55); stroke-width: 1.6; stroke-linecap: round; }
+  .coach-swipe-cap { font-size: 12px; font-weight: 800; color: #D9BD8E; letter-spacing: -.01em; }
+  .coach-desc { margin: 8px 0 0; font-size: 13.5px; line-height: 1.7; color: rgba(255, 255, 255, .8); }
+  .coach-desc b { color: #FFFFFF; font-weight: 800; }
+  .coach-start { margin-top: 16px; height: 48px; padding: 0 26px; border-radius: 999px; background: #D9BD8E; color: #141416; font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; box-shadow: 0 10px 26px rgba(0, 0, 0, .38); }
   .coach-start:active { transform: scale(.985); opacity: .92; }
   .coach-hint { margin-top: 10px; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, .5); }
-  .coach-item { position: absolute; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); pointer-events: none; }
-  .coach-bubble { padding: 5px 10px; border-radius: 999px; background: #D9BD8E; color: #141416; font-size: 11.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; white-space: nowrap; box-shadow: 0 5px 16px rgba(0, 0, 0, .42); }
-  .coach-arrow { display: block; width: 14px; height: 16px; margin-top: 1px; color: #D9BD8E; }
+  .coach-item { position: absolute; transform: translateX(-50%); pointer-events: none; }
+  .coach-bubble { display: block; padding: 5px 10px; border-radius: 999px; background: #D9BD8E; color: #141416; font-size: 11.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; white-space: nowrap; box-shadow: 0 5px 16px rgba(0, 0, 0, .42); }
+  .coach-arrow-wrap { position: absolute; transform: translateX(-50%); pointer-events: none; }
+  .coach-arrow { display: block; width: 14px; height: 16px; color: #D9BD8E; }
   .coach-arrow path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .coach-arrow .ca-head { fill: currentColor; stroke: none; }
 
@@ -2043,23 +2063,31 @@
         <span class="v-count num" id="sn-count">1 / 9</span>
         <button id="v-next" class="nav-btn" type="button" aria-label="다음 카드"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
-      <div class="vb-side vb-right">
-        <button id="done-btn" class="done-btn" type="button" aria-pressed="false" aria-label="읽기 완료"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
-      </div>
     </div>
   </div>
-</div>
 
-<!-- ============ 첫 진입 코치마크 (하루 1회) ============ -->
+<!-- ============ 첫 진입 코치마크 (하루 1회) — 뷰어 내부에서 하단 바를 스포트라이트처럼 위로 올린다 ============ -->
 <div id="coach-mark" class="coach-mark" hidden role="dialog" aria-modal="true" aria-label="화면 사용법 안내">
   <div class="coach-foot">
     <div class="coach-kicker">처음 오셨나요?</div>
     <h3 class="coach-title">아래 버튼으로 책을 넘기듯 읽어요</h3>
-    <p class="coach-desc">화면을 좌우로 넘기거나 아래 화살표로 장을 넘길 수 있어요.<br>버튼 사용법을 잠깐 안내해 드릴게요.</p>
+    <div class="coach-swipe" aria-hidden="true">
+      <svg viewBox="0 0 214 46" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <path class="cs-arrow" d="M70 23H22"/>
+        <path class="cs-head" d="M34 13 22 23l12 10"/>
+        <path class="cs-arrow" d="M144 23h48"/>
+        <path class="cs-head" d="M180 13l12 10-12 10"/>
+        <rect class="cs-page" x="80" y="4" width="54" height="38" rx="8"/>
+        <path class="cs-line" d="M90 15h34M90 22h26M90 29h30"/>
+      </svg>
+      <div class="coach-swipe-cap">화면을 왼쪽 · 오른쪽으로 밀어서 넘기기</div>
+    </div>
+    <p class="coach-desc"><b>화면을 옆으로 밀거나</b> 아래 <b>‹ ›</b> 버튼으로<br>페이지를 넘겨요.</p>
     <button type="button" class="coach-start" id="coach-start">확인했어요 · 시작하기</button>
     <div class="coach-hint">화면 아무 곳이나 눌러도 닫혀요</div>
   </div>
   <div class="coach-layer" id="coach-layer"></div>
+</div>
 </div>
 
 <!-- ============ IMAGE ZOOM MODAL ============ -->
@@ -2287,7 +2315,8 @@
     seg: { card: -1, idx: -1 },
     bookmarkTimer: null,
     bookmarkDirty: false,
-    quiz: { open: false, mode: '', items: [], answered: {}, graded: false, passed: false, busy: false, lastSig: '' },
+    read: { key: '', visited: {} },
+    quiz: { open: false, mode: '', items: [], answered: {}, graded: false, passed: false, busy: false, lastSig: '', review: false },
     mapModal: { open: false, rid: '', mapId: '', sel: 0, builtSig: '', focusPin: -1 }
   };
 
@@ -2977,6 +3006,16 @@
         return 'Google 로그인에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
       case 'auth/account-exists-with-different-credential':
         return '이미 다른 방법으로 가입된 이메일이에요. 아이디와 비밀번호로 로그인해 주세요.';
+      case 'auth/popup-blocked':
+        return '브라우저가 Google 로그인 창을 막았어요. 다시 눌러 보거나 아이디와 비밀번호로 로그인해 주세요.';
+      case 'auth/web-storage-unsupported':
+        return '브라우저 저장 공간이 막혀 Google 로그인을 유지할 수 없어요. 아이디와 비밀번호로 로그인해 주세요.';
+      case 'auth/redirect-cancelled-by-user':
+        return 'Google 로그인을 취소했어요. 다시 시도하려면 ‘Google로 계속하기’를 눌러 주세요.';
+      case 'auth/redirect-operation-pending':
+        return 'Google 로그인을 확인하는 중이에요. 잠시만 기다려 주세요.';
+      case 'auth/timeout':
+        return 'Google 로그인 시간이 초과됐어요. 잠시 후 다시 시도해 주세요.';
       default:
         return 'Google 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.';
     }
@@ -3006,20 +3045,81 @@
     var raw = String((user && user.uid) || '').replace(/[^A-Za-z0-9_-]/g, '');
     return raw ? (GOOGLE_UID_PREFIX + raw) : '';
   }
-  function startGoogleRedirect(fb, auth) {
-    try { sessionStorage.setItem(LS_GOOGLE_PENDING, '1'); } catch (e) {}
+  /* Google 로그인 복구 안전장치 — 어떤 경로에서도 15초 안에 버튼·문구를 반드시 원복한다 */
+  var GOOGLE_FLOW_TIMEOUT_MS = 15000;
+  var googleFlow = { kind: '', startedAt: 0, timer: null };
+  var googleCompleting = null;
+  var googleAuthUnsub = null;
+  var googleRetryTimer = null;
+
+  function makeGoogleProvider(fb) {
     var provider = new fb.auth.GoogleAuthProvider();
     try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
-    return auth.signInWithRedirect(provider).catch(function (err2) {
-      try { sessionStorage.removeItem(LS_GOOGLE_PENDING); } catch (e) {}
-      handleGoogleLoginError(err2);
-    });
+    return provider;
   }
-  function handleGoogleLoginError(err) {
-    var code = (err && err.code) || '';
+  function ensureGoogleAuthWatcher(auth) {
+    if (googleAuthUnsub || !auth || typeof auth.onAuthStateChanged !== 'function') return;
+    try {
+      googleAuthUnsub = auth.onAuthStateChanged(function (user) {
+        // 팝업/리다이렉트 복귀 뒤 이미 인증된 유저가 있으면 즉시 로그인 완료
+        if (!user || state.authed) return;
+        completeGoogleLogin(user);
+      });
+    } catch (e) {}
+  }
+  function prepareGoogleAuth(fb) {
+    var auth = fb.auth();
+    var p = Promise.resolve();
+    try {
+      if (fb.auth && fb.auth.Auth && fb.auth.Auth.Persistence && auth.setPersistence) {
+        p = auth.setPersistence(fb.auth.Auth.Persistence.LOCAL).catch(function () {});
+      }
+    } catch (e) { p = Promise.resolve(); }
+    return p.then(function () { ensureGoogleAuthWatcher(auth); return auth; },
+      function () { ensureGoogleAuthWatcher(auth); return auth; });
+  }
+  function restoreGoogleIdle() {
+    if (googleFlow.timer) { clearTimeout(googleFlow.timer); googleFlow.timer = null; }
+    googleFlow.kind = '';
     setGoogleBusy(false);
     if ($('lock-sub')) $('lock-sub').textContent = LOCK_SUB_DEFAULT;
-    setGoogleMsg(googleErrorText(code), code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request');
+  }
+  function beginGoogleFlow(kind) {
+    if (googleFlow.timer) { clearTimeout(googleFlow.timer); googleFlow.timer = null; }
+    googleFlow.kind = kind || 'popup';
+    googleFlow.startedAt = Date.now();
+    var startedAt = googleFlow.startedAt;
+    setGoogleBusy(true);
+    // 15초 안전장치 — 응답이 없어도 버튼 텍스트·disabled 를 반드시 원복하고 안내를 띄운다
+    googleFlow.timer = setTimeout(function () {
+      if (googleFlow.startedAt !== startedAt) return;
+      googleFlow.timer = null;
+      if (state.authed) return;
+      restoreGoogleIdle();
+      setGoogleMsg('Google 로그인 응답이 없어요. 잠시 후 다시 시도하거나 아이디와 비밀번호로 로그인해 주세요.');
+    }, GOOGLE_FLOW_TIMEOUT_MS);
+  }
+  function googleFlowFailed(code) {
+    restoreGoogleIdle();
+    var c = String(code || '');
+    setGoogleMsg(googleErrorText(c), c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request');
+  }
+  function handleGoogleLoginError(err) {
+    googleFlowFailed((err && err.code) || '');
+  }
+  function googlePopupStuckMsg() {
+    return 'Google 로그인을 마치지 못했어요. 다시 시도하거나 아이디와 비밀번호로 가입해 로그인해 주세요. (iPhone은 설정 > Safari > ‘크로스 사이트 추적 방지’가 켜져 있으면 Google 로그인이 막힐 수 있어요)';
+  }
+  function googleRedirectMissingMsg() {
+    return 'Google 로그인 결과를 받지 못했어요. iPhone 설정 > Safari > ‘크로스 사이트 추적 방지’를 끄거나, 아이디와 비밀번호로 가입해 로그인해 주세요.';
+  }
+  function startGoogleRedirect(fb, auth) {
+    try { sessionStorage.setItem(LS_GOOGLE_PENDING, '1'); } catch (e) {}
+    googleFlow.kind = 'redirect';
+    return auth.signInWithRedirect(makeGoogleProvider(fb)).catch(function (err2) {
+      try { sessionStorage.removeItem(LS_GOOGLE_PENDING); } catch (e) {}
+      googleFlowFailed((err2 && err2.code) || '');
+    });
   }
   function handleGoogleButton() {
     if (state.busy || state.googleBusy) return;
@@ -3029,32 +3129,40 @@
       setGoogleMsg('카톡 밖(Safari / Chrome)으로 열어야 Google 로그인이 돼요.');
       return;
     }
-    setGoogleBusy(true);
-    loadFirebaseAuthSdk().then(function (fb) {
-      var auth = fb.auth();
-      var provider = new fb.auth.GoogleAuthProvider();
-      try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
-      return auth.signInWithPopup(provider).catch(function (err) {
-        var code = (err && err.code) || '';
-        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
-          return startGoogleRedirect(fb, auth);
-        }
-        handleGoogleLoginError(err);
+    beginGoogleFlow('popup');
+    var flowAt = googleFlow.startedAt;
+    try {
+      loadFirebaseAuthSdk().then(function (fb) {
+        return prepareGoogleAuth(fb).then(function (auth) {
+          if (state.authed || !state.googleBusy || googleFlow.startedAt !== flowAt) return null;
+          return auth.signInWithPopup(makeGoogleProvider(fb)).then(function (result) {
+            if (result && result.user) return completeGoogleLogin(result.user);
+            return null;
+          }, function (err) {
+            var code = (err && err.code) || '';
+            if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+              return startGoogleRedirect(fb, auth);
+            }
+            handleGoogleLoginError(err);
+            return null;
+          });
+        });
+      }, function () {
+        googleFlowFailed('auth/network-request-failed');
+      }).then(null, function (e) {
+        googleFlowFailed((e && e.code) || '');
       });
-    }, function () {
-      setGoogleBusy(false);
-      setGoogleMsg(googleErrorText('auth/network-request-failed'));
-    }).then(function (result) {
-      if (result && result.user) return completeGoogleLogin(result.user);
-      return null;
-    });
+    } catch (e) {
+      googleFlowFailed((e && e.code) || '');
+    }
   }
   function completeGoogleLogin(user) {
     var uid = googleAccountUid(user);
-    if (!uid) { setGoogleBusy(false); setGoogleMsg(googleErrorText('')); return Promise.resolve(); }
+    if (!uid) { restoreGoogleIdle(); setGoogleMsg(googleErrorText('')); return Promise.resolve(); }
+    if (googleCompleting) return googleCompleting;   // onAuthStateChanged 와 팝업 결과가 겹쳐도 한 번만
     var disp = googleDisplayName(user);
     if ($('lock-sub')) $('lock-sub').textContent = 'Google 계정 확인 중…';
-    return fsGet(userDocPath(uid)).then(function (doc) {
+    var p = fsGet(userDocPath(uid)).then(function (doc) {
       if (doc) {
         var d = doc.data || {};
         var nm = d.name || d.nickname || disp;
@@ -3077,39 +3185,87 @@
       updateProfileUI();
       return loadData().then(function () {
         writeSession(rec.userId, state.nickname, 'google');
-        setGoogleBusy(false);
         if ($('lock-sub')) $('lock-sub').textContent = LOCK_SUB_DEFAULT;
         enterApp();
+        return rec.userId;
       });
-    }).catch(function () {
-      setGoogleBusy(false);
-      if ($('lock-sub')) $('lock-sub').textContent = LOCK_SUB_DEFAULT;
+    });
+    googleCompleting = p;
+    p.then(function () {
+      if (googleCompleting === p) googleCompleting = null;
+      restoreGoogleIdle();
+    }, function () {
+      if (googleCompleting === p) googleCompleting = null;
+      restoreGoogleIdle();
       setGoogleMsg('Google 계정으로 로그인하지 못했어요. 잠시 후 다시 시도해 주세요.');
     });
+    return p;
   }
   function finishGoogleRedirect() {
     var pending = false;
     try { pending = sessionStorage.getItem(LS_GOOGLE_PENDING) === '1'; } catch (e) {}
     if (!pending) return false;
+    // 복귀 즉시 플래그 제거 — 다음 접속 때 'Google 로그인 중…'에 갇히지 않게 한다
     try { sessionStorage.removeItem(LS_GOOGLE_PENDING); } catch (e) {}
+    beginGoogleFlow('redirect');
+    var flowAt = googleFlow.startedAt;
     if ($('lock-sub')) $('lock-sub').textContent = 'Google 로그인 확인 중…';
-    setGoogleBusy(true);
     loadFirebaseAuthSdk().then(function (fb) {
-      var auth = fb.auth();
-      return auth.getRedirectResult().then(function (res) {
-        if (res && res.user) return completeGoogleLogin(res.user);
-        setGoogleBusy(false);
-        if ($('lock-sub')) $('lock-sub').textContent = LOCK_SUB_DEFAULT;
-        return null;
-      }, function (err) {
-        handleGoogleLoginError(err);
+      return prepareGoogleAuth(fb).then(function (auth) {
+        return auth.getRedirectResult().then(function (res) {
+          if (googleFlow.startedAt !== flowAt || state.authed) return null;
+          if (res && res.user) return completeGoogleLogin(res.user);
+          var cur = null;
+          try { cur = auth.currentUser; } catch (e) {}
+          if (cur) return completeGoogleLogin(cur);
+          restoreGoogleIdle();
+          setGoogleMsg(googleRedirectMissingMsg());
+          return null;
+        }, function (err) {
+          if (googleFlow.startedAt !== flowAt || state.authed) return null;
+          var code = (err && err.code) || '';
+          restoreGoogleIdle();
+          setGoogleMsg(code ? googleErrorText(code) : googleRedirectMissingMsg());
+          return null;
+        });
       });
     }, function () {
-      setGoogleBusy(false);
-      if ($('lock-sub')) $('lock-sub').textContent = LOCK_SUB_DEFAULT;
+      if (googleFlow.startedAt !== flowAt || state.authed) return;
+      restoreGoogleIdle();
       setGoogleMsg(googleErrorText('auth/network-request-failed'));
+    }).then(null, function () {
+      if (googleFlow.startedAt !== flowAt || state.authed) return;
+      restoreGoogleIdle();
+      setGoogleMsg(googleRedirectMissingMsg());
     });
     return true;
+  }
+  /* iOS Safari / PWA 가 팝업·리다이렉트에서 돌아왔을 때 — 이미 인증된 유저가 있으면 즉시 완료,
+     없으면(ITP 차단 등) 무한 대기 대신 안내를 띄우고 버튼을 원복한다 */
+  function resumeGoogleOnReturn() {
+    if (state.authed) return;
+    var lock = $('lock-screen');
+    if (!lock || lock.hidden) return;
+    if (!state.googleBusy && !googleCompleting) return;
+    var kind = googleFlow.kind || 'popup';
+    var flowAt = googleFlow.startedAt;
+    loadFirebaseAuthSdk().then(function (fb) {
+      var auth = null;
+      try { auth = fb.auth(); } catch (e) {}
+      if (!auth) return;
+      try { if (auth.currentUser) { completeGoogleLogin(auth.currentUser); return; } } catch (e) {}
+      if (kind !== 'popup') return;   // 리다이렉트 복귀는 getRedirectResult 결과가 처리(타임아웃 포함)
+      if (googleRetryTimer) { clearTimeout(googleRetryTimer); googleRetryTimer = null; }
+      googleRetryTimer = setTimeout(function () {
+        googleRetryTimer = null;
+        if (state.authed || googleFlow.startedAt !== flowAt) return;
+        if (!state.googleBusy) return;
+        try { if (auth.currentUser) { completeGoogleLogin(auth.currentUser); return; } } catch (e) {}
+        if (!state.googleBusy) return;
+        restoreGoogleIdle();
+        setGoogleMsg(googlePopupStuckMsg());
+      }, 2500);
+    }).catch(function () {});
   }
 
   /* ============================================================
@@ -3178,6 +3334,77 @@
     return e.done ? 1 : 0;
   }
   function isDone(id) { return doneCount(id) > 0; }
+
+  /* ============================================================
+     회독 해금 규칙 — 전체 17편 중 최소 회독(minCount)까지만 다음 회독 체크 가능
+     · 한 편이라도 0독이면 최대 해금 회독은 1회독(최소 1독 완료한 편은 복습 퀴즈만)
+     · 17편 모두 1독이 되면 2회독 해금 → 다시 minCount 기준으로 반복
+     ============================================================ */
+  function episodeIds() {
+    var ids = uploadedRecipes().map(function (r) { return r.id; });
+    if (ids.length < TOTAL_RECIPES) {
+      ids = [];
+      for (var i = 1; i <= TOTAL_RECIPES; i++) ids.push('r' + pad2(i));
+    }
+    return ids;
+  }
+  function minDoneCount() {
+    var ids = episodeIds();
+    var m = Infinity;
+    for (var i = 0; i < ids.length; i++) m = Math.min(m, doneCount(ids[i]));
+    return isFinite(m) ? m : 0;
+  }
+  function isReviewOnly(it) {
+    if (!it) return false;
+    return doneCount(it.id) > minDoneCount();
+  }
+  function readUnlockHint() {
+    var m = minDoneCount();
+    return episodeIds().length + '편을 모두 ' + (m + 1) + '독 완료하면 ' + (m + 2) + '회독이 열려요';
+  }
+  /* 편 내 정독 추적 — 편을 열 때·모드가 바뀔 때마다 초기화. 1페이지부터 끝까지 스크롤해야 인정 */
+  function readKeyFor(it) { return (it ? it.id : '') + '|' + (state.mode === 'summary' ? 'summary' : 'full'); }
+  function readReset() { state.read = { key: readKeyFor(state.current), visited: {} }; }
+  function readEnsure() {
+    var it = state.current;
+    if (!it) return;
+    var key = readKeyFor(it);
+    if (!state.read || state.read.key !== key) state.read = { key: key, visited: {} };
+  }
+  function readTotalPages() { var n = stepDefs().length; return n > 0 ? n : 1; }
+  function readVisitedCount() {
+    var n = 0, v = (state.read && state.read.visited) || {};
+    for (var i = 0; i < readTotalPages(); i++) if (v[i]) n++;
+    return n;
+  }
+  function readAllDone() { return readVisitedCount() >= readTotalPages(); }
+  function readMarkCurrent() {
+    var sc = $('v-scroll');
+    if (!sc || !state.viewerOpen || !state.current) return false;
+    readEnsure();
+    var total = stepDefs().length;
+    if (!total) return false;
+    var atEnd = (sc.scrollHeight <= sc.clientHeight + 6) || (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 6);
+    if (!atEnd) return false;
+    var changed = false;
+    if (state.expanded) {
+      for (var i = 0; i < total; i++) if (!state.read.visited[i]) { state.read.visited[i] = true; changed = true; }
+    } else if (state.step >= 0 && state.step < total && !state.read.visited[state.step]) {
+      state.read.visited[state.step] = true;
+      changed = true;
+    }
+    return changed;
+  }
+  function readAfterRender() {
+    readEnsure();
+    var tick = function () { if (readMarkCurrent()) updateDoneCta(); };
+    requestAnimationFrame(tick);
+    setTimeout(tick, 320);
+  }
+  function readOnScroll() {
+    if (!state.viewerOpen || !state.current) return;
+    if (readMarkCurrent()) updateDoneCta();
+  }
   function bookmarksMap() {
     if (!state.progress) state.progress = normalizeProgress(null);
     if (!state.progress.bookmarks || typeof state.progress.bookmarks !== 'object') state.progress.bookmarks = {};
@@ -4138,7 +4365,11 @@
     if (lab) lab.textContent = collapsed ? '설명 보기' : '지도 넓게 보기';
     var chev = btn && btn.querySelector('.chev');
     if (chev) chev.textContent = collapsed ? '⌃' : '⌄';
-    if (state.mapModal.open) { mmLayoutPad(); mmLiveSyncLabels(); }
+    if (state.mapModal.open) {
+      mmLayoutPad(); mmLiveSyncLabels();
+      // 카드를 접거나 펼치면 바뀐 가시 지도 영역의 중앙으로 현재 핀을 다시 맞춘다
+      if (isLiveMap()) setTimeout(function () { if (state.mapModal.open && isLiveMap()) mmLiveGoTo(state.mapModal.sel || 0, false); }, 40);
+    }
   }
 
   function isLiveMap() {
@@ -4200,7 +4431,8 @@
     var map = mmLive.map;
     if (!map) {
       map = L.map('mm-live-map', {
-        zoomSnap: 0.25, zoomDelta: 0.5, minZoom: 5.5, maxZoom: 16,
+        // minZoom 은 반드시 정수 — 소수면 MarkerCluster 의 최상위 클러스터 직속 핀이 화면에 나타나지 않는다
+        zoomSnap: 0.25, zoomDelta: 0.5, minZoom: 5, maxZoom: 16,
         zoomControl: true, attributionControl: true, inertia: true,
         dragging: true, touchZoom: true,
         maxBounds: [[MM_TERR_S + 0.15, MM_TERR_W + 0.15], [MM_TERR_N - 0.15, MM_TERR_E - 0.15]], maxBoundsViscosity: 0.58
@@ -4251,11 +4483,15 @@
     mmLive.markers = markers;
     if (L.markerClusterGroup) {
       var cg = L.markerClusterGroup({
-        showCoverageOnHover: false, spiderfyOnMaxZoom: true, zoomToBoundsOnClick: true,
+        showCoverageOnHover: false, spiderfyOnMaxZoom: true, zoomToBoundsOnClick: false,
         maxClusterRadius: em.clusterRadius || 70, disableClusteringAtZoom: 10, animate: true, chunkedLoading: false,
         iconCreateFunction: function (c) {
           return L.divIcon({ className: 'mm-cluster-icon', html: '<div class="mm-cluster"><b>' + c.getChildCount() + '</b><i>사건</i></div>', iconSize: [46, 46], iconAnchor: [23, 23] });
         }
+      });
+      // 클러스터 탭 → 하단 카드 높이를 뺀 가시 영역에 맞춰 확대
+      cg.on('clusterclick', function (a) {
+        if (a && a.layer && a.layer.getBounds) mmLiveFitBounds(a.layer.getBounds(), true);
       });
       cg.addLayers(markers);
       cg.addTo(map);
@@ -4377,6 +4613,34 @@
     cont.addEventListener('gesturestart', function (e) { try { e.preventDefault(); } catch (err) {} }, { passive: false });
   }
 
+  /* 하단 카드·칩을 제외한 가시 지도 영역의 세로 중앙 */
+  function mmVisibleCenterY() {
+    var map = mmLive.map;
+    if (!map) return 0;
+    var size = map.getSize();
+    var top = 86;
+    var bottom = Math.max(top + 140, size.y - mmBottomUiH());
+    return top + (bottom - top) / 2;
+  }
+  /* 말풍선(높이 80)의 중심이 가시 영역 정중앙에 오도록 하는 view 중심 픽셀 오프셋 */
+  function mmPinShiftY() {
+    var map = mmLive.map;
+    if (!map) return 0;
+    var size = map.getSize();
+    return (size.y / 2) - (mmVisibleCenterY() + 40);
+  }
+  /* 하단 카드 높이를 제외한 가시 영역에 맞춰 경계선을 맞춘다(전체 보기·클러스터 탭·초기 열기) */
+  function mmLiveFitBounds(b, animate) {
+    var map = mmLive.map;
+    if (!map || !b) return;
+    var ov = mmBottomUiH() + 14;
+    map.invalidateSize();
+    map.fitBounds(b, { paddingTopLeft: L.point(42, 112), paddingBottomRight: L.point(42, ov + 14), maxZoom: 9.25, animate: !!animate });
+    mmLiveSyncArrows();
+    mmLiveSyncActive();
+    mmLiveSyncLabels();
+  }
+
   /* 전체 보기 — 확대·이동 후 1탭으로 전체 핀이 보이는 최적 뷰로 복귀 */
   function mmLiveFitAll(animate) {
     var em = currentEventMap();
@@ -4384,12 +4648,7 @@
     if (!em || !map) return;
     if (!isLiveMap()) return;
     var b = L.latLngBounds(em.pins.map(function (q) { return [q.lat, q.lng]; }));
-    var ov = mmBottomUiH() + 14;
-    map.invalidateSize();
-    map.fitBounds(b, { paddingTopLeft: L.point(42, 104), paddingBottomRight: L.point(42, ov + 14), maxZoom: 9.25, animate: !!animate });
-    mmLiveSyncArrows();
-    mmLiveSyncActive();
-    mmLiveSyncLabels();
+    mmLiveFitBounds(b, animate);
   }
 
   /* ---- 시대 지명 / 현대 지도 라벨 (줌 범위 + 겹침 회피) ---- */
@@ -4482,10 +4741,7 @@
     if (!p || p.lat == null) return;
     var size = map.getSize();
     if (!size || !size.x) { map.invalidateSize(); size = map.getSize(); }
-    var ov = mmBottomUiH();
-    var topPad = 86;
-    var visH = Math.max(160, size.y - ov - topPad);
-    var shiftY = (size.y / 2) - (topPad + visH / 2);
+    var shiftY = mmPinShiftY();
     var zoom = Math.min(15, Math.max(map.getMinZoom(), p.zoom || 8));
     var pt = map.project([p.lat, p.lng], zoom);
     pt.y += shiftY;
@@ -4503,19 +4759,11 @@
     if (!p || p.lat == null) return;
     if (initial) {
       var b = L.latLngBounds(em.pins.map(function (q) { return [q.lat, q.lng]; }));
-      var ov = mmBottomUiH();
-      map.invalidateSize();
-      map.fitBounds(b, { paddingTopLeft: L.point(42, 104), paddingBottomRight: L.point(42, ov + 14), maxZoom: 9.25, animate: false });
-      mmLiveSyncArrows();
-      mmLiveSyncActive();
+      mmLiveFitBounds(b, false);
       return;
     }
-    // 카드·상단 토글에 가리지 않는 지도 영역의 가운데로 핀이 오게 목표 중심을 살짝 보정
-    var size = map.getSize();
-    var ov = mmBottomUiH();
-    var topPad = 86;
-    var visH = Math.max(160, size.y - ov - topPad);
-    var shiftY = (size.y / 2) - (topPad + visH / 2);
+    // 카드·상단 토글에 가리지 않는 지도 영역의 가운데로 핀과 말풍선이 오게 목표 중심을 보정
+    var shiftY = mmPinShiftY();
     function shifted(zoom) {
       var pt = map.project([p.lat, p.lng], zoom);
       pt.y += shiftY;
@@ -4741,8 +4989,7 @@
     { id: 'tts-btn', label: '오디오 듣기', row: 1 },
     { id: 'memo-btn', label: '내 메모', row: 0 },
     { id: 'v-map-btn', label: '사건 지도', row: 1 },
-    { id: 'ref-all-btn', label: '성경 원문·출처', row: 0 },
-    { id: 'done-btn', label: '통독 완료', row: 0 }
+    { id: 'ref-all-btn', label: '성경 원문·출처', row: 0 }
   ];
   function todayYmd() {
     var d = new Date();
@@ -4759,6 +5006,9 @@
     var vw = window.innerWidth || document.documentElement.clientWidth;
     var vh = window.innerHeight || document.documentElement.clientHeight;
     layer.innerHTML = '';
+    var GAP = [12, 58];        // 행 0(버튼 가까이) · 행 1(한 줄 위)
+    var ARROW_H = 18;          // 화살표(16px) + 여백
+    var placed = [[], []];     // 행별 말풍선 가로 범위(겹침 방지)
     COACH_TARGETS.forEach(function (t) {
       var btn = $(t.id);
       if (!btn) return;
@@ -4767,28 +5017,49 @@
       var item = document.createElement('div');
       item.className = 'coach-item';
       item.setAttribute('data-coach-for', t.id);
-      item.innerHTML = '<div class="coach-bubble">' + esc(t.label) + '</div>' +
-        '<svg class="coach-arrow" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1v10.2"/><path class="ca-head" d="M2.7 8.4h8.6L7 13Z"/></svg>';
+      var bubble = document.createElement('div');
+      bubble.className = 'coach-bubble';
+      bubble.textContent = t.label;
+      item.appendChild(bubble);
       layer.appendChild(item);
-      var bubble = item.querySelector('.coach-bubble');
-      var bw = bubble ? bubble.getBoundingClientRect().width : 60;
+      // 실제 버튼 중앙 X — 화살표는 항상 이 좌표에 꽂힌다
       var cx = r.left + r.width / 2;
+      var bw = bubble.getBoundingClientRect().width || 60;
+      // 말풍선 박스만 화면 안으로 클램핑(화살표는 실제 버튼 X 유지)
       var left = clamp(cx, bw / 2 + 8, vw - bw / 2 - 8);
-      var gap = (t.row === 0) ? 12 : 60;
+      var box = { x1: left - bw / 2 - 6, x2: left + bw / 2 + 6 };
+      var row = t.row === 1 ? 1 : 0;
+      var hits = function (ri) {
+        return placed[ri].some(function (b) { return !(box.x2 < b.x1 || box.x1 > b.x2); });
+      };
+      if (hits(row)) {
+        var alt = row === 0 ? 1 : 0;
+        if (!hits(alt)) row = alt;
+      }
+      placed[row].push(box);
       item.style.left = left + 'px';
-      item.style.bottom = ((vh - r.top) + gap) + 'px';
+      item.style.bottom = ((vh - r.top) + GAP[row] + ARROW_H) + 'px';
+      var ar = document.createElement('div');
+      ar.className = 'coach-arrow-wrap';
+      ar.setAttribute('data-coach-arrow-for', t.id);
+      ar.innerHTML = '<svg class="coach-arrow" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1v10.2"/><path class="ca-head" d="M2.7 8.4h8.6L7 13Z"/></svg>';
+      ar.style.left = cx + 'px';
+      ar.style.bottom = ((vh - r.top) + GAP[row]) + 'px';
+      layer.appendChild(ar);
     });
   }
   function openCoach() {
     var mark = $('coach-mark');
     if (!mark || !state.viewerOpen || !state.current) return;
     mark.hidden = false;
+    if ($('viewer')) $('viewer').classList.add('coach-active');
     layoutCoach();
   }
   function closeCoach(save) {
     var mark = $('coach-mark');
     if (!mark || mark.hidden) return;
     mark.hidden = true;
+    if ($('viewer')) $('viewer').classList.remove('coach-active');
     if (save) coachMarkSeen();
   }
   function maybeShowCoach() {
@@ -4811,6 +5082,7 @@
       state.animDir = '';
       state.step = bm ? clamp(Number(bm.page) || 0, 0, Math.max(0, stepDefs().length - 1)) : 0;
       state.viewerOpen = true;
+      readReset();
       hideHlUi();
       $('viewer').hidden = false;
       $('v-scroll').style.overflow = '';
@@ -4875,6 +5147,7 @@
   function renderViewer(resetScroll) {
     var it = state.current;
     if (!it) return;
+    readEnsure();
     var defs = stepDefs();
     var total = defs.length;
     state.step = clamp(state.step, 0, Math.max(0, total - 1));
@@ -4926,6 +5199,7 @@
     updateRefAllBtn();
     updateTtsBtnState();
     refreshSegHighlightAfterRender();
+    readAfterRender();
   }
   // 흰 종이 흑백/단색 선화만 다크 모드 반전 대상(.img-scan)으로 표시.
   // 채도(max-min) 있는 컬러 픽셀 비율이 일정 이상(>12%)이거나 색기 있는 픽셀(tint>12)이 많으면
@@ -5020,6 +5294,7 @@
     state.mode = mode;
     state.step = 0;
     state.animDir = '';
+    readReset();
     updateViewerHeader();
     renderViewer(true);
     scheduleBookmarkSave();
@@ -5358,11 +5633,31 @@
     if (c > 0) return (c > 1 ? c + '독 완료' : '통독 완료') + ' ✓ · 다시 풀기';
     return '통독 체크 · 퀴즈 풀기';
   }
+  /* 마지막 페이지 통독 체크 버튼 상태 — 정독(전 페이지 끝까지 스크롤) 전에는 잠금,
+     다른 편보다 회독이 앞서면(count > minCount) 복습 퀴즈 전용 */
+  function doneCtaState(it) {
+    var c = doneCount(it ? it.id : '');
+    var review = c > minDoneCount();
+    if (review) {
+      return { main: '복습 퀴즈 풀기', hint: readUnlockHint(), locked: false, isDone: true, review: true };
+    }
+    if (readAllDone()) {
+      return { main: doneCtaLabel(c), hint: '', locked: false, isDone: c > 0, review: false };
+    }
+    var n = readVisitedCount(), total = readTotalPages();
+    var hint = (c > 0 ? (c + 1) + '독째 · ' : '') + '모든 페이지를 끝까지 읽으면 열려요 (' + n + '/' + total + ' 페이지 읽음)';
+    return { main: doneCtaLabel(c), hint: hint, locked: true, isDone: c > 0, review: false };
+  }
+  function doneCtaClass(s) {
+    return 'done-cta' + (s.isDone ? ' is-done' : '') + (s.locked ? ' is-locked' : '') + (s.review ? ' is-review' : '');
+  }
   function doneCtaHtml(it) {
-    var c = doneCount(it.id);
-    return '<button type="button" class="done-cta' + (c > 0 ? ' is-done' : '') + '" data-done-cta aria-label="' + (c > 0 ? '통독 완료 · 퀴즈 다시 풀기' : '통독 체크하고 퀴즈 풀기') + '">' +
-      '<span class="done-cta-main">' + doneCtaLabel(c) + '</span>' +
-      '</button>';
+    var s = doneCtaState(it);
+    return '<div class="done-cta-wrap">' +
+      '<button type="button" class="' + doneCtaClass(s) + '" data-done-cta' + (s.locked ? ' disabled aria-disabled="true"' : '') + ' aria-label="' + esc(s.main) + '">' +
+      '<span class="done-cta-main">' + esc(s.main) + '</span></button>' +
+      (s.hint ? '<div class="done-cta-hint" data-done-hint>' + esc(s.hint) + '</div>' : '') +
+      '</div>';
   }
   function renderCard(def, idx, total) {
     var it = state.current;
@@ -5378,7 +5673,7 @@
       case 'cross': h = renderCrossCard(it, idx); break;
       default: h = ''; break;
     }
-    // 마지막 페이지 맨 아래 — 주황색 통독 체크(퀴즈) 유도 버튼
+    // 마지막 페이지 맨 아래 — 통독 체크(퀴즈) 유도 버튼
     if (total > 0 && idx === total - 1) h += doneCtaHtml(it);
     return h;
   }
@@ -5640,26 +5935,43 @@
      ============================================================ */
   function updateDoneBtn() {
     var it = state.current;
-    var btn = $('done-btn');
     if (!it) return;
-    var c = doneCount(it.id);
-    btn.setAttribute('done', c > 0 ? '1' : '0');
-    btn.setAttribute('data-count', String(c));
-    btn.setAttribute('aria-pressed', c > 0 ? 'true' : 'false');
-    var lbl = c > 0 ? (c + '독 완료됨 · 누르면 ' + (c + 1) + '독') : '읽기 완료';
-    btn.setAttribute('aria-label', lbl);
-    btn.setAttribute('title', lbl);
+    // 하단 바의 ✓ 버튼은 제거됨(마지막 페이지 통독 체크 버튼으로 일원화) — 남아 있으면 동기화만 한다.
+    var btn = $('done-btn');
+    if (btn) {
+      var c = doneCount(it.id);
+      btn.setAttribute('done', c > 0 ? '1' : '0');
+      btn.setAttribute('data-count', String(c));
+      btn.setAttribute('aria-pressed', c > 0 ? 'true' : 'false');
+      var lbl = c > 0 ? (c + '독 완료됨 · 누르면 ' + (c + 1) + '독') : '읽기 완료';
+      btn.setAttribute('aria-label', lbl);
+      btn.setAttribute('title', lbl);
+    }
     updateDoneCta();
   }
   function updateDoneCta() {
     var it = state.current;
     var btn = document.querySelector('#v-content [data-done-cta]');
     if (!it || !btn) return;
-    var c = doneCount(it.id);
-    btn.classList.toggle('is-done', c > 0);
-    btn.setAttribute('aria-label', c > 0 ? '통독 완료 · 퀴즈 다시 풀기' : '통독 체크하고 퀴즈 풀기');
+    var s = doneCtaState(it);
+    btn.className = doneCtaClass(s);
+    btn.disabled = !!s.locked;
+    if (s.locked) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled');
+    btn.setAttribute('aria-label', s.main);
     var main = btn.querySelector('.done-cta-main');
-    if (main) main.textContent = doneCtaLabel(c);
+    if (main) main.textContent = s.main;
+    var hint = document.querySelector('#v-content [data-done-hint]');
+    if (s.hint) {
+      if (!hint) {
+        hint = document.createElement('div');
+        hint.className = 'done-cta-hint';
+        hint.setAttribute('data-done-hint', '');
+        if (btn.parentNode) btn.parentNode.insertBefore(hint, btn.nextSibling);
+      }
+      hint.textContent = s.hint;
+    } else if (hint && hint.parentNode) {
+      hint.parentNode.removeChild(hint);
+    }
   }
   function updateMemoDot() {
     var it = state.current;
@@ -5733,9 +6045,17 @@
   function openDoneModal() {
     var it = state.current;
     if (!it) return;
+    var review = isReviewOnly(it);
+    // 복습 전용(다른 편을 마저 읽기 전)이 아니면 모든 페이지를 끝까지 읽어야 열린다
+    if (!review && !readAllDone()) {
+      showToast('모든 페이지를 끝까지 읽으면 열려요 (' + readVisitedCount() + '/' + readTotalPages() + ')');
+      updateDoneCta();
+      return;
+    }
     hideHlUi();
     var items = buildQuizSet(it);
     state.quiz.open = true;
+    state.quiz.review = !!review;
     state.quiz.mode = items.length ? 'quiz' : 'confirm';
     state.quiz.items = items;
     state.quiz.answered = {};
@@ -5753,6 +6073,7 @@
     state.quiz.graded = false;
     state.quiz.passed = false;
     state.quiz.busy = false;
+    state.quiz.review = false;
     $('done-modal').hidden = true;
   }
   function updateDoneModalActions() {
@@ -5772,6 +6093,8 @@
       } else {
         h += '<button type="button" class="primary-btn dm-primary" data-dm="close">닫기</button>';
       }
+    } else if (q.review) {
+      h += '<button type="button" class="primary-btn dm-primary" data-dm="close">닫기</button>';
     } else {
       h += '<button type="button" class="ghost-btn dm-ghost" data-dm="close">닫기</button>';
       h += '<button type="button" class="primary-btn dm-primary" id="dm-confirm">' + (c + 1) + '독 완료하기</button>';
@@ -5782,18 +6105,21 @@
     var q = state.quiz;
     if (q.mode === 'quiz') {
       var n = q.items.length;
+      if (q.review) return '복습 퀴즈 · 랜덤 ' + n + '문제 · 독수(회독)에는 반영되지 않아요';
       return '랜덤 ' + n + '문제 · ' + n + '/' + n + ' 모두 맞혀야 ' + (c + 1) + '독 완료';
     }
+    if (q.review) return '복습 모드예요. 독수(회독)에는 반영되지 않아요.';
     return '마지막 페이지까지 읽었어요. ' + (c > 0 ? (c + '독 완료됨 · 다음은 ' + (c + 1) + '독') : '1독 완료로 기록합니다.');
   }
   function renderDoneModal() {
     var it = state.current, q = state.quiz;
     if (!it) return;
     var c = doneCount(it.id);
-    $('dm-kicker').textContent = q.mode === 'quiz' ? '읽기 확인 퀴즈' : '읽기 완료';
+    $('dm-kicker').textContent = q.mode === 'quiz' ? (q.review ? '복습 퀴즈' : '읽기 확인 퀴즈') : (q.review ? '복습' : '읽기 완료');
     $('dm-title').textContent = pad2(it.no) + ' · ' + it.title;
     $('dm-sub').textContent = doneModalSubText(it, c);
     var body = '';
+    if (q.review) body += '<div class="dm-review-note">' + esc(readUnlockHint()) + '</div>';
     if (q.mode === 'quiz') {
       body += '<div class="dm-count" id="dm-count">0 / ' + q.items.length + ' 답 선택</div>';
       q.items.forEach(function (item, qi) {
@@ -5806,6 +6132,8 @@
         });
         body += '</div><div class="dm-explain" data-explain="' + qi + '" hidden></div></div>';
       });
+    } else if (q.review) {
+      body += '<div class="dm-confirm">‘' + esc(it.title) + '’ 복습 모드예요. 독수(회독)에는 반영되지 않습니다.</div>';
     } else {
       body += '<div class="dm-confirm">‘' + esc(it.title) + '’ ' + (c > 0 ? (c + '독 완료한 편이에요. ') : '') + '마지막 페이지까지 읽었으면 완료로 기록할게요.</div>';
     }
@@ -5862,21 +6190,27 @@
     if (correct === full) {
       q.passed = true;
       res.className = 'dm-result pass';
-      res.innerHTML = '<b>' + correct + ' / ' + full + ' · 만점 통과!</b><span>읽기 확인을 마쳤어요. ' + (doneCount(it.id) + 1) + '독 완료로 기록하는 중…</span>';
-      completeRecipe().then(function (cnt) {
-        if (state.quiz.open) {
-          res.innerHTML = '<b>' + correct + ' / ' + full + ' · 만점 통과 — ' + cnt + '독 완료!</b><span>전체 진도에 반영했어요.</span>';
-          updateDoneModalActions();
-        }
-      }).catch(function () {
-        q.passed = false;
-        res.className = 'dm-result fail';
-        res.innerHTML = '<b>완료로 저장하지 못했어요</b><span>잠시 후 마지막 페이지에서 ✓를 눌러 다시 시도해 주세요.</span>';
-        if (state.quiz.open) updateDoneModalActions();
-      });
+      if (q.review) {
+        // 복습 퀴즈 — 만점이어도 독수(회독)는 올라가지 않는다
+        res.innerHTML = '<b>' + correct + ' / ' + full + ' · 복습 통과!</b><span>복습은 독수(회독)에 반영되지 않아요. ' + esc(readUnlockHint()) + '</span>';
+        updateDoneModalActions();
+      } else {
+        res.innerHTML = '<b>' + correct + ' / ' + full + ' · 만점 통과!</b><span>읽기 확인을 마쳤어요. ' + (doneCount(it.id) + 1) + '독 완료로 기록하는 중…</span>';
+        completeRecipe().then(function (cnt) {
+          if (state.quiz.open) {
+            res.innerHTML = '<b>' + correct + ' / ' + full + ' · 만점 통과 — ' + cnt + '독 완료!</b><span>전체 진도에 반영했어요.</span>';
+            updateDoneModalActions();
+          }
+        }).catch(function () {
+          q.passed = false;
+          res.className = 'dm-result fail';
+          res.innerHTML = '<b>완료로 저장하지 못했어요</b><span>잠시 후 마지막 페이지의 통독 체크 버튼으로 다시 시도해 주세요.</span>';
+          if (state.quiz.open) updateDoneModalActions();
+        });
+      }
     } else {
       res.className = 'dm-result fail';
-      res.innerHTML = '<b>' + correct + ' / ' + full + ' · 아직 통과하지 못했어요</b><span>5문제를 모두 맞혀야 완료됩니다. 본문을 다시 읽고 마지막 페이지에서 ✓를 눌러 새 문제로 도전해 주세요.</span>';
+      res.innerHTML = '<b>' + correct + ' / ' + full + ' · 아직 통과하지 못했어요</b><span>' + (q.review ? '복습 퀴즈는 ' : '') + '5문제를 모두 맞혀야 ' + (q.review ? '통과' : '완료') + '됩니다. 본문을 다시 읽고 마지막 페이지의 통독 체크 버튼을 눌러 새 문제로 도전해 주세요.</span>';
       updateDoneModalActions();
     }
     try { res.scrollIntoView({ block: 'nearest' }); } catch (e) {}
@@ -5884,6 +6218,8 @@
   function completeRecipe() {
     var it = state.current;
     if (!it) return Promise.reject(new Error('no current recipe'));
+    // 다른 편들을 마저 읽기 전(count > minCount)에는 회독을 올리지 않는다
+    if (doneCount(it.id) > minDoneCount()) return Promise.reject(new Error('review only'));
     var count = doneCount(it.id) + 1;
     var nowIso = todayIso();
     var completed = {};
@@ -5898,13 +6234,15 @@
     if (state.bookmarkTimer) { clearTimeout(state.bookmarkTimer); state.bookmarkTimer = null; }
     state.bookmarkDirty = false;
     var btn = $('done-btn');
-    btn.disabled = true;
+    if (btn) btn.disabled = true;
     return fsCommit(progressDocPath(), { completed: completed, bookmarks: bm, updatedAt: nowIso }, ['completed', 'bookmarks', 'updatedAt'])
       .then(function () {
         state.progress.completed = completed;
         state.progress.bookmarks = bm;
         state.progress.updatedAt = nowIso;
-        btn.disabled = false;
+        if (btn) btn.disabled = false;
+        // 다음 회독은 다시 1페이지부터 끝까지 스크롤해야 인정된다
+        state.read = { key: readKeyFor(it), visited: {} };
         updateDoneBtn();
         renderToday();
         renderToc();
@@ -5912,7 +6250,7 @@
         return count;
       })
       .catch(function (e) {
-        btn.disabled = false;
+        if (btn) btn.disabled = false;
         showToast('저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
         throw e;
       });
@@ -5973,7 +6311,7 @@
     }
     if (t.id === 'dm-reread') {
       closeDoneModal();
-      showToast('본문을 다시 읽고 마지막 페이지에서 ✓를 눌러 주세요');
+      showToast('본문을 다시 읽고 마지막 페이지의 통독 체크 버튼을 눌러 주세요');
       return;
     }
     if (t.getAttribute('data-dm') === 'close') { closeDoneModal(); return; }
@@ -7409,6 +7747,20 @@
     if ($('v-help-btn')) $('v-help-btn').addEventListener('click', function () { openCoach(); });
     if ($('coach-mark')) $('coach-mark').addEventListener('click', function () { closeCoach(true); });
     window.addEventListener('resize', function () { if (coachOpen()) layoutCoach(); });
+    // iOS Safari / PWA — Google 로그인 창·리다이렉트에서 돌아왔을 때 즉시 상태 확인
+    window.addEventListener('pageshow', function () { resumeGoogleOnReturn(); });
+    window.addEventListener('focus', function () { resumeGoogleOnReturn(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') resumeGoogleOnReturn();
+    });
+    // 코치마크가 떠 있는 동안 — 하단 바(오버레이 위로 올라온 스포트라이트) 탭은 버튼을 실행하지 않고 안내만 닫는다
+    var coachBarWrap = document.querySelector('.v-bottom-wrap');
+    if (coachBarWrap) coachBarWrap.addEventListener('click', function (e) {
+      if (!coachOpen()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      closeCoach(true);
+    }, true);
     if ($('ref-all-btn')) $('ref-all-btn').addEventListener('click', openRefList);    if ($('ref-all-btn')) $('ref-all-btn').addEventListener('click', openRefList);
 
     // 헤더
@@ -7479,7 +7831,8 @@
     // 뷰어 하단
     $('v-prev').addEventListener('click', function () { goStep(state.step - 1, 'prev'); });
     $('v-next').addEventListener('click', function () { goStep(state.step + 1, 'next'); });
-    $('done-btn').addEventListener('click', toggleDone);
+    // 정독 추적 — 본문 스크롤이 페이지 끝에 닿으면 그 페이지를 읽음으로 표시
+    $('v-scroll').addEventListener('scroll', readOnScroll, { passive: true });
     $('done-modal').addEventListener('click', onDoneModalClick);
     $('done-backdrop').addEventListener('click', closeDoneModal);
     $('memo-btn').addEventListener('click', openMemo);
