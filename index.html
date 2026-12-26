@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-1845">
+<meta name="app-version" content="20261226-1941">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon4">
@@ -1931,6 +1931,71 @@
   .ap-row-done { padding: 8px 10px; }
   .ap-row-done .ap-name { font-size: 12.5px; font-weight: 700; }
 
+  /* ============================================================
+     천지창조 인터랙티브 3D — r01 '창조' 섹션 전용 (매트 블랙 + 샴페인 골드)
+     ============================================================ */
+  .cr-card { --cr-gold: #D9BD8E; --cr-gold-hi: #F1DDB4; --cr-ink: #F6F0E1; --cr-black: #070709; position: relative; margin: 18px 0 24px; border-radius: 10px; border: 1px solid rgba(217, 189, 142, .30); background: var(--cr-black); overflow: hidden; box-shadow: 0 0 0 1px rgba(217, 189, 142, .06), 0 20px 42px -20px rgba(0, 0, 0, .65); }
+  .cr-stage { position: relative; aspect-ratio: 16 / 10; width: 100%; background: #030304; overflow: hidden; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  .cr-stage:focus-visible { box-shadow: inset 0 0 0 2px rgba(241, 221, 180, .7); }
+  .cr-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .cr-veil { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 50% 40%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, .52) 100%), linear-gradient(to top, rgba(3, 3, 4, .78) 0%, rgba(3, 3, 4, .20) 22%, rgba(3, 3, 4, 0) 40%); }
+  .cr-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(60% 60% at 50% 46%, rgba(255, 240, 200, .85), rgba(255, 220, 150, 0) 70%); }
+  .cr-flash.go { animation: crFlash .9s ease-out both; }
+  @keyframes crFlash { 0% { opacity: 0; } 12% { opacity: .85; } 100% { opacity: 0; } }
+  .cr-topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 0 12px; pointer-events: none; }
+  .cr-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 700; letter-spacing: .09em; color: var(--cr-gold); text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+  .cr-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--cr-gold); box-shadow: 0 0 8px rgba(217, 189, 142, .9); flex: 0 0 auto; }
+  .cr-expand { pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid rgba(217, 189, 142, .36); background: rgba(10, 10, 12, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--cr-gold-hi); font-size: 10.5px; font-weight: 700; letter-spacing: -.01em; transition: transform .15s ease, background .2s ease; }
+  .cr-expand:active { transform: scale(.96); background: rgba(30, 26, 18, .7); }
+  .cr-expand .cr-ico { width: 12px; height: 12px; display: block; }
+  .cr-hint { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; pointer-events: none; opacity: 1; transform: scale(1); transition: opacity .55s ease, transform .55s ease; }
+  .cr-card:not([data-stage="0"]) .cr-hint { opacity: 0; transform: scale(.94); }
+  .cr-hint-orb { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(217, 189, 142, .55); display: flex; align-items: center; justify-content: center; }
+  .cr-hint-orb::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid rgba(217, 189, 142, .5); animation: crPulse 2.6s ease-out infinite; }
+  .cr-hint-orb::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--cr-gold-hi); box-shadow: 0 0 14px rgba(241, 221, 180, .95); }
+  @keyframes crPulse { 0% { transform: scale(1); opacity: .75; } 70% { transform: scale(1.75); opacity: 0; } 100% { transform: scale(1.75); opacity: 0; } }
+  .cr-hint-txt { font-size: 12.5px; font-weight: 600; letter-spacing: .04em; color: var(--cr-ink); text-shadow: 0 1px 12px rgba(0, 0, 0, .85); }
+  .cr-sub { position: absolute; left: 50%; bottom: 11px; z-index: 3; max-width: calc(100% - 20px); transform: translateX(-50%) translateY(6px); opacity: 0; transition: opacity .45s ease, transform .45s ease; pointer-events: none; will-change: opacity, transform; }
+  .cr-sub.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .cr-sub-in { display: inline-flex; align-items: baseline; gap: 7px; max-width: 100%; padding: 5px 12px 5.5px; border-radius: 999px; background: rgba(7, 7, 9, .58); border: 1px solid rgba(233, 214, 170, .18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); white-space: nowrap; }
+  .cr-sub-q { font-size: 12px; font-weight: 600; letter-spacing: -.01em; color: #F8F1E0; }
+  .cr-sub-sep { color: rgba(217, 189, 142, .55); font-size: 10px; }
+  .cr-sub-r { font-size: 10px; font-weight: 700; letter-spacing: .01em; color: var(--cr-gold); white-space: nowrap; }
+  .cr-chips { display: flex; align-items: center; gap: 4px; padding: 8px 8px 9px; border-top: 1px solid rgba(233, 214, 170, .13); background: linear-gradient(180deg, #0C0C0F, #08080A); overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .cr-chips::-webkit-scrollbar, .cr3d-m-chips::-webkit-scrollbar { display: none; }
+  .cr-chip { flex: 0 0 auto; height: 30px; padding: 0 9px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: #979184; font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; transition: color .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; }
+  .cr-chip:active { opacity: .8; }
+  .cr-chip.on { color: #1A1408; background: linear-gradient(180deg, #F3DFB4, #D6B985); border-color: rgba(255, 240, 205, .5); box-shadow: 0 2px 12px rgba(217, 189, 142, .30); }
+  .cr-next { flex: 0 0 auto; margin-left: auto; height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(217, 189, 142, .34); background: rgba(217, 189, 142, .08); color: var(--cr-gold-hi); font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; transition: background .2s ease; }
+  .cr-next:active { background: rgba(217, 189, 142, .2); }
+  .cr-card.cr-fallback .cr-stage::after { content: '이 브라우저에서는 3D를 표시할 수 없어요'; position: absolute; left: 0; right: 0; bottom: 46%; z-index: 1; text-align: center; font-size: 11px; font-weight: 600; color: rgba(233, 224, 205, .55); pointer-events: none; }
+
+  /* 크게 보기 모달 — 전체 화면 */
+  .cr3d-modal { --cr-gold: #D9BD8E; --cr-gold-hi: #F1DDB4; --cr-panel-h: 196px; position: fixed; inset: 0; z-index: 110; background: #040406; color: #F5EFE2; display: flex; flex-direction: column; }
+  .cr3d-modal[hidden] { display: none !important; }
+  .cr3d-modal.open { animation: crModalIn .3s ease both; }
+  @keyframes crModalIn { from { opacity: 0; } to { opacity: 1; } }
+  .cr3d-m-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; background: #040406; }
+  .cr3d-m-stage:active { cursor: grabbing; }
+  .cr3d-m-top { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 0 16px; pointer-events: none; }
+  .cr3d-m-title { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: var(--cr-gold); text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+  .cr3d-m-title b { font-weight: 800; letter-spacing: .06em; }
+  .cr3d-m-dim { font-weight: 600; letter-spacing: .02em; color: rgba(233, 220, 194, .5); font-size: 10.5px; }
+  .cr3d-m-close { pointer-events: auto; width: 38px; height: 38px; border-radius: 50%; background: rgba(18, 18, 22, .55); border: 1px solid rgba(233, 214, 170, .24); color: #F3EBD9; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .cr3d-m-hint { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--cr-panel-h) + 64px); transform: translateX(-50%); z-index: 3; font-size: 10px; font-weight: 600; letter-spacing: .03em; color: rgba(233, 224, 205, .5); white-space: nowrap; pointer-events: none; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+  .cr3d-m-sub { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--cr-panel-h) + 14px); z-index: 4; max-width: calc(100% - 24px); transform: translateX(-50%) translateY(7px); opacity: 0; transition: opacity .45s ease, transform .45s ease; pointer-events: none; will-change: opacity, transform; }
+  .cr3d-m-sub.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .cr3d-m-sub .cr-sub-in { padding: 7px 15px 8px; background: rgba(7, 7, 9, .55); border-color: rgba(233, 214, 170, .2); }
+  .cr3d-m-sub .cr-sub-q { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .cr3d-m-sub .cr-sub-r { font-size: 11.5px; }
+  .cr3d-m-sub .cr-sub-sep { font-size: 12px; }
+  .cr3d-m-panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 26px 14px calc(env(safe-area-inset-bottom, 0px) + 14px); background: linear-gradient(to top, rgba(4, 4, 6, .96) 0%, rgba(4, 4, 6, .86) 62%, rgba(4, 4, 6, .46) 86%, rgba(4, 4, 6, 0) 100%); }
+  .cr3d-m-day { font-size: 21px; font-weight: 800; letter-spacing: -.03em; color: #F9F3E4; text-shadow: 0 2px 14px rgba(0, 0, 0, .6); }
+  .cr3d-m-fact { margin-top: 5px; font-size: 12px; line-height: 1.55; font-weight: 500; color: #B5AD9D; word-break: keep-all; }
+  .cr3d-m-chips { margin-top: 12px; display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .cr3d-m-chips .cr-chip { height: 34px; padding: 0 13px; font-size: 12px; letter-spacing: -.01em; border-color: rgba(233, 214, 170, .16); }
+  .cr3d-m-chips .cr-chip.on { border-color: rgba(255, 240, 205, .5); }
+
 </style>
 </head>
 <body>
@@ -2427,6 +2492,30 @@
   <div class="sheet install-sheet" role="dialog" aria-modal="true" aria-label="홈 화면에 추가 안내">
     <div class="sheet-grab"></div>
     <div id="install-body"></div>
+  </div>
+</div>
+
+<!-- ============ 천지창조 인터랙티브 3D — 크게 보기 (r01 전용) ============ -->
+<div id="cr3d-modal" class="cr3d-modal" hidden role="dialog" aria-modal="true" aria-label="천지창조 인터랙티브 3D — 크게 보기">
+  <div id="cr3d-m-stage" class="cr3d-m-stage">
+    <div class="cr3d-m-hint">한 손가락으로 360° 회전 · 두 손가락으로 확대</div>
+    <div id="cr3d-m-sub" class="cr3d-m-sub" aria-live="polite"><span class="cr-sub-in"><span class="cr-sub-q" data-cr-q>“땅이 혼돈하고 공허하며”</span><span class="cr-sub-sep">·</span><span class="cr-sub-r" data-cr-r>창세기 1:2</span></span></div>
+  </div>
+  <div class="cr3d-m-top">
+    <div class="cr3d-m-title"><span class="cr-dot"></span><b>천지창조</b><span class="cr3d-m-dim">창세기 1:1~2:3</span></div>
+    <button id="cr3d-close" class="cr3d-m-close" type="button" aria-label="닫기">✕</button>
+  </div>
+  <div id="cr3d-m-panel" class="cr3d-m-panel">
+    <div id="cr3d-m-day" class="cr3d-m-day">혼돈과 공허</div>
+    <div id="cr3d-m-fact" class="cr3d-m-fact">아직 땅은 질서 없이 텅 비어 있고, 어둠이 깊은 물 위에 덮여 있었습니다.</div>
+    <div id="cr3d-m-chips" class="cr3d-m-chips" role="group" aria-label="창조의 날">
+      <button type="button" class="cr-chip on" data-cr-stage-btn="0" aria-pressed="true">혼돈</button>
+      <button type="button" class="cr-chip" data-cr-stage-btn="1" aria-pressed="false">1일</button>
+      <button type="button" class="cr-chip" data-cr-stage-btn="2" aria-pressed="false">2일</button>
+      <button type="button" class="cr-chip" data-cr-stage-btn="3" aria-pressed="false">3일</button>
+      <button type="button" class="cr-chip" data-cr-stage-btn="4" aria-pressed="false">4일</button>
+      <button type="button" class="cr-chip" data-cr-stage-btn="5" aria-pressed="false">5·6일</button>
+    </div>
   </div>
 </div>
 
@@ -5607,6 +5696,7 @@
   }
   function closeViewer(silent) {
     if (!state.viewerOpen && $('viewer').hidden) return;
+    creation3dTeardown();
     closeMapModal();
     closeRefModal();
     closeDoneModal();
@@ -5706,6 +5796,7 @@
     updateTtsBtnState();
     refreshSegHighlightAfterRender();
     readAfterRender();
+    syncCreation3d();
   }
   // 흰 종이 흑백/단색 선화만 다크 모드 반전 대상(.img-scan)으로 표시.
   // 채도(max-min) 있는 컬러 픽셀 비율이 일정 이상(>12%)이거나 색기 있는 픽셀(tint>12)이 많으면
@@ -6302,6 +6393,54 @@
     }
     return '<details class="note-card"><summary><span class="nc-ico" aria-hidden="true"></span><span class="nc-term">' + esc(n.term || n.title || '') + '</span>' + sub + '<span class="nc-chev">▾</span></summary><div class="note-body">' + body + '</div></details>';
   }
+  /* ============================================================
+     천지창조 인터랙티브 3D — r01 '창조' 섹션 전용 (assets/creation3d.js 지연 로드)
+     · 본문·유물 이미지·EVENT_MAPS·audioSegs 는 건드리지 않고 카드 DOM 만 끼워 넣는다.
+     · SEG_SELECTOR / HL_SELECTOR 밖의 요소라 읽어주기 문장 수·형광펜 앵커에 영향 없음.
+     ============================================================ */
+  var _cr3dModule = null;
+  var _cr3dLoading = null;
+  function creation3dCardHtml() {
+    var chips = [['0', '혼돈'], ['1', '1일'], ['2', '2일'], ['3', '3일'], ['4', '4일'], ['5', '5·6일']];
+    var h = '<div class="cr-card" data-cr3d="r01" data-stage="0" aria-label="천지창조 인터랙티브 3D">';
+    h += '<div class="cr-stage" data-cr-stage role="button" tabindex="0" aria-label="천지창조 인터랙티브 3D — 탭하면 다음 날로">';
+    h += '<canvas class="cr-canvas" data-cr-canvas aria-hidden="true"></canvas>';
+    h += '<div class="cr-veil" aria-hidden="true"></div>';
+    h += '<div class="cr-flash" data-cr-flash aria-hidden="true"></div>';
+    h += '<div class="cr-topbar"><span class="cr-kicker"><span class="cr-dot"></span>천지창조 · 인터랙티브 3D</span>' +
+      '<button type="button" class="cr-expand" data-cr-expand aria-label="천지창조 3D 크게 보기"><svg class="cr-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 2.4h4v4M13.6 2.4 8.4 7.6M6.4 13.6h-4v-4M2.4 13.6l5.2-5.2"/></svg>3D 크게 보기</button></div>';
+    h += '<div class="cr-hint" data-cr-hint><span class="cr-hint-orb" aria-hidden="true"></span><span class="cr-hint-txt">탭하여 창조 시작</span></div>';
+    h += '<div class="cr-sub" data-cr-sub aria-live="polite"><span class="cr-sub-in"><span class="cr-sub-q" data-cr-q>“땅이 혼돈하고 공허하며”</span><span class="cr-sub-sep">·</span><span class="cr-sub-r" data-cr-r>창세기 1:2</span></span></div>';
+    h += '</div>';
+    h += '<div class="cr-chips" data-cr-chips role="group" aria-label="창조의 날">';
+    chips.forEach(function (c, i) {
+      h += '<button type="button" class="cr-chip' + (i === 0 ? ' on' : '') + '" data-cr-stage-btn="' + c[0] + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' + c[1] + '</button>';
+    });
+    h += '<button type="button" class="cr-next" data-cr-next>다음 날 ›</button>';
+    h += '</div></div>';
+    return h;
+  }
+  function creation3dTeardown() {
+    if (_cr3dModule && _cr3dModule.unmountCard) { try { _cr3dModule.unmountCard(); } catch (e) {} }
+  }
+  function syncCreation3d() {
+    creation3dTeardown();
+    var host = document.querySelector('#v-content .cr-card[data-cr3d]');
+    if (!host || !state.current || state.current.id !== 'r01') return;
+    var go = function (mod) {
+      if (!document.body.contains(host)) return;
+      try { mod.mount(host); } catch (e) {}
+    };
+    if (_cr3dModule) { go(_cr3dModule); return; }
+    if (!_cr3dLoading) {
+      _cr3dLoading = import('./assets/creation3d.js?v=' + encodeURIComponent(APP_VERSION)).then(function (m) {
+        _cr3dModule = m;
+        return m;
+      }).catch(function () { _cr3dLoading = null; return null; });
+    }
+    _cr3dLoading.then(function (m) { if (m) go(m); });
+  }
+
   function renderSectionCard(it, sIdx, idx) {
     var s = it.sections[sIdx];
     var no = s.no;
@@ -6313,6 +6452,8 @@
       '<div class="sec-badges"><span class="pill gold">' + esc(s.scripture) + '</span>' + (s.badge ? '<span class="sec-badge">' + esc(s.badge) + '</span>' : '') + '</div>' +
       '</div></div>';
     if (s.keyLine) h += '<div class="keyline"><span class="kl-mark">핵심</span><span data-tts data-raw="' + richAttr(s.keyLine) + '">' + fmt(s.keyLine) + '</span></div>';
+    // 천지창조 인터랙티브 3D — r01 첫 본문 섹션(창조) 상단, 핵심 요약 바로 아래
+    if (it.id === 'r01' && s.id === 's_creation') h += creation3dCardHtml();
     // 전환 미니 지도 — 지역·무대가 바뀌는 사건(섹션당 최대 1개). SEG_SELECTOR 밖의 button 이라 오디오 문장 수에 영향 없음
     var trMaps = (MINI_MAPS.trans && MINI_MAPS.trans[it.id]) || [];
     trMaps.forEach(function (tr) {

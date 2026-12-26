@@ -235,3 +235,18 @@
 - **Firestore**: 17편 모두 `bible_docent_items/rNN` PATCH `updateMask=['images','sections']` — 다른 필드 전부 보존(`audioSegs` 포함, 라이브 대조 17/17 에서 차이는 `audioSegs` 뿐 = 로컬 JSON 에 없는 라이브 전용 필드). 라이브 images 51 · 본문 이미지 34(편당 2) · 누락 파일 0.
 - **해상도**: 신규 41장 중 세로형(최장변 1500 기준) r01-gilgamesh 1392×1500·r05-amarna-megiddo 1239×1500·r08-mesha-stele 967×1500, 원본 소형 r04-paran-wadi 1000×750·r14-gallio-inscription 953×1007·r16-john-epistle-page 1150×1150 — 그 외 전부 가로 ≥1500px.
 - **검증**: 로컬·라이브 HTTP 200 + Playwright 17편 전수 이미지 로드(`naturalWidth>0`)·콘솔 오류 0·overflow 0 · 라이트/다크 스크린샷.
+
+## 14. 2026-12-26 19:41 — r01 '천지창조 인터랙티브 3D' 카드 (Three.js r170 로컬 번들·지연 로드) (v20261226-1941)
+- **위치**: `r01` 전체 모드 첫 본문 섹션(`s_creation`, 도슨트 01 '창조')의 `.keyline` 바로 아래, 첫 `p.para` 직전에 16:10 카드(`.cr-card`)를 끼워 넣는다(`creation3dCardHtml()` → `renderSectionCard()` 안에서 `it.id === 'r01' && s.id === 's_creation'` 일 때만). **본문·유물 이미지·EVENT_MAPS·audioSegs 는 건드리지 않는다.** 카드 DOM 은 `SEG_SELECTOR`/`HL_SELECTOR` 밖이고 `.tts-sent`·`[data-tts]`·`.para`·`.keyline` 을 만들지 않아 읽어주기 문장 수·형광펜 앵커에 영향 0.
+- **파일**: `assets/creation3d.js`(ES 모듈, 지연 로드) · `assets/vendor/three.module.min.js`(three r170 MIT, `three-LICENSE.txt`·`README.txt`) · `index.html` 의 `.cr-*`/`.cr3d-*` CSS · `#cr3d-modal` 마크업 · `syncCreation3d()`/`creation3dTeardown()` 훅(`renderViewer()` 끝에서 재마운트, `closeViewer()` 에서 정리). 모듈은 `#v-content .cr-card[data-cr3d]` 가 렌더될 때만 `import('./assets/creation3d.js?v=<APP_VERSION>')` → 초기 로딩 0.
+- **6단계** (`CR_STAGES`, 무사견 자막·팩트는 개역한글(1961) 창세기 1:1~2:3):
+  - `0 혼돈` “땅이 혼돈하고 공허하며” · 창세기 1:2 — 매트 블랙 심연 + 금빛 성운 입자(dust) + `탭하여 창조 시작` 안내. **행성 구체 없음**.
+  - `1일 빛` “빛이 있으라” · 창세기 1:3~5 — **행성 구체 없이** 심연 중심의 황금/백금빛 빛의 코어(`coreGlow`·`coreRays`·`coreStreak`) + 사방으로 터지는 폭발 파티클(520)·충격파 링. 탭/칩 진입 시 `burstT=0` → `uBurst` 로 폭발.
+  - `2일 궁창` “물 가운데 궁창이 있어” · 창세기 1:6~8 — 빛에서 물 구체가 뭉쳐 드러남(`sphere.scale` `ss(1.35,1.98,u)`), 사파이어 바다 + 프레넬 대기 셸(`atmoShell`) + 프레넬 샴페인 림. **궤도선·링 없음**.
+  - `3일 땅과 바다` “뭍이 드러나라” · 창세기 1:9~13 — 프래그먼트 셰이더에서 3D 심플렉스 fbm 4옥타브로 대륙을 픽셀 단위 무한 해상도로 실시간 생성(텍스처 0KB). 해안선은 `fwidth(h)` 화면공간 미분으로 픽셀 폭 안티앨리어싱(확대해도 계단/도트 없음) + 금빛 해안선(`coast`)·에메랄드/올리브 식생·금빛 스윕.
+  - `4일 해와 달과 별` “두 큰 광명을 만드사” · 창세기 1:14~19 — 태양 코어+코로나(빛줄기)·아나모픽 스트리크, 달이 궤도선 없이 자연스럽게 공전, 별 9000개가 `uCosmos` 로 순차 팝인·반짝임.
+  - `5·6일 생명과 안식` “우리의 형상을 따라” · 창세기 1:26~2:3 — 대륙 위로 금빛 생명 입자 1600개가 피어오름(같은 noise 로 land 판정) + 샴페인 골드 후광(`haloShell`·`haloGlow`, 링 없음).
+- **자막(시네마틱)**: 미니 카드 `.cr-sub` 와 모달 `#cr3d-m-sub` 모두 `transition: opacity .45s ease, transform .45s ease` — 단계 변경 시 `.on` 제거(페이드아웃 450ms) → 문구 교체 → 다음 프레임 `.on` 추가(페이드인). 문구 `“구절” · 창세기 x:y~z` 형식.
+- **UI**: 미니 카드 — 카드 내부 탭(0→1→2→…→5→0 순환), 하단 칩 `혼돈·1일·2일·3일·4일·5·6일`, `다음 날 ›`(마지막엔 `처음으로 ↺`), 우상단 `3D 크게 보기`. 모달(`#cr3d-modal`, z 110) — 전체 화면, 한 손가락 360° 드래그 회전(관성, 이벤트 `timeStamp` 기준)·두 손가락 핀치 줌(0.62~2.3)·휠 줌, 하단 패널(날 제목·팩트 1줄·칩), 자막은 패널 바로 위 중앙, 키보드 ←/→/Esc. **모달과 미니 카드는 캔버스·렌더러 하나를 공유**(모달 열면 캔버스를 `#cr3d-m-stage` 로 옮겨 붙이고 닫으면 되돌림). `window.BDCreation3D` = `{ mount, unmountCard, closeModal, getState, settle, STAGES }`.
+- **성능·정리**: 렌더러 `pixelRatio` = 모달 `min(devicePixelRatio, 2)` / 미니 `min(devicePixelRatio, 1.5)` (실기기에서 지속 저프레임일 때만 `adaptScale 0.8` 1회 — webdriver 테스트에선 끔). `IntersectionObserver` 로 미니 카드가 화면 밖이면 rAF 정지, `visibilitychange(hidden)` 정지, 모달 닫으면 미니만; 카드 언마운트·뷰어 닫기·모드/편 전환 시 rAF 취소 + geometry/material/renderTarget dispose + `forceContextLoss()`. 씬 = 배경 구 + 구체(128×128) + 대기/후광 셸 + 파티클 4종 + 빛 코어 + 해·달 + 블룸(1/4 해상도 bright→blur×2→ACES 합성). 셰이더 노이즈는 fbm4 + 단일 옥타브(구체 프래그먼트 snoise 5회).
+- **검증**: `tmp/docent_creation3d/test_mini.py` · `test_modal.py`(MockFirestore + 로컬 서버, Playwright 390×844 DPR2; Playwright `LD_LIBRARY_PATH=/workspace/.chrome-libs/root/usr/lib/x86_64-linux-gnu`). 스크린샷 `tmp/docent_creation3d/shots/`.
