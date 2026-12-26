@@ -4,6 +4,8 @@
    · 고화질 사진 위에 금색 번호 핀(1·2·3)을 배치, 핀/칩을 누르면 그 지점으로 확대 포커스 + 설명 패널
    · [크게 보기] 모달(#ph-modal) — 핀치 줌·드래그·휠 줌·더블탭(핀 포커스 복귀)
    · 모달은 전역 #ph-modal 하나를 열린 인스턴스가 빌려 쓴다(전체 보기에서 사진 카드 여러 개 동시 마운트)
+   · 다중 장면(scenes): 한 항목이 2단계 사진(예: r17-apocalypse-cave 입구 ↔ 동굴 내부)을 가지면
+     상단 [입구 | 동굴 내부] 전환 · 하단 [동굴 안으로 들어가기 →] 버튼 · enterScene 핀(성당 입구) 탭으로 장면을 바꾼다
    ============================================================ */
 
 let DATA = null;
@@ -58,10 +60,13 @@ function createApp(host, opts) {
   const mDescTxt = modal ? modal.querySelector('[data-ph-mdesctxt]') : null;
   const mChips = modal ? modal.querySelector('[data-ph-mchips]') : null;
   const mFoot = modal ? modal.querySelector('[data-ph-mfoot]') : null;
+  const mDescBox = modal ? modal.querySelector('[data-ph-mdesc]') : null;
   const closeBtn = document.getElementById('ph-close');
 
   let disposed = false;
   let item = null;
+  let scenes = [];
+  let sceneIdx = 0;
   let pins = [];
   let loading = false, loaded = false, loadError = null;
   let selected = 0;
@@ -71,14 +76,192 @@ function createApp(host, opts) {
   let drag = null, pinch = null;
   let gesturesBound = false;
   let descTok = 0;
+  let sceneTok = 0;
 
-  function srcUrl() {
-    if (!item) return '';
-    const u = new URL('./' + item.src, import.meta.url).href;
+  function curScene() { return scenes[sceneIdx] || null; }
+
+  function srcUrlOf(sc) {
+    if (!sc || !sc.src) return '';
+    const u = new URL('./' + sc.src, import.meta.url).href;
     return opts.version ? (u + '?v=' + encodeURIComponent(opts.version)) : u;
   }
+  function srcUrl() { return srcUrlOf(curScene()); }
 
   function findPin(n) { for (let i = 0; i < pins.length; i++) if (pins[i].id === n) return pins[i]; return null; }
+
+  /* ---------- 장면(scenes) ---------- */
+  function normalizeScenes(it) {
+    if (it && it.scenes && it.scenes.length) return it.scenes.slice();
+    return [{ id: 'main', label: '', src: it.src, title: it.title, kicker: it.kicker, credit: it.credit, defaultDesc: it.defaultDesc, pins: it.pins || [] }];
+  }
+
+  /* 본문 카드 스테이지를 사진 원본 비율(naturalWidth / naturalHeight)로 맞춰 좌우 레터박스 없이 폭을 꽉 채운다 */
+  function applyStageAspect() {
+    if (!stageEl || !imgEl) return;
+    const iw = imgEl.naturalWidth || 0, ih = imgEl.naturalHeight || 0;
+    if (iw && ih) stageEl.style.aspectRatio = iw + ' / ' + ih;
+  }
+
+  function applySceneMeta() {
+    const sc = curScene();
+    if (!sc) return;
+    if (kickerEl) kickerEl.textContent = sc.kicker || '';
+    if (creditEl) creditEl.textContent = sc.credit || '';
+    const title = sc.title || (item && item.title) || '';
+    host.setAttribute('aria-label', title + ' 실사 사진 핀 도슨트');
+    if (imgEl) imgEl.alt = title;
+    if (modal && mTitle) mTitle.textContent = title;
+    if (modal && mFoot) mFoot.textContent = sc.credit || '';
+    if (modal && mImg) mImg.alt = title;
+  }
+
+  function buildSceneToggle(root) {
+    if (!root || scenes.length < 2) return null;
+    let tog = root.querySelector('.ph-scenetog');
+    if (tog) return tog;
+    tog = document.createElement('div');
+    tog.className = 'ph-scenetog';
+    tog.setAttribute('role', 'group');
+    tog.setAttribute('aria-label', '사진 구역 전환');
+    scenes.forEach(function (sc) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ph-sbtn'; b.setAttribute('data-ph-scene', sc.id || '');
+      b.textContent = sc.label || sc.id || '';
+      tog.appendChild(b);
+    });
+    root.appendChild(tog);
+    return tog;
+  }
+
+  function ensureSceneUI() {
+    if (scenes.length < 2) return;
+    if (stageEl) buildSceneToggle(stageEl);
+    if (modal) buildSceneToggle(modal);
+    if (descBox && !descBox.querySelector('[data-ph-cta]')) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ph-cta'; b.setAttribute('data-ph-cta', '');
+      descBox.appendChild(b);
+    }
+    if (mDescBox && !mDescBox.querySelector('[data-ph-cta]')) {
+      const b2 = document.createElement('button');
+      b2.type = 'button'; b2.className = 'ph-cta ph-m-cta'; b2.setAttribute('data-ph-cta', '');
+      mDescBox.appendChild(b2);
+    }
+  }
+
+  function sceneNavLabel() {
+    if (scenes.length < 2) return '';
+    const nav = (item && item.sceneNav) || {};
+    if (sceneIdx === 0) return nav.forward || ((scenes[1] && scenes[1].label) ? (scenes[1].label + ' →') : '다음 →');
+    return nav.back || ('← ' + ((scenes[0] && scenes[0].label) || '뒤로'));
+  }
+
+  function syncSceneToggleUI() {
+    const sc = curScene();
+    const curId = sc ? sc.id : '';
+    [host, modal].forEach(function (root) {
+      if (!root) return;
+      root.querySelectorAll('.ph-sbtn').forEach(function (b) {
+        const on = b.getAttribute('data-ph-scene') === curId;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      const label = sceneNavLabel();
+      root.querySelectorAll('[data-ph-cta]').forEach(function (b) {
+        b.textContent = label;
+        b.hidden = !label;
+      });
+    });
+  }
+
+  function markPinSelection() {
+    [host, modalOpen ? modal : null].forEach(function (root) {
+      if (!root) return;
+      root.querySelectorAll('[data-ph-pin]').forEach(function (el) {
+        const on = Number(el.getAttribute('data-ph-pin')) === selected;
+        el.classList.toggle('on', on);
+        if (el.classList.contains('ph-chip')) el.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    });
+  }
+
+  function setScene(sceneId, o) {
+    o = o || {};
+    if (disposed || scenes.length < 2 || !loaded) return;
+    let idx = -1;
+    for (let i = 0; i < scenes.length; i++) if (scenes[i].id === sceneId) idx = i;
+    if (idx < 0 || idx === sceneIdx) return;
+    makeActive();
+    sceneIdx = idx;
+    const sc = curScene();
+    pins = (sc.pins || []).map(function (p) { return Object.assign({}, p); });
+    // 입구로 돌아오면 [성당 입구] 핀에 선택을 두어 그 설명과 [동굴 안으로 들어가기 →] 버튼이 보이게 한다
+    let landId = 0;
+    if (idx === 0) {
+      for (let i = 0; i < pins.length; i++) if (pins[i].enterScene) { landId = pins[i].id; break; }
+    }
+    selected = landId;
+    const url = srcUrlOf(sc);
+    const dd = sc.defaultDesc || { mini: '', modal: '' };
+    const myTok = ++sceneTok;
+    host.classList.add('ph-scene-swap');
+    if (modalOpen && modal) modal.classList.add('ph-scene-swap');
+    const afterFade = function () {
+      if (disposed || myTok !== sceneTok) return;
+      const goMini = function () {
+        if (disposed || myTok !== sceneTok) return;
+        applySceneMeta();
+        buildPins(pinsBox, chipsEl);
+        syncSceneToggleUI();
+        markPinSelection();
+        const p = findPin(selected);
+        setDesc(p ? p.short : dd.mini, p ? p.name : (sc.title || ''), true);
+        if (descTxtEl) descTxtEl.classList.add('on');
+        if (nameEl) nameEl.classList.add('on');
+        applyStageAspect();
+        layout('mini');
+        view.mini = { s: 1, tx: 0, ty: 0 };
+        applyTransform('mini', true);
+        if (p) focusPin('mini', p, true);
+        host.classList.remove('ph-scene-swap');
+      };
+      imgEl.src = url;
+      if (imgEl.complete && imgEl.naturalWidth) goMini();
+      else imgEl.addEventListener('load', goMini, { once: true });
+      if (modalOpen && modal && mImg) {
+        const goModal = function () {
+          if (disposed || myTok !== sceneTok || !modalOpen) return;
+          if (mTitle) mTitle.textContent = sc.title || '';
+          if (mFoot) mFoot.textContent = sc.credit || '';
+          mImg.alt = sc.title || '';
+          buildPins(mHs, mChips, 'm');
+          layout('modal');
+          view.modal = { s: 1, tx: 0, ty: 0 };
+          applyTransform('modal', true);
+          const pp = findPin(selected);
+          if (pp) focusPin('modal', pp, true);
+          if (mName) mName.textContent = pp ? pp.name : '';
+          if (mDescTxt) { mDescTxt.textContent = pp ? pp.long : dd.modal; mDescTxt.classList.add('on'); }
+          const root = modal;
+          root.querySelectorAll('[data-ph-pin]').forEach(function (el) {
+            const on = Number(el.getAttribute('data-ph-pin')) === selected;
+            el.classList.toggle('on', on);
+            if (el.classList.contains('ph-chip')) el.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          modal.classList.remove('ph-scene-swap');
+        };
+        mImg.src = url;
+        if (mImg.complete && mImg.naturalWidth) goModal();
+        else mImg.addEventListener('load', goModal, { once: true });
+      }
+    };
+    setTimeout(afterFade, o.instant ? 0 : 180);
+  }
+
+  function toggleScene() {
+    if (scenes.length < 2) return;
+    setScene(scenes[sceneIdx === 0 ? 1 : 0].id);
+  }
 
   /* ---------- 레이아웃·변환 ---------- */
   function container(key) { return key === 'modal' ? mView : viewEl; }
@@ -183,7 +366,7 @@ function createApp(host, opts) {
         const c = document.createElement('button');
         c.type = 'button'; c.className = 'ph-chip'; c.setAttribute('data-ph-pin', String(p.id));
         c.setAttribute('role', 'tab'); c.setAttribute('aria-selected', 'false');
-        c.innerHTML = '<b>' + p.id + '</b> ' + p.label;
+        c.innerHTML = '<b>' + p.id + '</b> ' + p.label + (p.enterScene ? ' <span class="ph-chip-go" aria-hidden="true">→</span>' : '');
         rootChips.appendChild(c);
       }
     });
@@ -208,27 +391,22 @@ function createApp(host, opts) {
 
   function refreshSelUI() {
     const p = findPin(selected);
-    [host, modalOpen ? modal : null].forEach(function (root) {
-      if (!root) return;
-      root.querySelectorAll('[data-ph-pin]').forEach(function (el) {
-        const on = Number(el.getAttribute('data-ph-pin')) === selected;
-        el.classList.toggle('on', on);
-        if (el.classList.contains('ph-chip')) el.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-    });
-    const dd = (item && item.defaultDesc) || { mini: '', modal: '' };
-    setDesc(p ? p.short : dd.mini, p ? p.name : (item ? item.title : ''), false);
+    const sc = curScene();
+    markPinSelection();
+    const dd = (sc && sc.defaultDesc) || { mini: '', modal: '' };
+    setDesc(p ? p.short : dd.mini, p ? p.name : (sc ? sc.title : ''), false);
     if (modalOpen) {
       if (mName) mName.textContent = p ? p.name : '';
       if (mDescTxt) { mDescTxt.textContent = p ? p.long : dd.modal; mDescTxt.classList.add('on'); }
     }
   }
 
-  function selectPin(n, instant) {
+  function selectPin(n, instant, noEnter) {
     makeActive();
     if (!loaded) return;
     const p = findPin(n);
     if (!p) return;
+    if (p.enterScene && !noEnter) { setScene(p.enterScene); return; }
     selected = n;
     refreshSelUI();
     focusPin('mini', p, instant);
@@ -245,15 +423,23 @@ function createApp(host, opts) {
     host.classList.add('ph-fallback');
   }
 
+  function preloadScenes() {
+    scenes.forEach(function (sc) {
+      if (!sc.src) return;
+      try { const im = new Image(); im.src = srcUrlOf(sc); } catch (e) {}
+    });
+  }
+
   function onData(json) {
     if (disposed) return;
     item = json && json.items ? json.items[id] : null;
     if (!item) { fail('item'); return; }
-    pins = (item.pins || []).map(function (p) { return Object.assign({}, p); });
-    if (kickerEl) kickerEl.textContent = item.kicker || '';
-    if (creditEl) creditEl.textContent = item.credit || '';
-    host.setAttribute('aria-label', (item.title || '') + ' 실사 사진 핀 도슨트');
-    imgEl.alt = item.title || '';
+    scenes = normalizeScenes(item);
+    sceneIdx = 0;
+    const sc = curScene();
+    pins = (sc.pins || []).map(function (p) { return Object.assign({}, p); });
+    ensureSceneUI();
+    applySceneMeta();
     imgEl.src = srcUrl();
     const ready = function () {
       if (disposed || loaded) return;
@@ -261,11 +447,14 @@ function createApp(host, opts) {
       if (loadEl) loadEl.hidden = true;
       host.classList.add('ar-loaded');
       buildPins(pinsBox, chipsEl);
+      syncSceneToggleUI();
+      applyStageAspect();
       layout('mini');
       applyTransform('mini', true);
-      const dd = item.defaultDesc || { mini: '', modal: '' };
+      const dd = sc.defaultDesc || { mini: '', modal: '' };
       setDesc(dd.mini, '', true);
       if (descTxtEl) descTxtEl.classList.add('on');
+      preloadScenes();
     };
     if (imgEl.complete && imgEl.naturalWidth) ready();
     else {
@@ -308,10 +497,12 @@ function createApp(host, opts) {
 
   function buildModalContent() {
     if (!modal) return;
-    modal.setAttribute('aria-label', (item.title || '실사 사진') + ' — 크게 보기');
-    if (mTitle) mTitle.textContent = item.title || '';
-    if (mFoot) mFoot.textContent = item.credit || '';
-    if (mImg) { mImg.alt = item.title || ''; mImg.src = srcUrl(); }
+    const sc = curScene();
+    const title = (sc && sc.title) || (item && item.title) || '실사 사진';
+    modal.setAttribute('aria-label', title + ' — 크게 보기');
+    if (mTitle) mTitle.textContent = title;
+    if (mFoot) mFoot.textContent = (sc && sc.credit) || '';
+    if (mImg) { mImg.alt = title; mImg.src = srcUrl(); }
     buildPins(mHs, mChips, 'm');
   }
 
@@ -327,11 +518,13 @@ function createApp(host, opts) {
     if (otherT && !otherT.hidden) { const b3 = document.getElementById('t3d-close'); if (b3) b3.click(); }
     modalOpen = true;
     view.modal = { s: 1, tx: 0, ty: 0 };
+    ensureSceneUI();
     buildModalContent();
     modal.hidden = false;
     modal.classList.remove('open');
     void modal.offsetWidth;
     modal.classList.add('open');
+    syncSceneToggleUI();
     bindGestures();
     setPanelLock(true);
     const pin = findPin(selected) || pins[0];
@@ -342,7 +535,7 @@ function createApp(host, opts) {
       applyTransform('modal', true);
       if (pin) focusPin('modal', pin, false);
       refreshSelUI();
-      if (mDescTxt) { mDescTxt.textContent = pin ? pin.long : ((item.defaultDesc || {}).modal || ''); mDescTxt.classList.add('on'); }
+      if (mDescTxt) { mDescTxt.textContent = pin ? pin.long : (((curScene() || {}).defaultDesc || {}).modal || ''); mDescTxt.classList.add('on'); }
     };
     if (mImg && mImg.complete && mImg.naturalWidth) afterImg();
     else if (mImg) { mImg.addEventListener('load', afterImg, { once: true }); }
@@ -354,7 +547,7 @@ function createApp(host, opts) {
     if (!modalOpen || !modal || modal.hidden) return;
     modalOpen = false;
     modal.hidden = true;
-    modal.classList.remove('open');
+    modal.classList.remove('open', 'ph-scene-swap');
     unbindGestures();
     ptr.clear(); drag = null; pinch = null;
     setPanelLock(false);
@@ -446,12 +639,18 @@ function createApp(host, opts) {
   /* ---------- 바인딩 ---------- */
   function onHostClick(e) {
     if (!e.target || !e.target.closest) return;
+    const sb = e.target.closest('[data-ph-scene]');
+    if (sb) { e.preventDefault(); e.stopPropagation(); setScene(sb.getAttribute('data-ph-scene')); return; }
+    if (e.target.closest('[data-ph-cta]')) { e.preventDefault(); e.stopPropagation(); toggleScene(); return; }
     if (e.target.closest('[data-ph-expand]')) { e.preventDefault(); e.stopPropagation(); openModal(); return; }
     const b = e.target.closest('[data-ph-pin]');
     if (b) { e.preventDefault(); e.stopPropagation(); selectPin(Number(b.getAttribute('data-ph-pin'))); }
   }
   function onModalClick(e) {
     if (!modalOpen || !e.target || !e.target.closest) return;
+    const sb = e.target.closest('[data-ph-scene]');
+    if (sb) { e.preventDefault(); e.stopPropagation(); setScene(sb.getAttribute('data-ph-scene')); return; }
+    if (e.target.closest('[data-ph-cta]')) { e.preventDefault(); e.stopPropagation(); toggleScene(); return; }
     const b = e.target.closest('[data-ph-pin]');
     if (b) { e.preventDefault(); e.stopPropagation(); selectPin(Number(b.getAttribute('data-ph-pin'))); }
   }
@@ -481,7 +680,11 @@ function createApp(host, opts) {
     disposed = true;
     if (modalOpen) { try { closeModal(true); } catch (e) {} }
     host.removeEventListener('click', onHostClick);
-    if (modal) modal.removeEventListener('click', onModalClick);
+    if (modal) {
+      modal.removeEventListener('click', onModalClick);
+      modal.querySelectorAll('.ph-scenetog').forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
+      modal.querySelectorAll('[data-ph-cta]').forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
+    }
     if (closeBtn) closeBtn.removeEventListener('click', onCloseClick);
     window.removeEventListener('resize', onResize);
     if (ro) { try { ro.disconnect(); } catch (e) {} ro = null; }
@@ -495,20 +698,30 @@ function createApp(host, opts) {
     closeModal: function () { closeModal(false); },
     resetFocus: function () { resetFocus(modalOpen ? 'modal' : 'mini'); },
     selectPin: selectPin,
+    setScene: setScene,
+    toggleScene: toggleScene,
     getState: function () {
+      const sc = curScene();
+      const ctaEl = host.querySelector('[data-ph-cta]');
       return {
         mounted: !disposed, loaded: loaded, loading: loading, error: loadError,
         photoId: id, selected: selected, pinCount: pins.length,
         mode: modalOpen ? 'modal' : 'mini', modalOpen: modalOpen,
+        scene: sc ? sc.id : '', scenes: scenes.map(function (s) { return s.id; }),
+        sceneLabel: sc ? (sc.label || '') : '',
+        title: sc ? (sc.title || '') : '',
+        cta: (ctaEl && !ctaEl.hidden) ? ctaEl.textContent : '',
         pins: pins.map(function (p) { return { id: p.id, x: p.x, y: p.y, label: p.label, on: p.id === selected }; }),
         descText: descTxtEl ? descTxtEl.textContent : '',
         descOn: descTxtEl ? descTxtEl.classList.contains('on') : false,
         descName: nameEl ? nameEl.textContent : '',
         modalDescText: (modalOpen && mDescTxt) ? mDescTxt.textContent : '',
         chips: labelsOf(chipsEl), modalChips: labelsOf(mChips),
+        sceneToggles: Array.prototype.slice.call(host.querySelectorAll('.ph-sbtn')).map(function (b) { return b.textContent; }),
         scale: Math.round(view[modalOpen ? 'modal' : 'mini'].s * 1000) / 1000,
         t: [Math.round(view[modalOpen ? 'modal' : 'mini'].tx * 100) / 100, Math.round(view[modalOpen ? 'modal' : 'mini'].ty * 100) / 100],
         imgLoaded: !!(imgEl && imgEl.complete && imgEl.naturalWidth > 0),
+        imgNatural: imgEl ? [imgEl.naturalWidth || 0, imgEl.naturalHeight || 0] : [0, 0],
         src: imgEl ? imgEl.getAttribute('src') || '' : '',
         kicker: kickerEl ? kickerEl.textContent : '',
         credit: creditEl ? creditEl.textContent : ''
@@ -539,11 +752,12 @@ export function openModal() { if (active) active.openModal(); }
 export function closeModal() { if (active) active.closeModal(); }
 export function resetFocus() { if (active) active.resetFocus(); }
 export function selectPin(n) { if (active) active.selectPin(n); }
+export function setScene(id) { if (active) active.setScene(id); }
 export function getState() { return active ? active.getState() : { mounted: false }; }
 
 if (typeof window !== 'undefined') {
   window.BDPhotoHotspot = {
     mount: mount, unmountCard: unmountCard, openModal: openModal, closeModal: closeModal,
-    resetFocus: resetFocus, selectPin: selectPin, getState: getState
+    resetFocus: resetFocus, selectPin: selectPin, setScene: setScene, getState: getState
   };
 }

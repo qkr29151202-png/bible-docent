@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="성경 도슨트">
 <meta name="theme-color" content="#26262A">
-<meta name="app-version" content="20261226-2305">
+<meta name="app-version" content="20261226-2320">
 <script>try { if (localStorage.getItem('bible_docent_theme_v1') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); var _mt = document.querySelector('meta[name="theme-color"]'); if (_mt) _mt.setAttribute('content', '#FFFFFF'); } var _fs = localStorage.getItem('bible_docent_fontsize_v1'); if (_fs === 'sm' || _fs === 'md' || _fs === 'lg') document.documentElement.setAttribute('data-fs', _fs); } catch (e) {}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=icon4">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=icon4">
@@ -1941,7 +1941,7 @@
   /* ============================================================
      천지창조 인터랙티브 3D — r01 '창조' 섹션 전용 (매트 블랙 + 샴페인 골드)
      ============================================================ */
-  .cr-card { --cr-gold: #D9BD8E; --cr-gold-hi: #F1DDB4; --cr-ink: #F6F0E1; --cr-black: #0c0d10; position: relative; margin: 18px 0 24px; border-radius: 0; border: 1px solid var(--frame-line); background: var(--cr-black); overflow: hidden; box-shadow: none; }
+  .cr-card { --cr-gold: #D9BD8E; --cr-gold-hi: #F1DDB4; --cr-ink: #F6F0E1; --cr-black: #0c0d10; position: relative; margin: 18px 0 24px; border-radius: 0; border: 0; background: transparent; overflow: hidden; box-shadow: none; }
   .cr-stage { position: relative; aspect-ratio: 16 / 10; width: 100%; background: #030304; overflow: hidden; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
   .cr-stage:focus-visible { box-shadow: inset 0 0 0 2px rgba(241, 221, 180, .7); }
   .cr-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
@@ -1968,7 +1968,7 @@
   .cr-sub-q { font-size: 12px; font-weight: 600; letter-spacing: -.01em; color: #F8F1E0; }
   .cr-sub-sep { color: rgba(217, 189, 142, .55); font-size: 10px; }
   .cr-sub-r { font-size: 10px; font-weight: 700; letter-spacing: .01em; color: var(--cr-gold); white-space: nowrap; }
-  .cr-chips { display: flex; align-items: center; gap: 4px; padding: 8px 8px 9px; border-top: 1px solid rgba(233, 214, 170, .13); background: linear-gradient(180deg, #0C0C0F, #08080A); overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .cr-chips { display: flex; align-items: center; gap: 4px; padding: 8px 8px 9px; border-top: 0; background: transparent; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .cr-chips::-webkit-scrollbar, .cr3d-m-chips::-webkit-scrollbar { display: none; }
   .cr-chip { flex: 0 0 auto; height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(217, 189, 142, .24); background: rgba(217, 189, 142, .07); color: #c9bfad; font-size: 10.5px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; transition: color .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease; }
   .cr-chip:active { opacity: .8; }
@@ -2006,7 +2006,7 @@
   /* ============================================================
      고레스 원통 인터랙티브 3D — r10 '고레스 칙령' 섹션 전용 (매트 블랙 #0c0d10 + 샴페인 골드 #d6b36a)
      ============================================================ */
-  .ar-card { --ar-gold: #d6b36a; --ar-gold-hi: #f0d9ab; --ar-ink: #f6f0e1; --ar-black: #0c0d10; position: relative; margin: 18px 0 24px; border-radius: 0; border: 1px solid var(--frame-line); background: var(--ar-black); overflow: hidden; box-shadow: none; }
+  .ar-card { --ar-gold: #d6b36a; --ar-gold-hi: #f0d9ab; --ar-ink: #f6f0e1; --ar-black: #0c0d10; position: relative; margin: 18px 0 24px; border-radius: 0; border: 0; background: transparent; overflow: hidden; box-shadow: none; }
   .ar-stage { position: relative; aspect-ratio: 16 / 10; width: 100%; background: radial-gradient(80% 90% at 50% 46%, #17181d 0%, #0c0d10 56%, #050506 100%); overflow: hidden; cursor: grab; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
   .ar-stage:active { cursor: grabbing; }
   .ar-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y; }
@@ -2022,7 +2022,7 @@
   .ar-hint-txt { font-size: 11px; font-weight: 600; letter-spacing: .01em; color: var(--ar-ink); }
   .ar-load { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: rgba(233, 224, 205, .6); pointer-events: none; }
   .ar-load[hidden] { display: none !important; }
-  .ar-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px 8px; border-top: 1px solid rgba(214, 179, 106, .13); background: linear-gradient(180deg, #0c0d10, #08090b); }
+  .ar-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px 8px; border-top: 0; background: transparent; }
   .ar-credit { font-size: 11px; font-weight: 500; letter-spacing: 0; color: rgba(226, 216, 196, .52); line-height: 1.35; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* 3D 핫스팟 핀 · 설명 바 · 칩 (천지창조 3D 톤 통일) */
   .ar-hs-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .4s ease; }
@@ -2033,7 +2033,7 @@
   .ar-hs-pin.ar-hs-behind.on { opacity: .55; }
   .ar3d-m-stage .ar-hs-layer { z-index: 4; }
   .ar3d-m-stage .ar-hs-pin { width: 22px; height: 22px; margin: -11px 0 0 -11px; font-size: 11px; }
-  .ar-desc { padding: 10px 12px 0; background: #0c0d10; }
+  .ar-desc { padding: 10px 12px 0; background: transparent; }
   .ar-desc-txt { display: block; font-size: 11px; line-height: 1.45; font-weight: 600; letter-spacing: -.01em; color: #cfc6b4; word-break: keep-all; opacity: 0; transition: opacity .35s ease; }
   .ar-desc-txt.on { opacity: 1; }
   .ar-chips { display: flex; align-items: center; gap: 5px; padding: 8px 10px 9px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
@@ -2092,8 +2092,8 @@
   .ar3d-modal .t3d-viewtog { top: calc(env(safe-area-inset-top, 0px) + 56px); }
 
   /* 실사 사진 핀 도슨트 (assets/photo_hotspot.js) */
-  .ph-card { --ph-gold: #d6b36a; --ph-gold-hi: #f0d9ab; position: relative; margin: 18px 0 24px; border-radius: 0; border: 1px solid var(--frame-line); background: #0c0d10; overflow: hidden; box-shadow: none; }
-  .ph-stage { position: relative; aspect-ratio: 16 / 10; width: 100%; background: radial-gradient(80% 90% at 50% 46%, #17181d 0%, #0c0d10 56%, #050506 100%); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  .ph-card { --ph-gold: #d6b36a; --ph-gold-hi: #f0d9ab; position: relative; margin: 18px 0 24px; border-radius: 0; border: 0; background: transparent; overflow: hidden; box-shadow: none; }
+  .ph-stage { position: relative; aspect-ratio: 16 / 10; max-height: 480px; width: 100%; background: transparent; overflow: hidden; -webkit-tap-highlight-color: transparent; }
   .ph-view { position: absolute; inset: 0; overflow: hidden; }
   .ph-frame { position: absolute; left: 50%; top: 50%; transform-origin: center center; transform: translate(-50%, -50%); transition: transform .45s cubic-bezier(.22, .7, .3, 1); }
   .ph-frame.no-anim { transition: none; }
@@ -2110,7 +2110,7 @@
   .ph-expand .ar-ico { width: 12px; height: 12px; display: block; }
   .ph-load { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: rgba(233, 224, 205, .6); pointer-events: none; }
   .ph-load[hidden] { display: none !important; }
-  .ph-desc { padding: 10px 12px 0; background: #0c0d10; }
+  .ph-desc { padding: 10px 12px 0; background: transparent; }
   .ph-name { display: block; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--ph-gold); margin-bottom: 3px; opacity: 0; transition: opacity .35s ease; }
   .ph-name.on { opacity: 1; }
   .ph-desc-txt { display: block; font-size: 11.5px; line-height: 1.5; font-weight: 600; letter-spacing: -.01em; color: #d6ccb9; word-break: keep-all; min-height: 34px; opacity: 0; transition: opacity .35s ease; }
@@ -2121,7 +2121,7 @@
   .ph-chip b { font-weight: 800; margin-right: 4px; color: var(--ph-gold); }
   .ph-chip.on { color: #f6e7c8; background: rgba(214, 179, 106, .16); border-color: rgba(240, 217, 171, .62); box-shadow: none; }
   .ph-chip.on b { color: #f0d9ab; }
-  .ph-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px 8px; border-top: 1px solid rgba(214, 179, 106, .13); background: linear-gradient(180deg, #0c0d10, #08090b); }
+  .ph-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px 8px; border-top: 0; background: transparent; }
   .ph-credit { font-size: 11px; font-weight: 500; letter-spacing: 0; color: rgba(226, 216, 196, .52); line-height: 1.35; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .ph-modal { --ph-gold: #d6b36a; --ph-gold-hi: #f0d9ab; position: fixed; inset: 0; z-index: 111; background: radial-gradient(90% 70% at 50% 42%, #16171c 0%, #0c0d10 58%, #040405 100%); color: #f5efe2; display: flex; flex-direction: column; }
@@ -2144,6 +2144,97 @@
   .ph-m-chips .ph-chip:first-child { margin-left: auto; }
   .ph-m-chips .ph-chip:last-child { margin-right: auto; }
   .ph-m-foot { margin-top: 8px; text-align: center; font-size: 11px; font-weight: 500; letter-spacing: 0; color: rgba(226, 216, 196, .5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ============================================================
+     3D 지형 모달 — 위쪽 현장 사진 + 아래 3D 지형 동시 뷰 (assets/terrain3d.js)
+     ============================================================ */
+  .ar3d-modal { --t3d-mtop: calc(env(safe-area-inset-top, 0px) + 52px); --t3d-strip-h: 32vh; }
+  @supports (height: 100dvh) { .ar3d-modal { --t3d-strip-h: 32dvh; } }
+  .t3d-m-photostrip { --frame-line: rgba(255, 255, 255, .16); position: absolute; left: 10px; right: 10px; top: var(--t3d-mtop); height: var(--t3d-strip-h); z-index: 4; display: none; margin: 0; padding: 0; border-radius: 0; border: 1px solid var(--frame-line); background: #050506; overflow: hidden; text-align: left; color: #f5efe2; cursor: zoom-in; -webkit-tap-highlight-color: transparent; outline: none; }
+  .ar3d-modal.t3d-split-on .t3d-m-photostrip { display: block; }
+  .t3d-m-photostrip:focus-visible { box-shadow: 0 0 0 2px rgba(240, 217, 171, .7); }
+  .t3d-m-pstrip-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; transition: opacity .42s ease; pointer-events: none; user-select: none; -webkit-user-select: none; }
+  .t3d-m-pstrip-img.on { opacity: 1; }
+  .t3d-m-ptag { position: absolute; left: 0; top: 0; padding: 12px 14px 12px 11px; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: rgba(246, 239, 226, .94); background: linear-gradient(180deg, rgba(4, 4, 6, .72), rgba(4, 4, 6, 0)); text-shadow: 0 1px 8px rgba(0, 0, 0, .9); pointer-events: none; }
+  .t3d-m-pzoom { position: absolute; right: 0; top: 0; display: inline-flex; align-items: center; gap: 4px; padding: 12px 11px 12px 16px; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; color: #f0d9ab; background: linear-gradient(180deg, rgba(4, 4, 6, .72), rgba(4, 4, 6, 0)); text-shadow: 0 1px 8px rgba(0, 0, 0, .9); pointer-events: none; }
+  .t3d-m-pzoom svg { width: 11px; height: 11px; display: block; }
+  .t3d-m-pcredit { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 11px 7px; font-size: 9.5px; font-weight: 500; letter-spacing: 0; color: rgba(240, 234, 220, .8); background: linear-gradient(0deg, rgba(4, 4, 6, .8), rgba(4, 4, 6, 0)); text-shadow: 0 1px 6px rgba(0, 0, 0, .9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  .ar3d-modal.t3d-split-on .ar3d-m-stage { top: calc(var(--t3d-mtop) + var(--t3d-strip-h) + 8px); }
+  .ar3d-modal.t3d-split-on .ar3d-m-hint { padding: 4px 11px; border-radius: 999px; background: rgba(7, 7, 9, .62); border: 1px solid rgba(214, 179, 106, .2); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .t3d-m-back { position: absolute; left: 50%; top: var(--t3d-mtop); transform: translateX(-50%); z-index: 7; display: none; align-items: center; height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(214, 179, 106, .42); background: rgba(8, 8, 10, .68); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #f0d9ab; font-size: 12px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+  .ar3d-modal.t3d-photo-only .t3d-m-back { display: inline-flex; }
+
+  /* 실사 사진 핀 도슨트 — 다중 장면(입구 ↔ 동굴 내부) 전환 · CTA */
+  .ph-scenetog { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); z-index: 5; display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid rgba(214, 179, 106, .34); background: rgba(8, 8, 10, .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .ph-sbtn { height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: #cfc6b4; font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+  .ph-sbtn.on { background: rgba(214, 179, 106, .16); color: #f6e7c8; box-shadow: inset 0 0 0 1px rgba(240, 217, 171, .62); }
+  .ph-modal > .ph-scenetog { top: calc(env(safe-area-inset-top, 0px) + 56px); z-index: 7; }
+  .ph-card .ph-scenetog { top: auto; bottom: 10px; }
+  .ph-cta { display: inline-flex; align-items: center; gap: 4px; margin: 8px 12px 10px; height: 32px; padding: 0 13px; border-radius: 999px; border: 1px solid rgba(214, 179, 106, .42); background: rgba(214, 179, 106, .10); color: #f0d9ab; font-size: 11.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; pointer-events: auto; }
+  .ph-cta[hidden] { display: none !important; }
+  .ph-desc .ph-cta { display: flex; width: fit-content; }
+  .ph-m-desc .ph-cta { margin: 8px 0 0; pointer-events: auto; }
+  .ph-view { transition: opacity .2s ease; }
+  .ph-card.ph-scene-swap .ph-view, .ph-modal.ph-scene-swap .ph-view { opacity: 0; }
+  .ph-chip-go { font-weight: 800; color: var(--ph-gold); }
+
+  /* ============================================================
+     라이트 모드 — 책 페이지 위에 바로 인쇄된 톤 (박스·테두리 0 · 크게 보기 모달은 암전 유지)
+     ============================================================ */
+
+  /* 3D 지형·유물 카드(.ar-card) — 카드 박스 없음, 캔버스만 직각으로 놓임 */
+  html[data-theme="light"] .ar-card .ar-stage { background: transparent; }
+  html[data-theme="light"] .ar-card .ar-veil { background: none; }
+  html[data-theme="light"] .ar-card .ar-load { color: #6b665c; }
+  html[data-theme="light"] .ar-card .ar-kicker { background: rgba(252, 250, 246, .84); border-color: rgba(140, 107, 45, .28); color: #8c6b2d; text-shadow: none; }
+  html[data-theme="light"] .ar-card .ar-dot { background: #8c6b2d; }
+  html[data-theme="light"] .ar-card .ar-expand { background: rgba(252, 250, 246, .88); border-color: rgba(140, 107, 45, .4); color: #8c6b2d; }
+  html[data-theme="light"] .ar-card .ar-expand:active { background: rgba(140, 107, 45, .14); }
+  html[data-theme="light"] .ar-card .ar-hint { background: rgba(252, 250, 246, .86); border-color: rgba(140, 107, 45, .22); }
+  html[data-theme="light"] .ar-card .ar-hint-txt { color: #4d4638; }
+  html[data-theme="light"] .ar-card .ar-hs-pin { border-color: rgba(140, 107, 45, .85); background: rgba(252, 250, 246, .92); color: #8c6b2d; box-shadow: 0 2px 6px rgba(60, 50, 25, .22); }
+  html[data-theme="light"] .ar-card .ar-hs-pin.on { background: #8c6b2d; color: #fdf9ee; border-color: rgba(140, 107, 45, .95); box-shadow: 0 2px 6px rgba(60, 50, 25, .28); }
+  html[data-theme="light"] .ar-card .ar-desc { background: transparent; }
+  html[data-theme="light"] .ar-card .ar-desc-txt { color: #1f1e1b; }
+  html[data-theme="light"] .ar-card .ar-chip { color: #8c6b2d; border-color: rgba(140, 107, 45, .28); background: transparent; }
+  html[data-theme="light"] .ar-card .ar-chip b { color: #8c6b2d; }
+  html[data-theme="light"] .ar-card .ar-chip.on { color: #57401a; background: rgba(140, 107, 45, .12); border-color: rgba(140, 107, 45, .55); }
+  html[data-theme="light"] .ar-card .ar-chip.on b { color: #8c6b2d; }
+  html[data-theme="light"] .ar-card .ar-foot { background: transparent; border-top: 0; }
+  html[data-theme="light"] .ar-card .ar-credit { color: #6b665c; }
+  html[data-theme="light"] .ar-card .t3d-viewtog { background: rgba(252, 250, 246, .88); border-color: rgba(140, 107, 45, .32); }
+  html[data-theme="light"] .ar-card .t3d-vbtn { color: #6b665c; }
+  html[data-theme="light"] .ar-card .t3d-vbtn.on { background: rgba(140, 107, 45, .12); color: #8c6b2d; box-shadow: inset 0 0 0 1px rgba(140, 107, 45, .5); }
+  html[data-theme="light"] .ar-card .t3d-photo { background: transparent; }
+  html[data-theme="light"] .ar-card .t3d-phpin { border-color: rgba(140, 107, 45, .85); background: rgba(252, 250, 246, .92); color: #8c6b2d; }
+  html[data-theme="light"] .ar-card .t3d-phpin.on { background: #8c6b2d; color: #fdf9ee; }
+
+  /* 실사 사진 핀 카드(.ph-card) — 사진만 직각으로 놓이고 설명·칩·출처는 책 페이지 위에 */
+  html[data-theme="light"] .ph-card .ph-stage { background: transparent; }
+  html[data-theme="light"] .ph-card .ph-kicker { background: rgba(252, 250, 246, .84); border-color: rgba(140, 107, 45, .28); color: #8c6b2d; text-shadow: none; }
+  html[data-theme="light"] .ph-card .ph-dot { background: #8c6b2d; }
+  html[data-theme="light"] .ph-card .ph-expand { background: rgba(252, 250, 246, .88); border-color: rgba(140, 107, 45, .4); color: #8c6b2d; }
+  html[data-theme="light"] .ph-card .ph-expand:active { background: rgba(140, 107, 45, .14); }
+  html[data-theme="light"] .ph-card .ph-load { color: #6b665c; }
+  html[data-theme="light"] .ph-card .ph-desc { background: transparent; }
+  html[data-theme="light"] .ph-card .ph-name { color: #8c6b2d; }
+  html[data-theme="light"] .ph-card .ph-desc-txt { color: #1f1e1b; }
+  html[data-theme="light"] .ph-card .ph-chip { color: #8c6b2d; border-color: rgba(140, 107, 45, .28); background: transparent; }
+  html[data-theme="light"] .ph-card .ph-chip b { color: #8c6b2d; }
+  html[data-theme="light"] .ph-card .ph-chip.on { color: #57401a; background: rgba(140, 107, 45, .12); border-color: rgba(140, 107, 45, .55); }
+  html[data-theme="light"] .ph-card .ph-chip.on b { color: #8c6b2d; }
+  html[data-theme="light"] .ph-card .ph-foot { background: transparent; border-top: 0; }
+  html[data-theme="light"] .ph-card .ph-credit { color: #6b665c; }
+  html[data-theme="light"] .ph-card .ph-scenetog { background: rgba(252, 250, 246, .88); border-color: rgba(140, 107, 45, .32); }
+  html[data-theme="light"] .ph-card .ph-sbtn { color: #6b665c; }
+  html[data-theme="light"] .ph-card .ph-sbtn.on { background: rgba(140, 107, 45, .12); color: #8c6b2d; box-shadow: inset 0 0 0 1px rgba(140, 107, 45, .5); }
+  html[data-theme="light"] .ph-card .ph-cta { border-color: rgba(140, 107, 45, .42); background: rgba(140, 107, 45, .08); color: #8c6b2d; }
+
+  /* 천지창조 3D 카드(.cr-card) — 캔버스는 우주 암흑 유지, 하단 칩 영역은 박스 없이 페이지 위에 */
+  html[data-theme="light"] .cr-card .cr-chips { background: transparent; border-top: 0; }
+  html[data-theme="light"] .cr-card .cr-chip { color: #8c6b2d; border-color: rgba(140, 107, 45, .28); background: transparent; }
+  html[data-theme="light"] .cr-card .cr-chip.on { color: #57401a; background: rgba(140, 107, 45, .12); border-color: rgba(140, 107, 45, .55); }
+  html[data-theme="light"] .cr-card .cr-next { color: #8c6b2d; border-color: rgba(140, 107, 45, .34); background: rgba(140, 107, 45, .08); }
 
 </style>
 </head>
@@ -2688,16 +2779,20 @@
   </div>
 </div>
 
-<!-- ============ 성지 3D 위성 지형 + 현장 사진 크로스 — 크게 보기 (전 성지 19곳 · assets/terrain3d.js) ============ -->
+<!-- ============ 성지 3D 위성 지형 + 현장 사진 동시 뷰 — 크게 보기 (전 성지 19곳 · assets/terrain3d.js) ============ -->
 <div id="t3d-modal" class="ar3d-modal" hidden role="dialog" aria-modal="true" aria-label="성지 3D 위성 지형 — 크게 보기">
   <div id="t3d-m-stage" class="ar3d-m-stage">
-    <div class="ar3d-m-hint">한 손가락 회전 · 두 손가락 이동/확대 · 핀 탭 시 현장 사진</div>
+    <div class="ar3d-m-hint">한 손가락 회전 · 두 손가락 이동/확대 · 핀을 누르면 위 사진 전환</div>
     <div class="ar-hs-layer" data-t3d-hslayer="modal" aria-hidden="true"></div>
-    <div class="t3d-viewtog" role="group" aria-label="보기 전환">
-      <button type="button" class="t3d-vbtn on" data-t3d-mode="3d" aria-pressed="true">3D 지형</button>
-      <button type="button" class="t3d-vbtn" data-t3d-mode="photo" aria-pressed="false">현장 사진</button>
-    </div>
   </div>
+  <div id="t3d-m-photostrip" class="t3d-m-photostrip" data-t3d-photostrip role="button" tabindex="0" aria-label="현재 지점 현장 사진 — 탭하면 크게 보기">
+    <img class="t3d-m-pstrip-img" data-t3d-pstrip-img alt="" draggable="false">
+    <img class="t3d-m-pstrip-img" data-t3d-pstrip-img alt="" draggable="false">
+    <span class="t3d-m-ptag">현장 사진</span>
+    <span class="t3d-m-pzoom"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.6 2.4h4v4M13.6 2.4 8.4 7.6M6.4 13.6h-4v-4M2.4 13.6l5.2-5.2"/></svg>확대</span>
+    <span class="t3d-m-pcredit" data-t3d-pstrip-credit></span>
+  </div>
+  <button id="t3d-m-back" class="t3d-m-back" type="button" data-t3d-back>← 동시 보기</button>
   <div class="ar3d-m-top">
     <div class="ar3d-m-title"><span class="ar-dot"></span><b data-t3d-title>텔 베에르셰바</b><span class="ar3d-m-dim" data-t3d-dim></span></div>
     <button id="t3d-close" class="ar3d-m-close" type="button" aria-label="닫기">✕</button>

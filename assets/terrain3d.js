@@ -93,8 +93,14 @@ function createApp(host, opts, cfg) {
   const _hv = new THREE.Vector3();
 
   /* ---------- 3D 지형 ↔ 현장 사진 크로스 상태 ---------- */
-  let viewMode = '3d';                       // '3d' | 'photo'
+  let viewMode = '3d';                       // 미니 카드: '3d' | 'photo'
+  let modalView = 'split';                   // 모달: 'split'(위 현장 사진 + 아래 3D 동시 뷰) | 'photo'(사진 단독 확대)
   let crossTimer = 0;
+  const stripEl = modal ? document.getElementById('t3d-m-photostrip') : null;
+  const stripImgs = modal ? Array.prototype.slice.call(modal.querySelectorAll('[data-t3d-pstrip-img]')) : [];
+  const stripCreditEl = modal ? modal.querySelector('[data-t3d-pstrip-credit]') : null;
+  const backBtn = document.getElementById('t3d-m-back');
+  let stripActive = 0, stripPinId = 0;
   const photoRefs = { mini: null, modal: null };      // { el, frame, img, key, isModal }
   const photoView = { mini: { s: 1, tx: 0, ty: 0 }, modal: { s: 1, tx: 0, ty: 0 } };
   let photoCurPin = { mini: 0, modal: 0 };
@@ -105,6 +111,45 @@ function createApp(host, opts, cfg) {
     if (!pin || !pin.photo || !pin.photo.src) return '';
     const u = new URL('./terrain/' + pin.photo.src, import.meta.url).href;
     return opts.version ? (u + '?v=' + encodeURIComponent(opts.version)) : u;
+  }
+
+  // 3D 가 지금 보이는가 — 모달은 'split'(위 현장 사진 + 아래 3D)일 때, 미니 카드는 '3d' 일 때
+  function is3DActive() { return modalOpen ? (modalView === 'split') : (viewMode === '3d'); }
+  function zone3D(zone) { return zone === 'modal' ? (modalOpen && modalView === 'split') : (viewMode === '3d'); }
+
+  /* ---------- 모달 위쪽 현장 사진 스트립 (선택 핀 사진으로 크로스페이드) ---------- */
+  function setStripPhoto(pin) {
+    if (!stripEl || !stripImgs.length) return;
+    if (!pin || !pin.photo) return;
+    const url = photoUrl(pin);
+    if (!url) return;
+    stripPinId = pin.id;
+    if (stripCreditEl) stripCreditEl.textContent = pin.photo.credit || '';
+    stripEl.setAttribute('aria-label', (pin.name || '현장 사진') + ' — 탭하면 크게 보기');
+    const cur = stripImgs[stripActive];
+    if (cur && cur.getAttribute('data-src') === url && cur.classList.contains('on')) return;
+    const nextIdx = stripActive ^ 1;
+    const next = stripImgs[nextIdx];
+    if (!next) return;
+    const show = function () {
+      if (disposed || stripPinId !== pin.id) return;
+      next.classList.add('on');
+      const prev = stripImgs[stripActive];
+      if (prev && prev !== next) prev.classList.remove('on');
+      stripActive = nextIdx;
+    };
+    next.setAttribute('data-src', url);
+    next.alt = pin.photo.caption || pin.name || '';
+    next.classList.remove('on');
+    next.src = url;
+    if (next.complete && next.naturalWidth) show();
+    else next.addEventListener('load', show, { once: true });
+  }
+
+  function warmStripPhotos() {
+    pins.forEach(function (p) {
+      if (p.photo && p.photo.src) { const im = new Image(); im.src = photoUrl(p); }
+    });
   }
 
   /* ---------- 3D 핀·칩·설명 바 ---------- */
@@ -222,13 +267,18 @@ function createApp(host, opts, cfg) {
     if (!cw || !ch || !iw || !ih) return;
     let padT = 0, padB = 0;
     if (key === 'modal' && modal) {
-      // 모달: 상단 토글 아래 ~ 하단 설명 패널 위 공간에 사진을 맞춰 빈 검은 띠가 생기지 않게 한다
+      // 모달 사진 단독 확대: 상단 [← 동시 보기] 버튼 아래 ~ 하단 설명 패널 위 공간에 사진을 맞춰 빈 검은 띠가 생기지 않게 한다
       try {
         const cr = container.getBoundingClientRect();
         const panel = modal.querySelector('.ar3d-m-panel');
         if (panel) padB = Math.max(0, Math.round(cr.bottom - panel.getBoundingClientRect().top)) + 8;
-        const tog = modal.querySelector('.t3d-viewtog');
-        if (tog) padT = Math.max(0, Math.round(tog.getBoundingClientRect().bottom - cr.top)) + 8;
+        let topBottom = 0;
+        if (backBtn) topBottom = backBtn.getBoundingClientRect().bottom - cr.top;
+        if (!(topBottom > 0)) {
+          const top = modal.querySelector('.ar3d-m-top');
+          if (top) topBottom = top.getBoundingClientRect().bottom - cr.top;
+        }
+        padT = Math.max(0, Math.round(topBottom)) + 8;
       } catch (err) {}
     }
     const availH = Math.max(80, ch - padT - padB);
@@ -292,7 +342,8 @@ function createApp(host, opts, cfg) {
     if (miniCreditEl) miniCreditEl.textContent = (viewMode === 'photo' && txt) ? txt : DEFAULT_CREDIT;
     const foot = modal ? modal.querySelector('[data-t3d-foot]') : null;
     const baseFoot = data ? data.credit : '';
-    if (foot) foot.textContent = (viewMode === 'photo' && txt) ? txt : baseFoot;
+    // 모달: 사진 단독 확대 모드에서만 사진 출처, 동시 뷰에서는 3D 위성 출처
+    if (foot) foot.textContent = (modalOpen && modalView === 'photo' && txt) ? txt : baseFoot;
   }
 
   function unseenCard() { return !data || !pins.length; }
@@ -313,9 +364,40 @@ function createApp(host, opts, cfg) {
     if (miniHintTxt) miniHintTxt.textContent = viewMode === 'photo'
       ? '아래 번호를 누르면 그 지점 현장 사진 · [3D 지형]으로 되돌아가기'
       : '드래그로 회전 · 번호를 누르면 현장 사진';
-    if (modalHintEl) modalHintEl.textContent = viewMode === 'photo'
-      ? '두 손가락 확대 · 두 번 탭 확대 · [3D 지형]으로 되돌아가기'
-      : '한 손가락 회전 · 두 손가락 이동/확대 · 핀 탭 시 현장 사진';
+    if (modalHintEl) modalHintEl.textContent = (modalOpen && modalView === 'photo')
+      ? '두 손가락 확대 · 두 번 탭 2.0× · [← 동시 보기]로 돌아가기'
+      : '한 손가락 회전 · 두 손가락 이동/확대 · 핀을 누르면 위 사진 전환';
+  }
+
+  // 모달 모드: 'split' = 위 현장 사진 + 아래 3D 지형 동시 뷰, 'photo' = 사진 단독 확대(핀치·드래그·더블탭 2.0×)
+  function setModalView(mode) {
+    if (!modal) return;
+    mode = (mode === 'photo') ? 'photo' : 'split';
+    if (disposed || modalView === mode) return;
+    modalView = mode;
+    clearTimeout(crossTimer); crossTimer = 0;
+    modal.classList.toggle('t3d-split-on', mode === 'split');
+    modal.classList.toggle('t3d-photo-only', mode === 'photo');
+    modal.classList.toggle('t3d-photo-on', mode === 'photo');
+    updateHint();
+    syncPanelH();
+    if (mode === 'photo') {
+      const h = findPin(selectedId) || pins[0];
+      if (h) {
+        if (selectedId && selectedId !== h.id) { selectedId = h.id; applySelection(false); }
+        updatePhotoLayer('modal', h);
+        layoutPhotoFrame('modal');
+        resetPhotoView('modal', true);
+        syncPhotoFooters(h);
+      }
+    } else {
+      // 동시 뷰 복귀 — 스테이지가 아래로 내려가므로 크기·카메라를 다시 맞춘다
+      photoView.modal = { s: 1, tx: 0, ty: 0 };
+      syncPhotoFooters(null);
+      resize();
+      requestRender();
+      updateHotspots();
+    }
   }
 
   function setViewMode(mode) {
@@ -327,26 +409,20 @@ function createApp(host, opts, cfg) {
     viewMode = mode;
     let h = selectedId ? findPin(selectedId) : null;
     if (mode === 'photo' && !h) { h = pins[0]; selectedId = h ? h.id : 0; applySelection(false); }
-    [host, modalOpen ? modal : null].forEach(function (root) {
-      if (root) root.classList.toggle('t3d-photo-on', mode === 'photo');
-    });
+    if (!modalOpen) host.classList.toggle('t3d-photo-on', mode === 'photo');
     syncToggleUI();
     updateHint();
     syncPanelH();
     if (mode === 'photo') {
       if (h) {
         updatePhotoLayer('mini', h);
-        if (modalOpen && photoRefs.modal) updatePhotoLayer('modal', h);
         layoutPhotoFrame('mini');
-        if (modalOpen) layoutPhotoFrame('modal');
         resetPhotoView('mini', true);
-        if (modalOpen) resetPhotoView('modal', true);
         syncPhotoFooters(h);
       }
     } else {
       // 3D 로 복귀
       photoView.mini = { s: 1, tx: 0, ty: 0 };
-      photoView.modal = { s: 1, tx: 0, ty: 0 };
       syncPhotoFooters(null);
       resize();
       requestRender();
@@ -360,14 +436,21 @@ function createApp(host, opts, cfg) {
     if (!h || !loaded) return;
     selectedId = id;
     applySelection(false);
-    if (viewMode === 'photo') {
-      // 핀 전환 시에도 항상 1.0× 전체 사진으로 시원하게
+    // 모달 동시 뷰의 위쪽 현장 사진도 같은 핀 사진으로 크로스페이드
+    setStripPhoto(h);
+    if (!modalOpen && viewMode === 'photo') {
+      // 미니 카드 사진 모드 — 핀 전환 시에도 항상 1.0× 전체 사진으로 시원하게
       updatePhotoLayer('mini', h);
-      if (modalOpen && photoRefs.modal) updatePhotoLayer('modal', h);
       layoutPhotoFrame('mini');
-      if (modalOpen) layoutPhotoFrame('modal');
       resetPhotoView('mini', true);
-      if (modalOpen) resetPhotoView('modal', true);
+      syncPhotoFooters(h);
+      return;
+    }
+    if (modalOpen && modalView === 'photo' && photoRefs.modal) {
+      // 모달 사진 단독 확대 모드 — 그 핀의 사진으로 전환
+      updatePhotoLayer('modal', h);
+      layoutPhotoFrame('modal');
+      resetPhotoView('modal', true);
       syncPhotoFooters(h);
       return;
     }
@@ -386,17 +469,20 @@ function createApp(host, opts, cfg) {
     };
     ensureLoop();
     requestRender();
-    // 카메라 이동이 시작되면 잠시 뒤 현장 사진으로 크로스
-    clearTimeout(crossTimer);
-    crossTimer = setTimeout(function () {
-      crossTimer = 0;
-      if (disposed || viewMode !== '3d' || selectedId !== id) return;
-      setViewMode('photo');
-    }, CROSS_DELAY);
+    // 미니 카드에서만 카메라 이동 뒤 현장 사진으로 자동 크로스.
+    // 모달 동시 뷰는 3D 를 그대로 두고 위쪽 현장 사진만 바뀐다.
+    if (!modalOpen) {
+      clearTimeout(crossTimer);
+      crossTimer = setTimeout(function () {
+        crossTimer = 0;
+        if (disposed || modalOpen || viewMode !== '3d' || selectedId !== id) return;
+        setViewMode('photo');
+      }, CROSS_DELAY);
+    }
   }
 
   function updateHotspots() {
-    if (!gl || !loaded || viewMode !== '3d') return;
+    if (!gl || !loaded || !is3DActive()) return;
     const ref = modalOpen ? hsRefs.modal : hsRefs.mini;
     if (!ref) return;
     for (let i = 0; i < pins.length; i++) {
@@ -425,14 +511,29 @@ function createApp(host, opts, cfg) {
   function onModeClick(e) {
     if (!e.target || !e.target.closest) return;
     makeActive();
-    if (e.currentTarget === modal && !modalOpen) return;
+    if (e.currentTarget === modal || modalOpen) return;
     const el = e.target.closest('[data-t3d-mode]');
     if (!el) return;
     e.preventDefault(); e.stopPropagation();
     clearTimeout(crossTimer); crossTimer = 0;
     const m = el.getAttribute('data-t3d-mode');
-    if (m === viewMode) { if (m === 'photo') resetPhotoFocus(modalOpen ? 'modal' : 'mini'); return; }
+    if (m === viewMode) { if (m === 'photo') resetPhotoFocus('mini'); return; }
     setViewMode(m);
+  }
+
+  /* ---------- 모달 동시 뷰: 위 현장 사진 스트립 · [← 동시 보기] 버튼 클릭 ---------- */
+  function onModalViewClick(e) {
+    if (!modalOpen || !e.target || !e.target.closest) return;
+    if (e.target.closest('#t3d-m-back')) {
+      e.preventDefault(); e.stopPropagation();
+      setModalView('split');
+      return;
+    }
+    if (e.target.closest('[data-t3d-photostrip]')) {
+      e.preventDefault(); e.stopPropagation();
+      setModalView('photo');
+      return;
+    }
   }
 
   /* ---------- 데이터·지형 ---------- */
@@ -537,6 +638,7 @@ function createApp(host, opts, cfg) {
     loaded = true; loading = false;
     if (loadEl) loadEl.hidden = true;
     host.classList.add('ar-loaded');
+    warmStripPhotos();
     hsRefs.mini = buildHs(host);
     photoRefs.mini = buildPhotoLayer(miniStage, 'mini', false);
     applySelection(true);
@@ -696,7 +798,7 @@ function createApp(host, opts, cfg) {
   }
   function renderNow() {
     if (!gl || disposed || contextLost) return;
-    if (viewMode !== '3d') return;
+    if (!is3DActive()) return;
     const w = Math.round(container().clientWidth || 0), h = Math.round(container().clientHeight || 0);
     if (w && h && (w !== width || h !== height)) resize();
     applyCamera();
@@ -751,8 +853,8 @@ function createApp(host, opts, cfg) {
       dirty = true;
       if (rcTween.t >= 1) rcTween = null;
     }
-    if (dirty && viewMode === '3d') { dirty = false; renderNow(); }
-    if (viewMode === '3d' && !dragging && (cam.v.yaw || cam.v.pitch || rcTween || hsTween)) ensureLoop();
+    if (dirty && is3DActive()) { dirty = false; renderNow(); }
+    if (is3DActive() && !dragging && (cam.v.yaw || cam.v.pitch || rcTween || hsTween)) ensureLoop();
   }
 
   /* ---------- 모달 ---------- */
@@ -792,7 +894,7 @@ function createApp(host, opts, cfg) {
     if (cEl) cEl.innerHTML = '';
     const lay = modal.querySelector('[data-t3d-hslayer]');
     if (lay) lay.innerHTML = '';
-    modal.classList.remove('ar-loaded', 't3d-photo-on');
+    modal.classList.remove('ar-loaded', 't3d-photo-on', 't3d-split-on', 't3d-photo-only');
   }
 
   function setPanelLock(lock) {
@@ -804,13 +906,13 @@ function createApp(host, opts, cfg) {
     try {
       const pn = modal.querySelector('.ar3d-m-panel');
       if (pn) modal.style.setProperty('--ar3d-panel-h', Math.round(pn.offsetHeight) + 'px');
-      if (viewMode === 'photo' && photoRefs.modal) layoutPhotoFrame('modal');
+      if (modalView === 'photo' && photoRefs.modal) layoutPhotoFrame('modal');
     } catch (err) {}
   }
   function onModalKey(e) {
     if (!modalOpen) return;
-    if (viewMode === 'photo') {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeModal(); return; }
+    if (modalView === 'photo') {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setModalView('split'); return; }
       if (e.key === '+' || e.key === '=') { e.preventDefault(); e.stopPropagation(); zoomPhotoBy('modal', 1.15); return; }
       if (e.key === '-') { e.preventDefault(); e.stopPropagation(); zoomPhotoBy('modal', 1 / 1.15); return; }
       e.stopPropagation(); return;
@@ -836,38 +938,32 @@ function createApp(host, opts, cfg) {
     const otherPh = document.getElementById('ph-modal');
     if (otherPh && !otherPh.hidden) { const b3 = document.getElementById('ph-close'); if (b3) b3.click(); }
     modalOpen = true;
+    modalView = 'split';
     cam.v.yaw = 0; cam.v.pitch = 0;
     bindModalContent();
     if (canvas && canvas.parentNode !== modalStage) modalStage.insertBefore(canvas, modalStage.firstChild);
     modal.hidden = false;
     modal.classList.remove('open');
     void modal.offsetWidth;
-    modal.classList.add('open');
-    modal.classList.toggle('t3d-photo-on', viewMode === 'photo');
+    modal.classList.add('open', 't3d-split-on');
+    modal.classList.remove('t3d-photo-only', 't3d-photo-on');
+    if (!selectedId && pins.length) selectedId = pins[0].id;
     bindGestures();
     syncToggleUI();
     updateHint();
     applySelection(true);
+    // 위쪽 현장 사진 스트립 — 기본은 선택된 핀(없으면 1번 핀)의 고화질 현장 사진
+    setStripPhoto(findPin(selectedId) || pins[0]);
     setPanelLock(true);
     resize();
     syncPanelH();
-    if (viewMode === 'photo') {
-      const h = findPin(selectedId) || pins[0];
-      if (h) {
-        updatePhotoLayer('modal', h);
-        layoutPhotoFrame('modal');
-        resetPhotoView('modal', true);
-        syncPhotoFooters(h);
-      }
-    } else {
-      requestRender();
-    }
+    requestRender();
   }
   function closeModal(silent) {
     if (!modalOpen || !modal || modal.hidden) return;
     modalOpen = false;
     modal.hidden = true;
-    modal.classList.remove('open');
+    modal.classList.remove('open', 't3d-split-on', 't3d-photo-only', 't3d-photo-on');
     unbindGestures();
     ptrs.clear(); dragging = false; pinchMid0 = null;
     pptr.clear(); pDrag = null; pPinch = null;
@@ -904,16 +1000,15 @@ function createApp(host, opts, cfg) {
     if (!modalOpen) return;
     if (e.target && e.target.closest && e.target.closest('#t3d-close')) return;
     if (e.target && e.target.closest && e.target.closest('[data-t3d-hs]')) return;
-    if (e.target && e.target.closest && e.target.closest('[data-t3d-mode]')) return;
     if (e.target && e.target.closest && e.target.closest('[data-t3d-photo]')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (!loaded || viewMode !== '3d') return;
+    if (!loaded || modalView !== 'split') return;
     t3Down(e, 'modal');
   }
   function onModalMove(e) { t3Move(e, 'modal'); }
   function onModalUp(e) { t3Up(e, 'modal'); }
   function onWheel(e) {
-    if (!modalOpen || viewMode !== '3d') return;
+    if (!modalOpen || modalView !== 'split') return;
     e.preventDefault();
     cam.zoom = clamp(cam.zoom * Math.exp(-e.deltaY * 0.0012), ZOOM_MIN, ZOOM_MAX);
     cam.v.yaw = 0; cam.v.pitch = 0;
@@ -933,7 +1028,7 @@ function createApp(host, opts, cfg) {
   function onMiniUp(e) { t3Up(e, 'mini'); }
 
   function t3Down(e, zone) {
-    if (viewMode !== '3d') return;
+    if (!zone3D(zone)) return;
     clearTimeout(crossTimer); crossTimer = 0;
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const el = zone === 'modal' ? modalStage : miniStage;
@@ -951,7 +1046,7 @@ function createApp(host, opts, cfg) {
     }
   }
   function t3Move(e, zone) {
-    if (viewMode !== '3d') return;
+    if (!zone3D(zone)) return;
     if (!ptrs.has(e.pointerId)) return;
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (ptrs.size === 2 && zone === 'modal') {
@@ -1016,7 +1111,7 @@ function createApp(host, opts, cfg) {
     applyPhotoTransform(key, false);
   }
   function onPhotoDown(e) {
-    if (!modalOpen) return;
+    if (!modalOpen || modalView !== 'photo') return;
     if (e.target && e.target.closest && e.target.closest('[data-t3d-hs]')) return;
     e.preventDefault(); e.stopPropagation();
     const el = photoRefs.modal ? photoRefs.modal.el : null;
@@ -1069,12 +1164,12 @@ function createApp(host, opts, cfg) {
     }
   }
   function onPhotoWheel(e) {
-    if (!modalOpen || viewMode !== 'photo') return;
+    if (!modalOpen || modalView !== 'photo') return;
     e.preventDefault(); e.stopPropagation();
     zoomPhotoBy('modal', Math.exp(-e.deltaY * 0.0012));
   }
   function onPhotoDbl(e) {
-    if (!modalOpen || viewMode !== 'photo') return;
+    if (!modalOpen || modalView !== 'photo') return;
     e.preventDefault(); e.stopPropagation();
     if (e.target && e.target.closest && e.target.closest('[data-t3d-hs]')) return;
     const pv = photoView.modal;
@@ -1085,7 +1180,9 @@ function createApp(host, opts, cfg) {
   }
 
   function resetView() {
-    if (viewMode === 'photo') { resetPhotoFocus(modalOpen ? 'modal' : 'mini'); return; }
+    if (modalOpen) {
+      if (modalView === 'photo') { resetPhotoView('modal', false); return; }
+    } else if (viewMode === 'photo') { resetPhotoFocus('mini'); return; }
     cam.v.yaw = 0; cam.v.pitch = 0; hsTween = null;
     clearTimeout(crossTimer); crossTimer = 0;
     selectedId = 0;
@@ -1121,6 +1218,7 @@ function createApp(host, opts, cfg) {
   if (modal) {
     modal.addEventListener('click', onHsClick);
     modal.addEventListener('click', onModeClick);
+    modal.addEventListener('click', onModalViewClick);
   }
   if (miniStage) {
     miniStage.addEventListener('pointerdown', onMiniDown);
@@ -1156,7 +1254,7 @@ function createApp(host, opts, cfg) {
     clearTimeout(crossTimer); crossTimer = 0;
     if (raf) { try { cancelAnimationFrame(raf); } catch (e) {} raf = 0; }
     try { setPanelLock(false); } catch (e) {}
-    if (modal && modalOpen) { modal.hidden = true; modal.classList.remove('open'); unbindModalContent(); }
+    if (modal && modalOpen) { modal.hidden = true; modal.classList.remove('open', 't3d-split-on', 't3d-photo-only', 't3d-photo-on'); unbindModalContent(); }
     modalOpen = false;
     if (expandBtn) expandBtn.removeEventListener('click', onExpandClick);
     if (closeBtn) closeBtn.removeEventListener('click', onCloseClick);
@@ -1165,6 +1263,7 @@ function createApp(host, opts, cfg) {
     if (modal) {
       modal.removeEventListener('click', onHsClick);
       modal.removeEventListener('click', onModeClick);
+      modal.removeEventListener('click', onModalViewClick);
     }
     if (miniStage) {
       miniStage.removeEventListener('pointerdown', onMiniDown);
@@ -1209,6 +1308,7 @@ function createApp(host, opts, cfg) {
     closeModal: function () { closeModal(false); },
     resetView: resetView,
     setViewMode: setViewMode,
+    setModalView: setModalView,
     isModalOpen: function () { return modalOpen; },
     getState: function () {
       const pv = photoView.mini;
@@ -1217,6 +1317,14 @@ function createApp(host, opts, cfg) {
         mounted: !disposed, loaded: loaded, loading: loading, error: loadError,
         mode: modalOpen ? 'modal' : 'mini', modalOpen: modalOpen, dragging: dragging,
         viewMode: viewMode,
+        modalView: modalView,
+        split: modalOpen && modalView === 'split',
+        stripPin: stripPinId,
+        stripSrc: (stripImgs[stripActive] && stripImgs[stripActive].classList.contains('on')) ? (stripImgs[stripActive].getAttribute('data-src') || '') : '',
+        stripLoaded: !!(stripImgs[stripActive] && stripImgs[stripActive].classList.contains('on') && stripImgs[stripActive].naturalWidth > 0),
+        stripCredit: stripCreditEl ? stripCreditEl.textContent : '',
+        stripRect: stripEl ? (function () { try { const r = stripEl.getBoundingClientRect(); const cr = modalStage.getBoundingClientRect(); return { top: Math.round(r.top), h: Math.round(r.height), stageTop: Math.round(cr.top), stageH: Math.round(cr.height) }; } catch (e) { return null; } })() : null,
+        modalFoot: (modalOpen && modal) ? ((modal.querySelector('[data-t3d-foot]') || {}).textContent || '') : '',
         yaw: Math.round(cam.yaw * 1000) / 1000, pitch: Math.round(cam.pitch * 1000) / 1000,
         zoom: Math.round(cam.zoom * 1000) / 1000,
         target: [Math.round(cam.tx * 1000) / 1000, Math.round(cam.ty * 1000) / 1000, Math.round(cam.tz * 1000) / 1000],
@@ -1241,7 +1349,7 @@ function createApp(host, opts, cfg) {
     },
     selectHotspot: selectHotspot,
     settle: function () {
-      if (viewMode === '3d' && gl) {
+      if (is3DActive() && gl) {
         cam.v.yaw = 0; cam.v.pitch = 0; rcTween = null;
         if (hsTween) {
           cam.yaw = hsTween.y1; cam.pitch = hsTween.p1; cam.zoom = hsTween.z1;
@@ -1280,6 +1388,10 @@ export function setViewMode(mode) {
   if (!active) return;
   active.setViewMode(mode);
 }
+export function setModalView(mode) {
+  if (!active) return;
+  active.setModalView(mode);
+}
 export function getState() { return active ? active.getState() : { mounted: false }; }
 export function settle() { if (active) active.settle(); }
 export { TERRAINS };
@@ -1288,6 +1400,7 @@ if (typeof window !== 'undefined') {
   window.BDTerrain3D = {
     mount: mount, unmountCard: unmountCard, closeModal: closeModal, openModal: openModal,
     resetView: resetView, selectHotspot: selectHotspot, setViewMode: setViewMode,
+    setModalView: setModalView,
     getState: getState, settle: settle, TERRAINS: TERRAINS
   };
 }
