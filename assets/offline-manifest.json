@@ -1,21 +1,21 @@
 {
  "name": "바이블 도슨트 오프라인 매니페스트",
- "version": "20261228-1806",
- "generatedAt": "2026-12-28T18:07:07+09:00",
- "totalBytes": 227677223,
+ "version": "20261228-2004",
+ "generatedAt": "2026-12-28T20:04:22+09:00",
+ "totalBytes": 227658242,
  "count": 488,
  "shell": {
   "count": 24,
-  "bytes": 4071874
+  "bytes": 4076871
  },
  "media": {
   "count": 464,
-  "bytes": 223605349
+  "bytes": 223581371
  },
  "files": [
   {
    "url": "index.html",
-   "bytes": 942302,
+   "bytes": 947299,
    "kind": "shell"
   },
   {
@@ -1325,12 +1325,12 @@
   },
   {
    "url": "assets/geo/r01-map.webp",
-   "bytes": 71140,
+   "bytes": 76752,
    "kind": "media"
   },
   {
    "url": "assets/geo/r01-map_dark.webp",
-   "bytes": 41724,
+   "bytes": 50622,
    "kind": "media"
   },
   {
@@ -1345,12 +1345,12 @@
   },
   {
    "url": "assets/geo/r02-canaan.webp",
-   "bytes": 31190,
+   "bytes": 35154,
    "kind": "media"
   },
   {
    "url": "assets/geo/r02-canaan_dark.webp",
-   "bytes": 35216,
+   "bytes": 30956,
    "kind": "media"
   },
   {
@@ -1370,12 +1370,12 @@
   },
   {
    "url": "assets/geo/r02-map.webp",
-   "bytes": 36428,
+   "bytes": 28740,
    "kind": "media"
   },
   {
    "url": "assets/geo/r02-map_dark.webp",
-   "bytes": 22928,
+   "bytes": 19992,
    "kind": "media"
   },
   {
@@ -1405,12 +1405,12 @@
   },
   {
    "url": "assets/geo/r03-map.webp",
-   "bytes": 42866,
+   "bytes": 27504,
    "kind": "media"
   },
   {
    "url": "assets/geo/r03-map_dark.webp",
-   "bytes": 32740,
+   "bytes": 20534,
    "kind": "media"
   },
   {
