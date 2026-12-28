@@ -1,21 +1,21 @@
 {
  "name": "바이블 도슨트 오프라인 매니페스트",
- "version": "20261229-0030",
- "generatedAt": "2026-12-29T00:31:02+09:00",
- "totalBytes": 228264964,
+ "version": "20261229-0045",
+ "generatedAt": "2026-12-29T00:45:42+09:00",
+ "totalBytes": 230700587,
  "count": 508,
  "shell": {
   "count": 24,
-  "bytes": 4140487
+  "bytes": 4140933
  },
  "media": {
   "count": 484,
-  "bytes": 224124477
+  "bytes": 226559654
  },
  "files": [
   {
    "url": "index.html",
-   "bytes": 998857,
+   "bytes": 999303,
    "kind": "shell"
   },
   {
@@ -2405,7 +2405,7 @@
   },
   {
    "url": "assets/tabernacle/idle1.mp4",
-   "bytes": 721108,
+   "bytes": 1252261,
    "kind": "media"
   },
   {
@@ -2415,7 +2415,7 @@
   },
   {
    "url": "assets/tabernacle/idle2.mp4",
-   "bytes": 623185,
+   "bytes": 1064130,
    "kind": "media"
   },
   {
@@ -2425,7 +2425,7 @@
   },
   {
    "url": "assets/tabernacle/idle3.mp4",
-   "bytes": 637878,
+   "bytes": 1130128,
    "kind": "media"
   },
   {
@@ -2435,7 +2435,7 @@
   },
   {
    "url": "assets/tabernacle/idle4.mp4",
-   "bytes": 669636,
+   "bytes": 1125807,
    "kind": "media"
   },
   {
@@ -2445,7 +2445,7 @@
   },
   {
    "url": "assets/tabernacle/idle5.mp4",
-   "bytes": 685518,
+   "bytes": 1200176,
    "kind": "media"
   },
   {
