@@ -22,6 +22,8 @@ seed*.json
 *.local.json
 # 성경 도슨트 낭독 오디오(자체 콘텐츠, 성우 ko-kr-storyteller-9)는 저장소에 두고 GitHub Pages 로 서빙한다
 !assets/audio/*.mp3
+# 성막 시네마틱 투어 스틸(자체 제작) — 저장소에 두고 GitHub Pages 로 서빙한다
+!assets/tabernacle/*.webp
 
 # ── 공개 배포(dist) 빌드 산출물 — private 소스 저장소에는 커밋하지 않는다 (공개 bible-docent 로만 배포) ──
 /dist/

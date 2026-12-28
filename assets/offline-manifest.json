@@ -1,21 +1,21 @@
 {
  "name": "바이블 도슨트 오프라인 매니페스트",
- "version": "20261228-2303",
- "generatedAt": "2026-12-28T23:03:33+09:00",
- "totalBytes": 227656845,
- "count": 486,
+ "version": "20261228-2338",
+ "generatedAt": "2026-12-28T23:38:08+09:00",
+ "totalBytes": 232057156,
+ "count": 498,
  "shell": {
   "count": 24,
-  "bytes": 4112122
+  "bytes": 4177168
  },
  "media": {
-  "count": 462,
-  "bytes": 223544723
+  "count": 474,
+  "bytes": 227879988
  },
  "files": [
   {
    "url": "index.html",
-   "bytes": 982468,
+   "bytes": 994464,
    "kind": "shell"
   },
   {
@@ -50,7 +50,7 @@
   },
   {
    "url": "assets/artifact3d.js",
-   "bytes": 76318,
+   "bytes": 129368,
    "kind": "shell"
   },
   {
@@ -2401,6 +2401,66 @@
   {
    "url": "assets/models/teldan.glb",
    "bytes": 3489924,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/s1-courtyard.webp",
+   "bytes": 114122,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/s2-altar.webp",
+   "bytes": 174544,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/s2-laying-hands.webp",
+   "bytes": 105518,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/s3-laver.webp",
+   "bytes": 138304,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/s4-highpriest-vestments.webp",
+   "bytes": 143076,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/s4-holy-place.webp",
+   "bytes": 109770,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/s5-holy-of-holies.webp",
+   "bytes": 95562,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/v1-gate-to-court.mp4",
+   "bytes": 703811,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/v2-altar.mp4",
+   "bytes": 877517,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/v3-laver.mp4",
+   "bytes": 705069,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/v4-holy-place.mp4",
+   "bytes": 634151,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/v5-holy-of-holies.mp4",
+   "bytes": 533821,
    "kind": "media"
   },
   {
