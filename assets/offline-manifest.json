@@ -1,21 +1,21 @@
 {
  "name": "바이블 도슨트 오프라인 매니페스트",
- "version": "20261228-1717",
- "generatedAt": "2026-12-28T17:17:57+09:00",
- "totalBytes": 227639469,
- "count": 486,
+ "version": "20261228-1806",
+ "generatedAt": "2026-12-28T18:07:07+09:00",
+ "totalBytes": 227677223,
+ "count": 488,
  "shell": {
   "count": 24,
-  "bytes": 4070768
+  "bytes": 4071874
  },
  "media": {
-  "count": 462,
-  "bytes": 223568701
+  "count": 464,
+  "bytes": 223605349
  },
  "files": [
   {
    "url": "index.html",
-   "bytes": 941196,
+   "bytes": 942302,
    "kind": "shell"
   },
   {
@@ -736,6 +736,16 @@
   {
    "url": "assets/events/ev-sheba.webp",
    "bytes": 216730,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/markers/moses_1.webp",
+   "bytes": 17658,
+   "kind": "media"
+  },
+  {
+   "url": "assets/geo/markers/moses_2.webp",
+   "bytes": 18990,
    "kind": "media"
   },
   {
