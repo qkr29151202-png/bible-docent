@@ -1,21 +1,21 @@
 {
  "name": "바이블 도슨트 오프라인 매니페스트",
- "version": "20261228-1636",
- "generatedAt": "2026-12-28T16:36:38+09:00",
- "totalBytes": 227465520,
+ "version": "20261228-1717",
+ "generatedAt": "2026-12-28T17:17:57+09:00",
+ "totalBytes": 227639469,
  "count": 486,
  "shell": {
   "count": 24,
-  "bytes": 4066547
+  "bytes": 4070768
  },
  "media": {
   "count": 462,
-  "bytes": 223398973
+  "bytes": 223568701
  },
  "files": [
   {
    "url": "index.html",
-   "bytes": 936975,
+   "bytes": 941196,
    "kind": "shell"
   },
   {
@@ -135,102 +135,102 @@
   },
   {
    "url": "assets/audio/r01-full.mp3",
-   "bytes": 5558060,
+   "bytes": 5696876,
    "kind": "media"
   },
   {
    "url": "assets/audio/r01-summary.mp3",
-   "bytes": 1881452,
+   "bytes": 1906028,
    "kind": "media"
   },
   {
    "url": "assets/audio/r02-full.mp3",
-   "bytes": 5311724,
+   "bytes": 5292908,
    "kind": "media"
   },
   {
    "url": "assets/audio/r02-summary.mp3",
-   "bytes": 2268332,
+   "bytes": 2024300,
    "kind": "media"
   },
   {
    "url": "assets/audio/r03-full.mp3",
-   "bytes": 5543276,
+   "bytes": 5535020,
    "kind": "media"
   },
   {
    "url": "assets/audio/r03-summary.mp3",
-   "bytes": 1950380,
+   "bytes": 2103980,
    "kind": "media"
   },
   {
    "url": "assets/audio/r04-full.mp3",
-   "bytes": 5932460,
+   "bytes": 6306668,
    "kind": "media"
   },
   {
    "url": "assets/audio/r04-summary.mp3",
-   "bytes": 2122028,
+   "bytes": 2105900,
    "kind": "media"
   },
   {
    "url": "assets/audio/r05-full.mp3",
-   "bytes": 5371052,
+   "bytes": 5428460,
    "kind": "media"
   },
   {
    "url": "assets/audio/r05-summary.mp3",
-   "bytes": 1975916,
+   "bytes": 1894892,
    "kind": "media"
   },
   {
    "url": "assets/audio/r06-full.mp3",
-   "bytes": 5122220,
+   "bytes": 5239532,
    "kind": "media"
   },
   {
    "url": "assets/audio/r06-summary.mp3",
-   "bytes": 2180780,
+   "bytes": 2215340,
    "kind": "media"
   },
   {
    "url": "assets/audio/r07-full.mp3",
-   "bytes": 5317100,
+   "bytes": 5333612,
    "kind": "media"
   },
   {
    "url": "assets/audio/r07-summary.mp3",
-   "bytes": 2158700,
+   "bytes": 2144492,
    "kind": "media"
   },
   {
    "url": "assets/audio/r08-full.mp3",
-   "bytes": 5695724,
+   "bytes": 5625452,
    "kind": "media"
   },
   {
    "url": "assets/audio/r08-summary.mp3",
-   "bytes": 1931372,
+   "bytes": 2044076,
    "kind": "media"
   },
   {
    "url": "assets/audio/r09-full.mp3",
-   "bytes": 6015212,
+   "bytes": 6063212,
    "kind": "media"
   },
   {
    "url": "assets/audio/r09-summary.mp3",
-   "bytes": 2116460,
+   "bytes": 2022380,
    "kind": "media"
   },
   {
    "url": "assets/audio/r10-full.mp3",
-   "bytes": 5765036,
+   "bytes": 5702828,
    "kind": "media"
   },
   {
    "url": "assets/audio/r10-summary.mp3",
-   "bytes": 1964972,
+   "bytes": 1908908,
    "kind": "media"
   },
   {
@@ -245,42 +245,42 @@
   },
   {
    "url": "assets/audio/r11-full.mp3",
-   "bytes": 6199532,
+   "bytes": 6150188,
    "kind": "media"
   },
   {
    "url": "assets/audio/r11-summary.mp3",
-   "bytes": 1883180,
+   "bytes": 1900652,
    "kind": "media"
   },
   {
    "url": "assets/audio/r12-full.mp3",
-   "bytes": 5931692,
+   "bytes": 5752940,
    "kind": "media"
   },
   {
    "url": "assets/audio/r12-summary.mp3",
-   "bytes": 2063468,
+   "bytes": 2017388,
    "kind": "media"
   },
   {
    "url": "assets/audio/r13-full.mp3",
-   "bytes": 5628332,
+   "bytes": 5540780,
    "kind": "media"
   },
   {
    "url": "assets/audio/r13-summary.mp3",
-   "bytes": 1913900,
+   "bytes": 2009900,
    "kind": "media"
   },
   {
    "url": "assets/audio/r14-full.mp3",
-   "bytes": 5818988,
+   "bytes": 5832620,
    "kind": "media"
   },
   {
    "url": "assets/audio/r14-summary.mp3",
-   "bytes": 1853804,
+   "bytes": 1986668,
    "kind": "media"
   },
   {
@@ -295,22 +295,22 @@
   },
   {
    "url": "assets/audio/r16-full.mp3",
-   "bytes": 5497004,
+   "bytes": 5424044,
    "kind": "media"
   },
   {
    "url": "assets/audio/r16-summary.mp3",
-   "bytes": 1961132,
+   "bytes": 2006060,
    "kind": "media"
   },
   {
    "url": "assets/audio/r17-full.mp3",
-   "bytes": 5555948,
+   "bytes": 5445932,
    "kind": "media"
   },
   {
    "url": "assets/audio/r17-summary.mp3",
-   "bytes": 1915820,
+   "bytes": 1912748,
    "kind": "media"
   },
   {
