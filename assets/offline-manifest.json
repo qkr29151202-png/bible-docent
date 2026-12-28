@@ -1,21 +1,21 @@
 {
  "name": "바이블 도슨트 오프라인 매니페스트",
- "version": "20261228-2338",
- "generatedAt": "2026-12-28T23:38:08+09:00",
- "totalBytes": 232057156,
- "count": 498,
+ "version": "20261229-0030",
+ "generatedAt": "2026-12-29T00:31:02+09:00",
+ "totalBytes": 228264964,
+ "count": 508,
  "shell": {
   "count": 24,
-  "bytes": 4177168
+  "bytes": 4140487
  },
  "media": {
-  "count": 474,
-  "bytes": 227879988
+  "count": 484,
+  "bytes": 224124477
  },
  "files": [
   {
    "url": "index.html",
-   "bytes": 994464,
+   "bytes": 998857,
    "kind": "shell"
   },
   {
@@ -50,7 +50,7 @@
   },
   {
    "url": "assets/artifact3d.js",
-   "bytes": 129368,
+   "bytes": 88294,
    "kind": "shell"
   },
   {
@@ -2394,13 +2394,58 @@
    "kind": "media"
   },
   {
-   "url": "assets/models/tabernacle.glb",
-   "bytes": 10792428,
+   "url": "assets/models/teldan.glb",
+   "bytes": 3489924,
    "kind": "media"
   },
   {
-   "url": "assets/models/teldan.glb",
-   "bytes": 3489924,
+   "url": "assets/tabernacle/idle1-poster.webp",
+   "bytes": 59400,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/idle1.mp4",
+   "bytes": 721108,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/idle2-poster.webp",
+   "bytes": 57372,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/idle2.mp4",
+   "bytes": 623185,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/idle3-poster.webp",
+   "bytes": 56950,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/idle3.mp4",
+   "bytes": 637878,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/idle4-poster.webp",
+   "bytes": 69320,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/idle4.mp4",
+   "bytes": 669636,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/idle5-poster.webp",
+   "bytes": 57662,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/idle5.mp4",
+   "bytes": 685518,
    "kind": "media"
   },
   {
@@ -2429,38 +2474,43 @@
    "kind": "media"
   },
   {
-   "url": "assets/tabernacle/s4-holy-place.webp",
-   "bytes": 109770,
+   "url": "assets/tabernacle/s4-holy-with-priest.webp",
+   "bytes": 122984,
    "kind": "media"
   },
   {
-   "url": "assets/tabernacle/s5-holy-of-holies.webp",
-   "bytes": 95562,
+   "url": "assets/tabernacle/s5-ark-contents.webp",
+   "bytes": 84610,
    "kind": "media"
   },
   {
-   "url": "assets/tabernacle/v1-gate-to-court.mp4",
-   "bytes": 703811,
+   "url": "assets/tabernacle/s5-holies-with-priest.webp",
+   "bytes": 107214,
    "kind": "media"
   },
   {
-   "url": "assets/tabernacle/v2-altar.mp4",
-   "bytes": 877517,
+   "url": "assets/tabernacle/v1-worshipper-gate.mp4",
+   "bytes": 1612270,
+   "kind": "media"
+  },
+  {
+   "url": "assets/tabernacle/v2-with-priest.mp4",
+   "bytes": 1000805,
    "kind": "media"
   },
   {
    "url": "assets/tabernacle/v3-laver.mp4",
-   "bytes": 705069,
+   "bytes": 1553461,
    "kind": "media"
   },
   {
-   "url": "assets/tabernacle/v4-holy-place.mp4",
-   "bytes": 634151,
+   "url": "assets/tabernacle/v4-priest.mp4",
+   "bytes": 1399043,
    "kind": "media"
   },
   {
-   "url": "assets/tabernacle/v5-holy-of-holies.mp4",
-   "bytes": 533821,
+   "url": "assets/tabernacle/v5-priest.mp4",
+   "bytes": 1178202,
    "kind": "media"
   },
   {
