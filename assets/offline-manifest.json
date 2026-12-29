@@ -1,21 +1,21 @@
 {
  "name": "바이블 도슨트 오프라인 매니페스트",
- "version": "20261229-1306",
- "generatedAt": "2026-12-29T13:08:15+09:00",
- "totalBytes": 276171453,
+ "version": "20261229-1337",
+ "generatedAt": "2026-12-29T13:37:04+09:00",
+ "totalBytes": 276336215,
  "count": 508,
  "shell": {
   "count": 24,
-  "bytes": 4140583
+  "bytes": 4140260
  },
  "media": {
   "count": 484,
-  "bytes": 272030870
+  "bytes": 272195955
  },
  "files": [
   {
    "url": "index.html",
-   "bytes": 998953,
+   "bytes": 998630,
    "kind": "shell"
   },
   {
@@ -2400,22 +2400,22 @@
   },
   {
    "url": "assets/tabernacle/idle1-poster.webp",
-   "bytes": 125760,
+   "bytes": 141966,
    "kind": "media"
   },
   {
    "url": "assets/tabernacle/idle1.mp4",
-   "bytes": 11934797,
+   "bytes": 11806686,
    "kind": "media"
   },
   {
    "url": "assets/tabernacle/idle2-poster.webp",
-   "bytes": 100294,
+   "bytes": 137598,
    "kind": "media"
   },
   {
    "url": "assets/tabernacle/idle2.mp4",
-   "bytes": 11328149,
+   "bytes": 11624402,
    "kind": "media"
   },
   {
@@ -2450,12 +2450,12 @@
   },
   {
    "url": "assets/tabernacle/s1-courtyard.webp",
-   "bytes": 186244,
+   "bytes": 129748,
    "kind": "media"
   },
   {
    "url": "assets/tabernacle/s2-altar.webp",
-   "bytes": 138590,
+   "bytes": 128246,
    "kind": "media"
   },
   {
@@ -2490,12 +2490,12 @@
   },
   {
    "url": "assets/tabernacle/v1-worshipper-gate.mp4",
-   "bytes": 2438061,
+   "bytes": 2586297,
    "kind": "media"
   },
   {
    "url": "assets/tabernacle/v2-with-priest.mp4",
-   "bytes": 2869406,
+   "bytes": 2731443,
    "kind": "media"
   },
   {
