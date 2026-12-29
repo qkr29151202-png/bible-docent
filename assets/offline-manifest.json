@@ -1,21 +1,21 @@
 {
  "name": "바이블 도슨트 오프라인 매니페스트",
- "version": "20261229-0902",
- "generatedAt": "2026-12-29T09:02:59+09:00",
- "totalBytes": 255290612,
+ "version": "20261229-0935",
+ "generatedAt": "2026-12-29T09:35:12+09:00",
+ "totalBytes": 253145605,
  "count": 508,
  "shell": {
   "count": 24,
-  "bytes": 4141065
+  "bytes": 4139732
  },
  "media": {
   "count": 484,
-  "bytes": 251149547
+  "bytes": 249005873
  },
  "files": [
   {
    "url": "index.html",
-   "bytes": 999435,
+   "bytes": 998102,
    "kind": "shell"
   },
   {
@@ -2440,12 +2440,12 @@
   },
   {
    "url": "assets/tabernacle/idle5-poster.webp",
-   "bytes": 58204,
+   "bytes": 72876,
    "kind": "media"
   },
   {
    "url": "assets/tabernacle/idle5.mp4",
-   "bytes": 4951053,
+   "bytes": 2618697,
    "kind": "media"
   },
   {
@@ -2485,7 +2485,7 @@
   },
   {
    "url": "assets/tabernacle/s5-holies-with-priest.webp",
-   "bytes": 101694,
+   "bytes": 141182,
    "kind": "media"
   },
   {
@@ -2510,7 +2510,7 @@
   },
   {
    "url": "assets/tabernacle/v5-priest.mp4",
-   "bytes": 1215697,
+   "bytes": 1350219,
    "kind": "media"
   },
   {
