@@ -1,21 +1,21 @@
 {
  "name": "바이블 도슨트 오프라인 매니페스트",
- "version": "20261229-1337",
- "generatedAt": "2026-12-29T13:37:04+09:00",
- "totalBytes": 276336215,
- "count": 508,
+ "version": "20261229-1404",
+ "generatedAt": "2026-12-29T14:04:21+09:00",
+ "totalBytes": 265188565,
+ "count": 503,
  "shell": {
   "count": 24,
-  "bytes": 4140260
+  "bytes": 4139771
  },
  "media": {
-  "count": 484,
-  "bytes": 272195955
+  "count": 479,
+  "bytes": 261048794
  },
  "files": [
   {
    "url": "index.html",
-   "bytes": 998630,
+   "bytes": 998141,
    "kind": "shell"
   },
   {
@@ -2486,31 +2486,6 @@
   {
    "url": "assets/tabernacle/s5-holies-with-priest.webp",
    "bytes": 141182,
-   "kind": "media"
-  },
-  {
-   "url": "assets/tabernacle/v1-worshipper-gate.mp4",
-   "bytes": 2586297,
-   "kind": "media"
-  },
-  {
-   "url": "assets/tabernacle/v2-with-priest.mp4",
-   "bytes": 2731443,
-   "kind": "media"
-  },
-  {
-   "url": "assets/tabernacle/v3-laver.mp4",
-   "bytes": 2253852,
-   "kind": "media"
-  },
-  {
-   "url": "assets/tabernacle/v4-priest.mp4",
-   "bytes": 1813872,
-   "kind": "media"
-  },
-  {
-   "url": "assets/tabernacle/v5-priest.mp4",
-   "bytes": 1761697,
    "kind": "media"
   },
   {
