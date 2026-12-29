@@ -1,12 +1,12 @@
 {
  "name": "바이블 도슨트 오프라인 매니페스트",
- "version": "20261229-2051",
- "generatedAt": "2026-12-29T20:52:00+09:00",
- "totalBytes": 265239765,
+ "version": "20261229-2114",
+ "generatedAt": "2026-12-29T21:14:07+09:00",
+ "totalBytes": 265238215,
  "count": 503,
  "shell": {
   "count": 24,
-  "bytes": 4190971
+  "bytes": 4189421
  },
  "media": {
   "count": 479,
@@ -15,7 +15,7 @@
  "files": [
   {
    "url": "index.html",
-   "bytes": 1049312,
+   "bytes": 1047455,
    "kind": "shell"
   },
   {
@@ -50,7 +50,7 @@
   },
   {
    "url": "assets/artifact3d.js",
-   "bytes": 88323,
+   "bytes": 88630,
    "kind": "shell"
   },
   {
