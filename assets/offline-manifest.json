@@ -1,12 +1,12 @@
 {
  "name": "바이블 도슨트 오프라인 매니페스트",
- "version": "20261229-2247",
- "generatedAt": "2026-12-29T22:47:47+09:00",
- "totalBytes": 255170341,
+ "version": "20261229-2324",
+ "generatedAt": "2026-12-29T23:24:15+09:00",
+ "totalBytes": 255170258,
  "count": 503,
  "shell": {
   "count": 24,
-  "bytes": 4188875
+  "bytes": 4188792
  },
  "media": {
   "count": 479,
@@ -15,7 +15,7 @@
  "files": [
   {
    "url": "index.html",
-   "bytes": 1046909,
+   "bytes": 1046826,
    "kind": "shell"
   },
   {
